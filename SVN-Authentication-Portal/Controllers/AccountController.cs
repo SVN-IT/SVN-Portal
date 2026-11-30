@@ -27,7 +27,7 @@ namespace SVN_Authentication_Portal.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> Login(string? returnUrl = null)
+        public async Task<IActionResult> Login(int? appId = null, string? returnUrl = null)
         {
             if (_signInManager.IsSignedIn())
             {
@@ -37,7 +37,7 @@ namespace SVN_Authentication_Portal.Controllers
             ViewData["ReturnUrl"] = returnUrl;
             var model = new LoginViewModel
             {
-                AppID = _appConfig.AppID,
+                AppID = appId.HasValue && appId.Value > 0 ? appId.Value : _appConfig.AppID,
                 CompanyID = _appConfig.CompanyID
             };
 

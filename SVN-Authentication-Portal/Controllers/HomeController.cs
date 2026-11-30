@@ -12,15 +12,18 @@ namespace SVN_Authentication_Portal.Controllers
     {
         private readonly AuthorizationApiClient _apiClient;
         private readonly SVNSignInManager _signInManager;
+        private readonly AccountService _accountService;
         private readonly AppConfig _appConfig;
 
         public HomeController(
             AuthorizationApiClient apiClient,
             SVNSignInManager signInManager,
+            AccountService accountService,
             AppConfig appConfig)
         {
             _apiClient = apiClient;
             _signInManager = signInManager;
+            _accountService = accountService;
             _appConfig = appConfig;
         }
 
@@ -77,34 +80,29 @@ namespace SVN_Authentication_Portal.Controllers
 
             var companyId = _signInManager.GetActiveAppContext()?.CompanyID ?? _appConfig.CompanyID;
             var compApp = compAppsRes.Data?.FirstOrDefault(c => c.CompanyID == companyId && c.AppID == appId);
+            var currentUserName = _signInManager.GetUserName();
 
-            // Tự động tạo CompanyApplication nếu app mới chưa có liên kết với Company
-            if (compApp == null)
+            bool hasUserInTargetApp = false;
+            if (compApp != null && !string.IsNullOrWhiteSpace(currentUserName))
             {
-                var createCompApp = await _apiClient.CreateCompanyApplicationAsync(new CompanyApplicationDto
-                {
-                    CompanyID = companyId,
-                    AppID = app.ID,
-                    Description = app.Name,
-                    AppKey = string.Empty,
-                    CreatedBy = _signInManager.GetUserName(),
-                    CreatedOn = DateTime.Now,
-                    ModifiedBy = _signInManager.GetUserName(),
-                    ModifiedOn = DateTime.Now
-                });
+                var targetUsersRes = await _apiClient.GetAppUsersAsync(compApp.ID);
+                hasUserInTargetApp = targetUsersRes.OK && targetUsersRes.Data != null &&
+                    targetUsersRes.Data.Any(u => !u.IsDeleted &&
+                        u.UserName.Equals(currentUserName, StringComparison.OrdinalIgnoreCase));
+            }
 
-                if (createCompApp.OK)
-                {
-                    compAppsRes = await _apiClient.GetCompanyApplicationsAsync();
-                    compApp = compAppsRes.Data?.FirstOrDefault(c => c.CompanyID == companyId && c.AppID == appId);
-                }
+            if (!hasUserInTargetApp)
+            {
+                await _accountService.LogoutAsync();
+                TempData["Error"] = $"Tài khoản \"{currentUserName}\" không tồn tại hoặc không có quyền truy cập ứng dụng \"{app.Name}\". Vui lòng đăng nhập lại.";
+                return RedirectToAction("Login", "Account", new { appId = app.ID });
             }
 
             _signInManager.SetActiveAppContext(new ActiveAppContext
             {
                 AppID = app.ID,
                 CompanyID = companyId,
-                CompanyAppID = compApp?.ID ?? 0,
+                CompanyAppID = compApp!.ID,
                 AppNumber = app.Number,
                 AppName = app.Name
             });
