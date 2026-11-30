@@ -1,0 +1,34 @@
+@model SVN_Authentication_Portal.Models.ApplicationDto
+@{
+    ViewData["Title"] = "Tạo Application mới";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fa-solid fa-plus-circle me-2 text-primary"></i>Tạo Application mới</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="Number" class="form-label fw-semibold small">Mã ứng dụng (Number) *</label>
+                <input asp-for="Number" class="form-control" placeholder="VD: SigmaHRM" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-semibold small">Tên ứng dụng (Name) *</label>
+                <input asp-for="Name" class="form-control" placeholder="VD: Sigma HRM Portal" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold small">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="alert alert-info small py-2">
+                <i class="fa-solid fa-circle-info me-1"></i> Hệ thống sẽ tự động tạo liên kết <code>CompanyApplication</code> sau khi tạo Application để bạn có thể thêm Role và User ngay.
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save me-1"></i> Lưu</button>
+        </form>
+    </div>
+</div>

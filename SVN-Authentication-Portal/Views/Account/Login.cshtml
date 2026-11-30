@@ -1,140 +1,152 @@
-﻿@{
-    ViewData["Title"] = "SigmaWorldwide Login Portal";
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "SigmaWorldwide Authorization Portal";
     Layout = null;
 }
-@model LoginViewModel
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="vi">
 <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/Assets/Images/Icons/sigmaLogo.png" />
+    <title>@ViewData["Title"] - Đăng nhập</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .login-card {
+            border: none;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 920px;
+            width: 100%;
+        }
+        .brand-panel {
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+        }
+        .form-panel {
+            background: #111827;
+            color: #f9fafb;
+            padding: 3rem 2.5rem;
+        }
+        .form-control, .form-select {
+            background-color: #1f2937;
+            border-color: #374151;
+            color: #f9fafb;
+            padding: 0.65rem 0.9rem;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #1f2937;
+            border-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+        }
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+        .btn-login {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            border: none;
+            padding: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .btn-login:hover {
+            background: linear-gradient(90deg, #1d4ed8, #2563eb);
+        }
+    </style>
+</head>
+<body>
+    <div class="container px-3">
+        <div class="card login-card mx-auto">
+            <div class="row g-0">
+                <div class="col-lg-5 brand-panel d-none d-lg-flex">
+                    <img src="~/Assets/Images/Icons/sigmaLogo.png" alt="Sigma Logo" class="img-fluid mb-4" style="max-width: 210px;" />
+                    <h5 class="fw-bold text-dark text-center mb-2">SVN Authorization Portal</h5>
+                    <p class="text-muted text-center small mb-0">
+                        Quản lý tập trung đa ứng dụng: Applications, AppObjects, AppRoles &amp; AppUsers
+                    </p>
+                </div>
+                <div class="col-lg-7 form-panel">
+                    <div class="mb-4">
+                        <h3 class="fw-bold mb-1">Đăng nhập hệ thống</h3>
+                        <p class="text-secondary small mb-0">Chọn ứng dụng và nhập tài khoản được cấp</p>
+                    </div>
 
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link rel="icon" type="image/png" sizes="16x16" href="~/Assets/Images/Icons/sigmaLogo.png">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
+                    @if (!string.IsNullOrEmpty(ViewBag.ApiError as string))
+                    {
+                        <div class="alert alert-warning py-2 small">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> @ViewBag.ApiError
+                        </div>
+                    }
 
-    <title>Welcome to SigmaWorldwide</title>
-    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
-    <!-- Custom fonts for this template-->
-    <!-- Custom styles for this template-->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
 
+                    <form method="post" asp-action="Login" asp-controller="Account" asp-route-returnUrl="@ViewData["ReturnUrl"]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="CompanyID" />
+
+                        <div class="mb-3">
+                            <label asp-for="AppID" class="form-label small text-light fw-semibold">
+                                <i class="fa-solid fa-cubes me-1 text-primary"></i> Ứng dụng (Application)
+                            </label>
+                            <select asp-for="AppID" class="form-select">
+                                <option value="">-- Chọn ứng dụng --</option>
+                                @foreach (var app in Model.Applications)
+                                {
+                                    <option value="@app.ID">@app.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="AppID" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="UserName" class="form-label small text-light fw-semibold">
+                                <i class="fa-solid fa-user me-1 text-primary"></i> Tên đăng nhập
+                            </label>
+                            <input asp-for="UserName" class="form-control" placeholder="Nhập username hoặc email..." autocomplete="username" />
+                            <span asp-validation-for="UserName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Pwd" class="form-label small text-light fw-semibold">
+                                <i class="fa-solid fa-lock me-1 text-primary"></i> Mật khẩu
+                            </label>
+                            <input asp-for="Pwd" type="password" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+                            <span asp-validation-for="Pwd" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="KeepLogined" class="form-check-input" />
+                            <label asp-for="KeepLogined" class="form-check-label small text-secondary">
+                                Duy trì đăng nhập
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-login w-100 text-white">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Đăng nhập
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-</head>
-
-<body class="">
-
-    <div class="container">
-        <!--Success Dialog Start-->
-        <div id="myModalSuccess" class="modal fade text-width:30%;" role="dialog">
-            <div class="modal-dialog">
-                <div class="modal-content">
-
-                    <div class="modal-header">
-                        <h2>Information</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-
-                    <div id="MyModalSuccessAlertBody" class="modal-body alert alert-success">
-                        this is a modal body. our message will appear here.
-                    </div>
-
-                    <div class="modal-footer">
-                        &nbsp;
-                        <button type="button" class="btn btn-info" data-bs-dismiss="modal">Close</button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-        <!--Success Dialog End-->
-        <!--Error Dialog Start-->
-        <div id="myModalError" class="modal fade text-width:30%;" role="dialog">
-            <div class="modal-dialog">
-                <div class="modal-content">
-
-                    <div class="modal-header">
-                        <h2>Error</h2>
-                        @*<button type="button" class="btn-close" data-bs-dismiss="modal"></button>*@
-                    </div>
-
-                    <div id="MyModalErrorAlertBody" class="modal-body alert alert-danger">
-                        this is a modal body. our message will appear here.
-                    </div>
-
-                    <div class="modal-footer">
-                        &nbsp;
-                        <button type="button" class="btn btn-info" data-bs-dismiss="modal">Close</button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-        <!--Error Dialog End-->
-        <!-- Outer Row -->
-        <div class="row justify-content-center">
-
-            <div class="col-xl-10 col-lg-12 col-md-9">
-
-                <div class="card o-hidden border-0 shadow-lg my-5">
-                    <div class="card-body p-0">
-                        <!-- Nested Row within Card Body -->
-                        <div class="row">
-                            <div class="col-12 col-md-12 col-lg-6 d-none bg-white d-lg-flex ">
-                                <div class="col-12" style="padding:100px">
-                                    <img style="padding-top:20%" src="~/assets/images/icons/sigmalogo.png" class="img-fluid" alt="Sigma Logo" />
-                                </div>
-
-                            </div>
-                            <div class="col-12 col-md-12 col-lg-6 bg-dark">
-                                <div class="p-5">
-                                    <div class="text-center">
-                                        <h1 class="h4 text-white mb-4">@ViewData["Title"]</h1>
-                                    </div>
-                                    <form class="user" method="post">
-                                        <div class="form-group mb-2">
-                                            <input asp-for="UserName" class="form-control form-control-user"
-                                                   aria-describedby="emailHelp"
-                                                   placeholder="Enter user name">
-                                            <span asp-validation-for="UserName" class="text-danger"></span>
-                                        </div>
-                                        <div class="form-group mb-2">
-                                            <input asp-for="Pwd" type="password" class="form-control form-control-user"
-                                                   placeholder="Password">
-                                            <span asp-validation-for="Pwd" class="text-danger"></span>
-                                        </div>
-                                        <div class="form-group mb-2 text-center">
-                                            <p>
-                                                <button style="width:80%" asp-controller="Account" asp-action="Login" class="btn btn-sigma-pink text-white" type="submit">
-                                                    <span>Sign in with Sigma account</span>
-                                                </button>
-                                            </p>
-                                            <p>
-                                                <a style="width:80%" class="btn btn-light" asp-controller="Account" asp-action="LoginWithMicrosoft">
-                                                    <img style="width:22px" src="https://www.svgrepo.com/show/452062/microsoft.svg">
-                                                    <span>Sign in with Microsoft</span>
-                                                </a>
-                                            </p>
-                                        </div>
-
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
 </body>
-
 </html>

@@ -1,8 +1,109 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using SVN_Authentication_Portal.Models
+@{
+    ViewData["Title"] = "Tổng quan";
+    var activeApp = ViewBag.ActiveApp as ActiveAppContext;
+    var apps = ViewBag.Applications as List<ApplicationDto> ?? new List<ApplicationDto>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Bảng điều khiển phân quyền</h4>
+        <p class="text-muted small mb-0">
+            Đang thao tác trên ứng dụng: <strong>@activeApp?.AppName</strong>
+        </p>
+    </div>
+    <a asp-controller="Applications" asp-action="Create" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-plus me-1"></i> Tạo Application mới
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Tổng Applications</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="fw-bold mb-0">@ViewBag.TotalApps</h3>
+                    <i class="fa-solid fa-cubes fa-2x text-primary opacity-75"></i>
+                </div>
+                <a asp-controller="Applications" asp-action="Index" class="stretched-link small text-decoration-none">Quản lý &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">AppObjects (App hiện tại)</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="fw-bold mb-0">@ViewBag.TotalObjects</h3>
+                    <i class="fa-solid fa-sitemap fa-2x text-info opacity-75"></i>
+                </div>
+                <a asp-controller="AppObjects" asp-action="Index" class="stretched-link small text-decoration-none">Quản lý &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">AppRoles (App hiện tại)</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="fw-bold mb-0">@ViewBag.TotalRoles</h3>
+                    <i class="fa-solid fa-user-shield fa-2x text-warning opacity-75"></i>
+                </div>
+                <a asp-controller="AppRoles" asp-action="Index" class="stretched-link small text-decoration-none">Quản lý &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">AppUsers (App hiện tại)</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="fw-bold mb-0">@ViewBag.TotalUsers</h3>
+                    <i class="fa-solid fa-users fa-2x text-success opacity-75"></i>
+                </div>
+                <a asp-controller="AppUsers" asp-action="Index" class="stretched-link small text-decoration-none">Quản lý &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-list me-2 text-primary"></i>Danh sách Applications trong hệ thống</h6>
+        <a asp-controller="Applications" asp-action="Index" class="btn btn-outline-secondary btn-sm">Xem tất cả</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Mã (Number)</th>
+                    <th>Tên (Name)</th>
+                    <th>Mô tả</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in apps)
+                {
+                    <tr class="@(activeApp != null && activeApp.AppID == app.ID ? "table-primary" : "")">
+                        <td>@app.ID</td>
+                        <td><code>@app.Number</code></td>
+                        <td class="fw-semibold">@app.Name</td>
+                        <td class="text-muted small">@app.Description</td>
+                        <td class="text-end">
+                            <form asp-controller="Home" asp-action="SwitchApp" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="appId" value="@app.ID" />
+                                <button type="submit" class="btn btn-sm @(activeApp != null && activeApp.AppID == app.ID ? "btn-primary" : "btn-outline-primary")">
+                                    @(activeApp != null && activeApp.AppID == app.ID ? "Đang chọn" : "Chọn quản lý")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

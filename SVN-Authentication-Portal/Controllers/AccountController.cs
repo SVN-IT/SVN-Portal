@@ -1,118 +1,100 @@
-﻿using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SVN_Authentication_Portal.Configurations;
 using SVN_Authentication_Portal.Models;
 using SVN_Authentication_Portal.Services;
-using System.Security.Claims;
 
 namespace SVN_Authentication_Portal.Controllers
 {
     public class AccountController : Controller
     {
-        SVNSignInManager signInManager;
-        AccountService accountService;
-        public AccountController(SVNSignInManager signInManager, AccountService accountService)
+        private readonly SVNSignInManager _signInManager;
+        private readonly AccountService _accountService;
+        private readonly AuthorizationApiClient _apiClient;
+        private readonly AppConfig _appConfig;
+
+        public AccountController(
+            SVNSignInManager signInManager,
+            AccountService accountService,
+            AuthorizationApiClient apiClient,
+            AppConfig appConfig)
         {
-            this.signInManager = signInManager;
-            this.accountService = accountService;
+            _signInManager = signInManager;
+            _accountService = accountService;
+            _apiClient = apiClient;
+            _appConfig = appConfig;
         }
 
-        public IActionResult Index()
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Login(string? returnUrl = null)
         {
-            return View();
-        }
-
-        public async Task<IActionResult> Login(string? ReturnUrl = null)
-        {
-            string jwtData = string.Empty;
-            //Trong trường hợp đăng nhập bằng 
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                var accessToken = await HttpContext.GetTokenAsync("access_token");
-                var idToken = await HttpContext.GetTokenAsync("id_token");
-
-                var email = User.FindFirst("preferred_username")?.Value
-                            ?? User.FindFirst(ClaimTypes.Email)?.Value;
-
-                // TODO: xử lý login nội bộ ở đây
-                LoginViewModel viewModel = new LoginViewModel();
-                viewModel.UserName = email ?? "";
-                viewModel.Pwd = "";
-                var userInfo = await accountService.LoginByEmail(viewModel);
-
-                jwtData = userInfo.LoginInfo.JwtData.AccessToken;
-            }
-
-            if (signInManager.IsSignedIn())
+            if (_signInManager.IsSignedIn())
             {
                 return RedirectToAction("Index", "Home");
             }
-            else
-            {
-                ViewData["ReturnUrl"] = ReturnUrl;
-                LoginViewModel model = new LoginViewModel();
-                return View(model);
-            }
 
+            ViewData["ReturnUrl"] = returnUrl;
+            var model = new LoginViewModel
+            {
+                AppID = _appConfig.AppID,
+                CompanyID = _appConfig.CompanyID
+            };
+
+            await LoadApplicationsAsync(model);
+            return View(model);
         }
 
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model, string? ReturnUrl = null)
+        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid)
             {
+                await LoadApplicationsAsync(model);
                 return View(model);
             }
 
-            bool isLogin = await accountService.Login(model);
-            //bool isLogin = true;
-
-            if (isLogin)
+            var (ok, message) = await _accountService.LoginAsync(model);
+            if (ok)
             {
-                if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+                if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
                 {
-                    return Redirect(ReturnUrl);
+                    return Redirect(returnUrl);
                 }
-                else
+                return RedirectToAction("Index", "Home");
+            }
+
+            ModelState.AddModelError(string.Empty, message);
+            await LoadApplicationsAsync(model);
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _accountService.LogoutAsync();
+            return RedirectToAction("Login", "Account");
+        }
+
+        private async Task LoadApplicationsAsync(LoginViewModel model)
+        {
+            var appsRes = await _apiClient.GetApplicationsAsync();
+            if (appsRes.OK && appsRes.Data != null)
+            {
+                model.Applications = appsRes.Data.OrderBy(a => a.ID).ToList();
+                if (model.AppID <= 0 && model.Applications.Count > 0)
                 {
-                    // Redirect to default page
-                    return RedirectToAction("Index", "HomeV2");
+                    model.AppID = model.Applications[0].ID;
                 }
             }
             else
             {
-                return View();
-            }
-
-        }
-
-        public IActionResult LoginWithMicrosoft(LoginViewModel model, string? ReturnUrl = null)
-        {
-
-            return Challenge(
-                new AuthenticationProperties
-                {
-                    RedirectUri = "/Account/Login"
-                },
-                OpenIdConnectDefaults.AuthenticationScheme
-            );
-
-        }
-
-        public async Task<IActionResult> Logout()
-        {
-            try
-            {
-                await signInManager.SignOutAsync();
-
-                return RedirectToAction("Login", "Account");
-            }
-            catch
-            {
-                return RedirectToAction("Index", "HomeV2");
+                ViewBag.ApiError = appsRes.Message ?? "Không thể tải danh sách ứng dụng từ AuthorizationApiService.";
             }
         }
     }

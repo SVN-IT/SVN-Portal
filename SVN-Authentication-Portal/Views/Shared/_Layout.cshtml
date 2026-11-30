@@ -1,49 +1,280 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using SVN_Authentication_Portal.Services
+@inject SVNSignInManager SignInManager
+@inject AuthorizationApiClient ApiClient
+@{
+    var activeApp = SignInManager.GetActiveAppContext();
+    var userName = SignInManager.GetUserName();
+    var fullName = SignInManager.GetFullName();
+    var appsRes = await ApiClient.GetApplicationsAsync();
+    var allApps = appsRes.Data ?? new List<SVN_Authentication_Portal.Models.ApplicationDto>();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SVN_Authentication_Portal</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="~/Assets/Images/Icons/sigmaLogo.png" />
+    <title>@ViewData["Title"] - SVN Authorization Portal</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/SVN_Authentication_Portal.styles.css" asp-append-version="true" />
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .portal-wrapper {
+            min-height: 100vh;
+        }
+        .portal-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1040;
+            width: 250px;
+            background: #0f172a;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.2s ease, box-shadow 0.2s ease;
+            overflow: hidden;
+        }
+        .portal-sidebar.collapsed {
+            width: 72px;
+        }
+        .portal-sidebar.collapsed:hover {
+            width: 250px;
+            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.35);
+        }
+        .portal-sidebar .brand {
+            padding: 1rem;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 68px;
+        }
+        .portal-sidebar .brand-logo-full {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            max-width: 185px;
+            height: auto;
+            display: block;
+        }
+        .portal-sidebar .brand-logo-mini {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .portal-sidebar.collapsed:not(:hover) .brand-logo-full {
+            display: none;
+        }
+        .portal-sidebar.collapsed:not(:hover) .brand-logo-mini {
+            display: flex;
+        }
+        .portal-sidebar .sidebar-section-title {
+            padding: 0.75rem 1.25rem 0.35rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #64748b;
+            white-space: nowrap;
+        }
+        .portal-sidebar.collapsed:not(:hover) .sidebar-section-title {
+            display: none;
+        }
+        .portal-sidebar .nav-link {
+            color: #94a3b8;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            border-left: 3px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .portal-sidebar.collapsed:not(:hover) .nav-link {
+            justify-content: center;
+            padding: 0.85rem 0;
+        }
+        .portal-sidebar.collapsed:not(:hover) .nav-text,
+        .portal-sidebar.collapsed:not(:hover) .user-meta {
+            display: none;
+        }
+        .portal-sidebar .nav-link:hover {
+            color: #f8fafc;
+            background: #1e293b;
+        }
+        .portal-sidebar .nav-link.active {
+            color: #ffffff;
+            background: #1e293b;
+            border-left-color: #3b82f6;
+            font-weight: 600;
+        }
+        .portal-sidebar .sidebar-footer {
+            padding: 0.85rem 1.15rem;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+        .portal-sidebar.collapsed:not(:hover) .sidebar-footer {
+            justify-content: center;
+            padding: 0.85rem 0;
+        }
+        .portal-main {
+            margin-left: 250px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: margin-left 0.2s ease;
+        }
+        .portal-sidebar.collapsed + .portal-main {
+            margin-left: 72px;
+        }
+        .portal-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .portal-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SVN_Authentication_Portal</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+    <div class="portal-wrapper">
+        <aside id="portalSidebar" class="portal-sidebar collapsed">
+            <div class="brand">
+                <img src="~/Assets/Images/Icons/sigmaLogo.png" alt="SigmaWorldwide" class="brand-logo-full" />
+                <div class="brand-logo-mini" title="SigmaWorldwide">S</div>
+            </div>
+
+            <div class="sidebar-section-title">Quản trị hệ thống</div>
+            <nav class="nav flex-column mb-auto mt-1">
+                <a class="nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index" title="Tổng quan">
+                    <i class="fa-solid fa-gauge-high fa-fw"></i> <span class="nav-text">Tổng quan</span>
+                </a>
+                <a class="nav-link @(currentController == "Applications" ? "active" : "")" asp-controller="Applications" asp-action="Index" title="Applications">
+                    <i class="fa-solid fa-cubes fa-fw"></i> <span class="nav-text">Applications</span>
+                </a>
+                <a class="nav-link @(currentController == "AppObjects" ? "active" : "")" asp-controller="AppObjects" asp-action="Index" title="AppObjects">
+                    <i class="fa-solid fa-sitemap fa-fw"></i> <span class="nav-text">AppObjects</span>
+                </a>
+                <a class="nav-link @(currentController == "AppRoles" ? "active" : "")" asp-controller="AppRoles" asp-action="Index" title="AppRoles & Rights">
+                    <i class="fa-solid fa-user-shield fa-fw"></i> <span class="nav-text">AppRoles &amp; Rights</span>
+                </a>
+                <a class="nav-link @(currentController == "AppUsers" ? "active" : "")" asp-controller="AppUsers" asp-action="Index" title="AppUsers">
+                    <i class="fa-solid fa-users fa-fw"></i> <span class="nav-text">AppUsers</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer small" title="@(string.IsNullOrWhiteSpace(fullName) ? userName : fullName)">
+                <i class="fa-solid fa-user-circle fs-5"></i>
+                <div class="user-meta overflow-hidden">
+                    <div class="text-truncate text-light">@(string.IsNullOrWhiteSpace(fullName) ? userName : fullName)</div>
+                    <div class="text-truncate" style="font-size: 0.72rem;">@@@userName</div>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+        </aside>
+
+        <div class="portal-main">
+            <header class="portal-topbar">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <button id="sidebarToggle" type="button" class="btn btn-outline-secondary btn-sm" title="Thu gọn / Mở rộng menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small fw-semibold"><i class="fa-solid fa-layer-group me-1 text-primary"></i> App đang quản lý:</span>
+                        <form asp-controller="Home" asp-action="SwitchApp" method="post" class="d-flex align-items-center">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                            <select name="appId" class="form-select form-select-sm" style="min-width: 220px;" onchange="this.form.submit()">
+                                @foreach (var app in allApps)
+                                {
+                                    if (activeApp != null && activeApp.AppID == app.ID)
+                                    {
+                                        <option value="@app.ID" selected>@app.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@app.ID">@app.Name</option>
+                                    }
+                                }
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="portal-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+                        <i class="fa-solid fa-circle-check me-1"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SVN_Authentication_Portal - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var sidebar = document.getElementById('portalSidebar');
+            var toggle = document.getElementById('sidebarToggle');
+            var key = 'svn_sidebar_pinned';
+
+            if (localStorage.getItem(key) === '1') {
+                sidebar.classList.remove('collapsed');
+            }
+
+            toggle.addEventListener('click', function () {
+                sidebar.classList.toggle('collapsed');
+                localStorage.setItem(key, sidebar.classList.contains('collapsed') ? '0' : '1');
+            });
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

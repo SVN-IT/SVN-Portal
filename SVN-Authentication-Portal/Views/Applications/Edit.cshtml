@@ -1,0 +1,32 @@
+@model SVN_Authentication_Portal.Models.ApplicationDto
+@{
+    ViewData["Title"] = "Cập nhật Application";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="fa-solid fa-pen me-2 text-primary"></i>Cập nhật Application #@Model.ID</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ID" />
+            <div class="mb-3">
+                <label asp-for="Number" class="form-label fw-semibold small">Mã ứng dụng (Number) *</label>
+                <input asp-for="Number" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-semibold small">Tên ứng dụng (Name) *</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold small">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save me-1"></i> Cập nhật</button>
+        </form>
+    </div>
+</div>
