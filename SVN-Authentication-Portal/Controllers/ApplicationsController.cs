@@ -61,26 +61,81 @@ namespace SVN_Authentication_Portal.Controllers
                 return View(model);
             }
 
-            // Tự động tạo CompanyApplication để có CompanyAppID quản lý Role/User/Object
+            // Tự động tạo CompanyApplication + Role Admin mặc định + User đang đăng nhập cho App mới
             var appsRes = await _apiClient.GetApplicationsAsync();
             var createdApp = appsRes.Data?.FirstOrDefault(a =>
                 a.Number.Equals(model.Number, StringComparison.OrdinalIgnoreCase));
 
             if (createdApp != null)
             {
-                var companyId = _signInManager.GetActiveAppContext()?.CompanyID ?? _appConfig.CompanyID;
-                var user = _signInManager.GetUserName();
+                var activeApp = _signInManager.GetActiveAppContext();
+                var companyId = activeApp?.CompanyID ?? _appConfig.CompanyID;
+                var currentUserName = _signInManager.GetUserName();
+
                 await _apiClient.CreateCompanyApplicationAsync(new CompanyApplicationDto
                 {
                     CompanyID = companyId,
                     AppID = createdApp.ID,
                     Description = createdApp.Name,
                     AppKey = string.Empty,
-                    CreatedBy = user,
+                    CreatedBy = currentUserName,
                     CreatedOn = DateTime.Now,
-                    ModifiedBy = user,
+                    ModifiedBy = currentUserName,
                     ModifiedOn = DateTime.Now
                 });
+
+                var compAppsRes = await _apiClient.GetCompanyApplicationsAsync();
+                var newCompApp = compAppsRes.Data?.FirstOrDefault(c =>
+                    c.CompanyID == companyId && c.AppID == createdApp.ID);
+
+                if (newCompApp != null)
+                {
+                    await _apiClient.CreateAppRoleAsync(new AppRoleDto
+                    {
+                        CompanyAppID = newCompApp.ID,
+                        Number = "admin",
+                        Name = "Admin",
+                        Description = "Default Administrator Role",
+                        IsStoreAdmin = true,
+                        CreatedBy = currentUserName,
+                        CreatedOn = DateTime.Now,
+                        ModifiedBy = currentUserName,
+                        ModifiedOn = DateTime.Now
+                    });
+
+                    var adminRoleRes = await _apiClient.GetAppRoleByNumberAsync(newCompApp.ID, "admin");
+                    if (adminRoleRes.OK && adminRoleRes.Data != null && !string.IsNullOrWhiteSpace(currentUserName))
+                    {
+                        AppUserDto? sourceUser = null;
+                        if (activeApp != null && activeApp.CompanyAppID > 0)
+                        {
+                            var currentUsersRes = await _apiClient.GetAppUsersAsync(activeApp.CompanyAppID);
+                            sourceUser = currentUsersRes.Data?.FirstOrDefault(u =>
+                                !u.IsDeleted && u.UserName.Equals(currentUserName, StringComparison.OrdinalIgnoreCase));
+                        }
+
+                        await _apiClient.CreateAppUserAsync(new AppUserDto
+                        {
+                            UserName = sourceUser?.UserName ?? currentUserName,
+                            UserType = sourceUser?.UserType ?? "UserID",
+                            FullName = sourceUser?.FullName ?? _signInManager.GetFullName(),
+                            Pwd = sourceUser?.Pwd ?? string.Empty,
+                            PwdKey = sourceUser?.PwdKey ?? string.Empty,
+                            CompanyAppID = newCompApp.ID,
+                            AppID = createdApp.ID,
+                            Email = sourceUser?.Email ?? _signInManager.GetUserEmail(),
+                            Mobile = sourceUser?.Mobile,
+                            IsDeleted = false,
+                            RoleID = adminRoleRes.Data.ID,
+                            IsManager = sourceUser?.IsManager ?? true,
+                            Department = sourceUser?.Department,
+                            CreatedBy = currentUserName,
+                            CreatedOn = DateTime.Now,
+                            ModifiedBy = currentUserName,
+                            ModifiedOn = DateTime.Now
+                        });
+                    }
+                }
             }
 
             TempData["Success"] = $"Đã tạo Application \"{model.Name}\" thành công.";
