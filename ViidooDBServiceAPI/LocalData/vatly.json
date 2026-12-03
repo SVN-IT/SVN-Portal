@@ -9843,5 +9843,377 @@
     "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
     "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
     "TechURL": ""
+  },
+  {
+    "Operation": "Walter-WSS03-00659",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1812
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-WSS03-00613",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1893
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-WSS03-00321",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1823
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-750-11-004-015-02-500",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1822
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Trio-WSS03-00451",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Trio",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1322
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 6,
+    "StoreID": 6,
+    "Top_row": 0,
+    "QCName": "Phạm Thị Thủy (SVN0132)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/352/5e9b8f92-05a1-4b09-9a58-f7559c6c57d5",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Trio-WSS03-00462",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Trio",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1348
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 6,
+    "StoreID": 6,
+    "Top_row": 0,
+    "QCName": "Phạm Thị Thủy (SVN0132)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/352/5e9b8f92-05a1-4b09-9a58-f7559c6c57d5",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Trio-FG-TRO-CE-0006-00",
+    "Name": "",
+    "Price": 1.59,
+    "MasterOperation": "Trio",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [
+      1317
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 12,
+    "StoreID": 1,
+    "Top_row": 0,
+    "QCName": "Phạm Thị Thủy (SVN0132)",
+    "PDName": "Nguyễn Văn Hướng (SVN0005)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/352/5e9b8f92-05a1-4b09-9a58-f7559c6c57d5",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/272/5725ab25-72ef-44f2-8e2e-6efcdc1982b9",
+    "TechURL": ""
+  },
+  {
+    "Operation": "TG3PU-Trio-FG-TRO-CE-0006-00",
+    "Name": "",
+    "Price": 8.76,
+    "MasterOperation": "TG3PU",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [
+      1317
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 9,
+    "Top_row": 0,
+    "QCName": "Phạm Thị Thủy (SVN0132)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/352/5e9b8f92-05a1-4b09-9a58-f7559c6c57d5",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-WHOH-750-11-004-015-02-500",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1873
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-01810114362556",
+    "Name": "",
+    "Price": 3.06,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Twist-7100414675",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Twist",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 12,
+    "StoreID": 10,
+    "Top_row": 0,
+    "QCName": "Nguyễn Thị Nhung (SVN1017)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/en/document/share/content/1055/f714c1c5-f2ae-4ab8-83bf-89219b96cd1e",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Twist-7100424675",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Twist",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [
+      1835
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 12,
+    "StoreID": 10,
+    "Top_row": 0,
+    "QCName": "Nguyễn Thị Nhung (SVN1017)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/en/document/share/content/1055/f714c1c5-f2ae-4ab8-83bf-89219b96cd1e",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-WHOH-750-11-001-015-03-500",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1875
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Osprey(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Osprey(SM)",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 6,
+    "StoreID": 1,
+    "Top_row": 0,
+    "QCName": "刘桂华",
+    "PDName": "梁江盼",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1096/a96cef9b-66ac-4330-9fda-99e87e5f62c0",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/1093/81f3177d-8195-43b5-a3ea-16d20b9eb5be",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
   }
 ]

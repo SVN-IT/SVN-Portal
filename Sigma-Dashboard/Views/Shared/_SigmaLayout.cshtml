@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@inject Sigma_Dashboard.Services.Configurations.DBConfiguration dbConfiguration
+@using SVNShareLib.DAL
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -249,10 +251,17 @@
                                     </li>
                                     @if (masterOperList != null && masterOperList.Count > 0)
                                     {
-                                        foreach (var oper in masterOperList)
+                                        var projectNameMappings = await new SVN_Project_Name_MappingDataPortal(dbConfiguration.GetConnectionString()).ReadActiveMappings();
+                                        var displayMasterOperList = masterOperList
+                                            .Select(x => SVN_Project_Name_MappingDataPortal.ApplyMapping(x?.Trim(), projectNameMappings))
+                                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                                            .ToList();
+
+                                        foreach (var oper in displayMasterOperList)
                                         {
                                             <li class="nav-item">
-                                                <a asp-controller="Home" asp-action="ChartPageByOperation" asp-route-masterOperation="@oper" asp-route-companyCode="@companyCode" asp-route-isManualLoad=false asp-route-oper=oper class="nav-link @(selectedMasterOperation == oper ? "active":"")">
+                                                <a asp-controller="Home" asp-action="ChartPageByOperation" asp-route-masterOperation="@oper" asp-route-companyCode="@companyCode" asp-route-isManualLoad=false asp-route-oper=oper class="nav-link @(string.Equals(selectedMasterOperation, oper, StringComparison.OrdinalIgnoreCase) ? "active":"")">
                                                     <i class="far fa-circle nav-icon"></i>
                                                     <p>@oper</p>
                                                 </a>

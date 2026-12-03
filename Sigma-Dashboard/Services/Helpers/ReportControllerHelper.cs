@@ -2,6 +2,7 @@
 using DocumentFormat.OpenXml.Spreadsheet;
 using Sigma_Dashboard.Models;
 using Sigma_Dashboard.Services.Configurations;
+using SVNShareLib.DAL;
 using SVNShareLib.DAL.NewDashboard;
 using SVNShareLib.DTO.NewDashboard;
 using System.Reflection.Emit;
@@ -30,6 +31,7 @@ namespace Sigma_Dashboard.Services.Helpers
             var targetdataportal = new SVN_Target_v1DataPortal(connectionString);
             var defectdataportal = new SVN_Defect_record_v1DataPortal(connectionString);
             var quntityreasondataportal = new SVN_quantity_reason_v1DataPortal(connectionString);
+            var projectNameMappings = await new SVN_Project_Name_MappingDataPortal(connectionString).ReadActiveMappings();
 
             var operationConfig = await appSettingServices.GetOperInfoConfig();
             List<OperInfo> opers = operationConfig.OperInfo ?? new List<OperInfo>();
@@ -59,7 +61,7 @@ namespace Sigma_Dashboard.Services.Helpers
                         var oper = opers.FirstOrDefault(x => x.Operation == item.Operation);
 
                         var vm = new PDResultDailyViewModel();
-                        vm.OperationActive = item.Operation;
+                        vm.OperationActive = SVN_Project_Name_MappingDataPortal.ApplyMapping(item.Operation, projectNameMappings);
                         vm.MasterOperation = oper?.MasterOperation ?? "";
                         vm.Datetime = item.Date_time;
 
@@ -132,6 +134,7 @@ namespace Sigma_Dashboard.Services.Helpers
         {
             List<DailyTargetDetailsViewModel> viewModels = new List<DailyTargetDetailsViewModel>();
             var targetdataportal = new SVN_Target_v1DataPortal(connectionString);
+            var projectNameMappings = await new SVN_Project_Name_MappingDataPortal(connectionString).ReadActiveMappings();
             try
             {
                 var targetDataUI = await targetdataportal.ReadListTargetFromToDate(fromdate, todate);
@@ -141,8 +144,8 @@ namespace Sigma_Dashboard.Services.Helpers
                     {
                         var viewModel = new DailyTargetDetailsViewModel();
                         var (project, partNumber) = SplitOperationActive(x.Operation);
-                        viewModel.Project = project;
-                        viewModel.PartNumber = partNumber;
+                        viewModel.Project = SVN_Project_Name_MappingDataPortal.ApplyMapping(project, projectNameMappings);
+                        viewModel.PartNumber = SVN_Project_Name_MappingDataPortal.ApplyMapping(partNumber, projectNameMappings);
                         viewModel.Date_time = x.Date_time;
                         viewModel.Daily_plan = x.Daily_plan;
                         viewModel.UPH = x.UPH;

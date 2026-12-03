@@ -50,8 +50,11 @@ namespace Sigma_Dashboard.Services.Helpers
             OperInfoConfig operInfoConfig = await appSettingServices.GetOperInfoConfig(); // Lấy cấu hình các operation từ appsettings
             List<OperInfo> opers = operInfoConfig.OperInfo; // Lấy danh sách các operation từ appsettings
 
+            var projectNameMappingPortal = new SVN_Project_Name_MappingDataPortal(connectionString);
+            var projectNameMappings = await projectNameMappingPortal.ReadActiveMappings();
+
             //Lọc operation theo company code và master operation nếu có
-            opers = GetOpersByCompanyCode(opers, companyCode, masterOperation);
+            opers = GetOpersByCompanyCode(opers, companyCode, masterOperation, projectNameMappings);
 
             List<SectionConfig> sectionConfigs = await appSettingServices.GetSectionConfigs(); // Lấy danh sách section theo ca từ appsettings
             List<string> curSectionList = GetCurrentSectionConfig(shift, sectionConfigs, companyCode); // Lấy danh sách section theo ca hiện tại
@@ -477,7 +480,7 @@ namespace Sigma_Dashboard.Services.Helpers
                             }
                         }
 
-                        barChartData.ChartTitle = $"{item.Operation} - {barChartData.Line}";
+                        barChartData.ChartTitle = SVN_Project_Name_MappingDataPortal.ApplyMapping($"{item.Operation} - {barChartData.Line}", projectNameMappings);
 
                         //add workingtime
                         barChartData.WorkingTimeStatus = $"Working time: {Math.Round(workingTime, 2)}h";
@@ -606,7 +609,13 @@ namespace Sigma_Dashboard.Services.Helpers
         /// <param name="opers"></param>
         /// <param name="companyCode"></param>
         /// <returns></returns>
-        private List<OperInfo> GetOpersByCompanyCode(List<OperInfo> opers, string companyCode, string masterOperation = "All")
+        public async Task<string> MapProjectDisplayNameAsync(string? input)
+        {
+            var mappings = await new SVN_Project_Name_MappingDataPortal(connectionString).ReadActiveMappings();
+            return SVN_Project_Name_MappingDataPortal.ApplyMapping(input, mappings);
+        }
+
+        private List<OperInfo> GetOpersByCompanyCode(List<OperInfo> opers, string companyCode, string masterOperation = "All", List<SVNShareLib.DTO.SVN_Project_Name_MappingUI>? projectNameMappings = null)
         {
             if (!string.IsNullOrWhiteSpace(companyCode))
             {
@@ -645,7 +654,11 @@ namespace Sigma_Dashboard.Services.Helpers
                 {
                     masterOperationWithSuffix = masterOperation.Trim();
                 }
-                opers = opers.Where(x => x.MasterOperation != null && x.MasterOperation.Trim() == masterOperationWithSuffix).ToList();
+                string mappedSelectedMaster = SVN_Project_Name_MappingDataPortal.ApplyMapping(masterOperationWithSuffix, projectNameMappings);
+                opers = opers.Where(x => x.MasterOperation != null &&
+                    (x.MasterOperation.Trim().Equals(masterOperationWithSuffix, StringComparison.OrdinalIgnoreCase) ||
+                     SVN_Project_Name_MappingDataPortal.ApplyMapping(x.MasterOperation.Trim(), projectNameMappings).Equals(mappedSelectedMaster, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
             }
             return opers;
         }

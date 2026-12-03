@@ -127,17 +127,18 @@ public class HomeController : Controller
                     shift = "Day";
                 }
             }
+            string displayMasterOper = await homeControllerHelper.MapProjectDisplayNameAsync(masterOperation);
             ViewBag.date = date;
             ViewBag.shift = shift;
             ViewBag.ControllerName = "Home";
             ViewBag.IndexPage = "ChartPageByOperation";
-            ViewBag.TitleName = $"Dashboard - {masterOperation} - {date.ToString("dd/MM/yyyy")}";
+            ViewBag.TitleName = $"Dashboard - {displayMasterOper} - {date.ToString("dd/MM/yyyy")}";
             ViewBag.PageSize = pageSize;
             ViewBag.AccessMode = "Dashboard";
             strdate = date.ToString("yyyyMMdd");
             int hours = 7;
             ViewBag.CompanyCode = companyCode;
-            ViewBag.SelectedMasterOperation = masterOperation;
+            ViewBag.SelectedMasterOperation = displayMasterOper;
             TempData.Remove("Hours");
             TempData["Hours"] = hours.ToString();
             TempData.Keep("Hours");
