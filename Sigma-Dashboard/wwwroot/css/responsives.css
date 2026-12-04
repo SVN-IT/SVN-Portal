@@ -559,4 +559,54 @@ body.dark-mode .compensate-badge.badge-deficit {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
+/* ── Responsive font sizing khi zoom out trên TV 43", 65", 75" ── */
+@media (min-width: 2200px) {
+    .content-font-size {
+        font-size: 19px !important;
+    }
+    .header-font-size {
+        font-size: 20px !important;
+    }
+    .card-title {
+        font-size: 21px !important;
+    }
+    .card-footer {
+        font-size: 15px !important;
+    }
+    .compensate-badge {
+        font-size: 15px !important;
+    }
+    .top-downtime-title {
+        font-size: 16px !important;
+    }
+    .top-downtime-list ul {
+        font-size: 13px !important;
+    }
+}
+
+@media (min-width: 3000px) {
+    .content-font-size {
+        font-size: 22px !important;
+    }
+    .header-font-size {
+        font-size: 24px !important;
+    }
+    .card-title {
+        font-size: 25px !important;
+    }
+    .card-footer {
+        font-size: 17px !important;
+    }
+    .compensate-badge {
+        font-size: 17px !important;
+    }
+    .top-downtime-title {
+        font-size: 18px !important;
+    }
+    .top-downtime-list ul {
+        font-size: 15px !important;
+    }
+}
+
+
 

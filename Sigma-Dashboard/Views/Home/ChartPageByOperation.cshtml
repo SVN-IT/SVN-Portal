@@ -109,6 +109,65 @@
         return hour * 60 + min;
     }
 
+    // Tự động tính kích thước chữ trên biểu đồ khi zoom out hoặc mở trên TV màn hình lớn (43", 65", 75")
+    function getResponsiveChartSizes() {
+        var w = window.innerWidth || 1920;
+        var scale = Math.min(2.0, Math.max(1.0, w / 1920));
+        return {
+            scale: scale,
+            isZoomedOut: scale > 1.15,
+            barDatalabel: Math.min(Math.round(12 * scale), 22),
+            barTick: Math.min(Math.round(11 * scale), 18),
+            barLegend: Math.min(Math.round(12 * scale), 18),
+            pieDatalabel: Math.min(Math.round(9 * scale), 16),
+            pieLegend: Math.min(Math.round(9 * scale), 15)
+        };
+    }
+
+    function refreshAllChartFontSizes() {
+        if (typeof Chart === 'undefined' || !Chart.instances) return;
+        var sizes = getResponsiveChartSizes();
+
+        for (var id in Chart.instances) {
+            if (!Object.prototype.hasOwnProperty.call(Chart.instances, id)) continue;
+            var instance = Chart.instances[id];
+            if (!instance || !instance.options) continue;
+
+            var options = instance.options;
+            var isPie = instance.config && (instance.config.type === 'pie' || instance.config.type === 'doughnut');
+
+            if (options.plugins && options.plugins.datalabels) {
+                options.plugins.datalabels.font = {
+                    size: isPie ? sizes.pieDatalabel : sizes.barDatalabel,
+                    weight: sizes.isZoomedOut ? 'bold' : 'normal'
+                };
+            }
+
+            if (options.legend && options.legend.labels) {
+                options.legend.labels.fontSize = isPie ? sizes.pieLegend : sizes.barLegend;
+            }
+
+            if (!isPie && options.scales) {
+                if (options.scales.xAxes && options.scales.xAxes[0] && options.scales.xAxes[0].ticks) {
+                    options.scales.xAxes[0].ticks.fontSize = sizes.barTick;
+                }
+                if (options.scales.yAxes && options.scales.yAxes[0] && options.scales.yAxes[0].ticks) {
+                    options.scales.yAxes[0].ticks.fontSize = sizes.barTick;
+                }
+            }
+
+            instance.update({ duration: 0 });
+        }
+    }
+
+    (function () {
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(refreshAllChartFontSizes, 250);
+        });
+    })();
+
     function formatCompensateNumber(val) {
         if (val == null || isNaN(val)) return '0';
         if (val % 1 === 0) {
@@ -652,6 +711,7 @@
                                   //- PIE CHART -
                                   //-------------
                                   // Get context with jQuery - using jQuery's .get() method.
+                                  var chartSizes = getResponsiveChartSizes();
                                   var pieChartCanvas = $('#pieChart_@charID').get(0).getContext('2d')
                                   var pieData        = donutData;
                                   var pieOptions     = {
@@ -663,7 +723,7 @@
                                       position: 'top',
                                       labels: {
                                         boxWidth: 8,
-                                        fontSize: 9,
+                                        fontSize: chartSizes.pieLegend,
                                         padding: 3,
                                         fontColor: $('body').hasClass('dark-mode') ? '#ccc' : '#495057'
                                       }
@@ -671,7 +731,8 @@
                                     plugins: {
                                       datalabels: {
                                         font: {
-                                          size: 9
+                                          size: chartSizes.pieDatalabel,
+                                          weight: chartSizes.isZoomedOut ? 'bold' : 'normal'
                                         }
                                       }
                                     }
@@ -702,11 +763,22 @@
                                     responsive              : true,
                                     maintainAspectRatio     : false,
                                     datasetFill             : false,
+                                    legend: {
+                                        labels: {
+                                            fontSize: chartSizes.barLegend
+                                        }
+                                    },
                                     // ==================== ĐOẠN ĐÃ SỬA CHO CHART.JS 2.9 ====================
                                     scales: {
+                                        xAxes: [{
+                                            ticks: {
+                                                fontSize: chartSizes.barTick
+                                            }
+                                        }],
                                         yAxes: [{
                                             ticks: {
-                                                beginAtZero: true
+                                                beginAtZero: true,
+                                                fontSize: chartSizes.barTick
                                             },
                                             // Hàm này chạy ngay sau khi Chart.js xác định được giới hạn dữ liệu (Min/Max)
                                             // Nó sẽ tự động kích max của trục Y lên 15% cho TẤT CẢ các biểu đồ
@@ -751,7 +823,8 @@
                                               },
                                               // ----------------------------
                                             font: {
-                                                size: 12
+                                                size: chartSizes.barDatalabel,
+                                                weight: chartSizes.isZoomedOut ? 'bold' : 'normal'
                                             }
                                         }
                                     }
