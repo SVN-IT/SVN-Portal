@@ -229,22 +229,20 @@ namespace Sigma_Dashboard.Services.Helpers
                             //    defectDatas.Add(defectData);
                             //}
                             var defectRecordUI_by_oper = defect_RecordUI.Where(x => x.Operation == item.Operation).ToList();
-                            foreach (var itemDefect in defectRecordUI_by_oper)
-                            {
-                                var categoryByCodeAndOper = quantity_ReasonUI_by_oper.FirstOrDefault(x => x.code == itemDefect.Defect_Code);
-                                if (categoryByCodeAndOper != null)
+                            defectDatas = defectRecordUI_by_oper
+                                .Select(itemDefect => new
                                 {
-                                    string category = categoryByCodeAndOper.name;
-                                    int value = itemDefect.Qty_NG;
-                                    DefectData defectData = new DefectData
-                                    {
-                                        Category = category,
-                                        Value = value
-                                    };
-                                    defectDatas.Add(defectData);
-                                }
-
-                            }
+                                    itemDefect.Qty_NG,
+                                    Reason = quantity_ReasonUI_by_oper.FirstOrDefault(x => string.Equals(x.code?.Trim(), itemDefect.Defect_Code?.Trim(), StringComparison.OrdinalIgnoreCase))
+                                })
+                                .Where(x => x.Reason != null && !string.IsNullOrWhiteSpace(x.Reason.name) && x.Qty_NG > 0)
+                                .GroupBy(x => x.Reason!.name)
+                                .Select(g => new DefectData
+                                {
+                                    Category = g.Key,
+                                    Value = g.Sum(x => x.Qty_NG)
+                                })
+                                .ToList();
                         }
 
                         //get 5 ng lỡn nhất
