@@ -1,0 +1,2 @@
+@* Client strings (ADR-006): only keys starting with "Js." from the shared resx, for hubT() in js/shared/api.js. *@
+<script>window.HubI18n = @Json.Serialize(L.GetAllStrings().Where(s => s.Name.StartsWith("Js.")).ToDictionary(s => s.Name, s => s.Value));</script>

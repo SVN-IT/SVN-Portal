@@ -1,0 +1,250 @@
+@model List<Toast.Web.Features.Printer.Printer>
+@{
+    ViewData["Title"] = "Walter Inbox";
+    ViewData["NoMenu"] = true;
+}
+@Html.AntiForgeryToken()
+
+<div class="container-xxl py-4">
+    @* ===== Thanh trên: tên màn + nhân viên đang in ===== *@
+    <div class="card mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3 py-3">
+            <div class="d-flex align-items-center gap-2 me-auto">
+                <span class="avatar-initial rounded bg-label-primary p-2"><i class="icon-base ti tabler-tag icon-24px"></i></span>
+                <div>
+                    <h4 class="mb-0">Walter Inbox</h4>
+                    <div class="small text-muted">In tem carton (Flex)</div>
+                </div>
+            </div>
+            <form class="d-flex align-items-center gap-2" id="wi-emp-form" autocomplete="off">
+                <label class="form-label mb-0 text-nowrap" for="wi-emp">Mã nhân viên</label>
+                <div class="input-group wi-emp-group">
+                    <span class="input-group-text">SVN</span>
+                    <input type="text" inputmode="numeric" maxlength="4" class="form-control" id="wi-emp" placeholder="0215" />
+                    <button type="submit" class="btn btn-primary" id="wi-emp-ok">Xác nhận</button>
+                </div>
+            </form>
+            <div class="d-none align-items-center gap-2" id="wi-emp-show">
+                <span class="badge bg-label-success fs-6" id="wi-emp-name"></span>
+                <button type="button" class="btn btn-sm btn-label-secondary" id="wi-emp-change">Đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @* ===== Cột trái: WO + thông tin in + biến ===== *@
+        <div class="col-xl-6 d-flex flex-column gap-4">
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">1. Lệnh sản xuất (WO)</h5></div>
+                <div class="card-body d-flex flex-column gap-3">
+                    <form class="input-group" id="wi-wo-form" autocomplete="off">
+                        <span class="input-group-text"><i class="icon-base ti tabler-scan"></i></span>
+                        <input type="text" class="form-control" id="wi-wo" placeholder="Quét hoặc nhập WO (không bắt buộc), VD: 06745" aria-label="Mã WO" />
+                        <button type="button" class="btn btn-outline-secondary" id="wi-wo-clear" title="Bỏ WO" aria-label="Bỏ WO" disabled><i class="icon-base ti tabler-x"></i></button>
+                        <button type="submit" class="btn btn-primary" id="wi-wo-open"><i class="icon-base ti tabler-search me-1"></i>Mở</button>
+                        @* Đã mở WO: khoá ô WO (giống POP), bấm để mở khoá đổi / bỏ WO; bấm ra ngoài mà chưa mở WO mới thì khoá lại *@
+                        <button type="button" class="btn btn-label-secondary d-none" id="wi-wo-lock" aria-label="Mở khoá để đổi WO" title="Mở khoá để đổi WO"><i class="icon-base ti tabler-lock"></i></button>
+                    </form>
+                    <dl class="wi-info small mb-0 d-none" id="wi-wo-info"></dl>
+                    <div class="alert alert-warning small mb-0 d-none" id="wi-wo-warn" role="alert"></div>
+                    <div class="alert alert-danger small mb-0 d-none" id="wi-wo-problem" role="alert"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">2. Mẫu tem</h5>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-text-primary d-none" id="wi-tpl-toggle">Tìm mẫu khác</button>
+                        @* Đã chọn mẫu: khoá (chỉ hiện mẫu đó), bấm để mở khoá chọn mẫu khác *@
+                        <button type="button" class="btn btn-sm btn-label-secondary d-none" id="wi-tpl-lock"><i class="icon-base ti tabler-lock me-1"></i>Đã khoá</button>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column gap-3">
+                    @* Giống màn In tem admin: chỉ hiện mẫu của WO đang mở hoặc kết quả tìm theo mã, không liệt kê hết *@
+                    <div class="input-group input-group-sm" id="wi-tpl-search">
+                        <input type="text" class="form-control" id="wi-tpl-q" placeholder="Tìm theo mã sản phẩm..." aria-label="Tìm mẫu tem" autocomplete="off" />
+                        <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+                    </div>
+                    <div class="d-flex flex-column gap-2 wi-tpl-list" id="wi-tpls" role="radiogroup" aria-label="Mẫu tem">
+                        <div class="wi-empty">Nhập WO hoặc tìm theo mã sản phẩm để hiện các mẫu tem</div>
+                    </div>
+                    <div class="alert alert-warning small mb-0 d-none" id="wi-tpl-warn" role="alert"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">3. Thông tin in</h5></div>
+                <div class="card-body">
+                    @* Có giá trị thì khoá, bấm ổ khoá để sửa, bấm ra ngoài thì tự khoá (giống POP). PO + mã SP: pallet đang mở (đủ số thùng / pallet thì tự sang
+                       pallet mới, Pallet mới = chốt sớm); PO đã in tự điền số thùng / pallet + số lô. Lot = yyMM của D/C + số lô (chỉ nhập số) *@
+                    <div class="row g-3" id="wi-inputs">
+                        <div class="col-sm-4" data-key="PO">
+                            <label class="form-label" for="wi-po">PO <span class="text-danger">*</span></label>
+                            <div class="input-group" data-lock-group="po">
+                                <input type="text" maxlength="100" class="form-control" id="wi-po" placeholder="Nhập PO" required />
+                                <button type="button" class="btn btn-label-warning" data-lock-btn="po" aria-label="Khoá PO"><i class="icon-base ti tabler-lock-open"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-sm-4" data-key="DC">
+                            <label class="form-label" for="wi-dc">D/C (ngày sản xuất) <span class="text-danger">*</span></label>
+                            <div class="input-group" data-lock-group="dc">
+                                <input type="text" class="form-control" id="wi-dc" placeholder="dd/mm/yyyy" required />
+                                <button type="button" class="btn btn-label-secondary" data-lock-btn="dc" aria-label="Mở khoá để sửa D/C"><i class="icon-base ti tabler-lock"></i></button>
+                            </div>
+                            <div class="form-text" id="wi-dc-text"></div>
+                        </div>
+                        <div class="col-sm-4" data-key="LOT_ID">
+                            <label class="form-label" for="wi-lot">Lot Code <span class="text-danger">*</span></label>
+                            <div class="input-group" data-lock-group="lot">
+                                <input type="text" class="form-control" id="wi-lot" readonly tabindex="-1" />
+                                <button type="button" class="btn btn-label-secondary" data-lock-btn="lot" disabled aria-label="Lot Code tự tính theo D/C"><i class="icon-base ti tabler-lock"></i></button>
+                            </div>
+                            <div class="form-text" id="wi-lot-text"></div>
+                        </div>
+                        <div class="col-sm-4" data-key="QTY">
+                            <label class="form-label" for="wi-qty">QTY / thùng (pcs) <span class="text-danger">*</span></label>
+                            <div class="input-group" data-lock-group="qty">
+                                <input type="text" inputmode="numeric" class="form-control" id="wi-qty" required />
+                                <button type="button" class="btn btn-label-warning" data-lock-btn="qty" aria-label="Khoá QTY"><i class="icon-base ti tabler-lock-open"></i></button>
+                            </div>
+                            <div class="form-text" id="wi-qty-text"></div>
+                        </div>
+                        <div class="col-sm-4" data-po>
+                            <label class="form-label" for="wi-per">Số thùng / pallet <span class="text-danger">*</span></label>
+                            <div class="input-group" data-lock-group="per">
+                                <input type="text" inputmode="numeric" maxlength="4" class="form-control" id="wi-per" placeholder="VD 24" required />
+                                <button type="button" class="btn btn-label-warning" data-lock-btn="per" aria-label="Khoá số thùng / pallet"><i class="icon-base ti tabler-lock-open"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-12" data-po><div class="wi-batch small" id="wi-pallet"></div></div>
+                    </div>
+                    <div class="wi-empty mt-3" id="wi-inputs-empty">Chọn mẫu tem để nhập thông tin</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">4. Giá trị trên tem</h5></div>
+                <div class="card-body">
+                    @* Giống mục 3. Biến trên tem của Menu → In tem ở trạm: ô giá trị + ổ khoá, cột Lấy từ *@
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light"><tr><th>Biến</th><th>Giá trị</th><th style="width: 96px;">Lấy từ</th></tr></thead>
+                            <tbody id="wi-vars"><tr><td colspan="3" class="text-muted small text-center py-3">Chọn mẫu tem để hiện các giá trị</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ===== Cột phải: xem trước + in + đã in ===== *@
+        <div class="col-xl-6 d-flex flex-column gap-4">
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">5. Xem trước</h5></div>
+                <div class="card-body">
+                    @await Html.PartialAsync("_ZplPreviewPanel", "wi-preview", new ViewDataDictionary(ViewData) { ["ZplPreviewShowPo"] = false, ["ZplPreviewShowDownload"] = false })
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">6. In tem</h5></div>
+                <div class="card-body d-flex flex-column gap-3">
+                    <div class="wi-printer-card">
+                        <span class="wi-printer-icon bg-label-primary"><i class="icon-base ti tabler-printer"></i></span>
+                        <div class="flex-grow-1" style="min-width: 0;" id="wi-printer-summary"></div>
+                        <button type="button" class="btn btn-label-primary" id="wi-config-open"><i class="icon-base ti tabler-settings me-1"></i>Đổi cấu hình</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 align-items-end">
+                        @* Số pcs lần in: có thì tự chia thùng (⌈pcs / QTY⌉, thùng cuối lẻ), ô Số thùng khoá theo; để trống = in theo Số thùng (đủ QTY) *@
+                        <div>
+                            <label class="form-label" for="wi-pcs">Số pcs lần in</label>
+                            <input type="text" inputmode="numeric" maxlength="7" class="form-control wi-pcs" id="wi-pcs" placeholder="VD 6400" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="wi-cartons">Số thùng</label>
+                            <div class="input-group flex-nowrap wi-copies">
+                                <button type="button" class="btn btn-icon btn-label-secondary" id="wi-cartons-minus" aria-label="Bớt 1 thùng"><i class="icon-base ti tabler-minus"></i></button>
+                                <input type="text" inputmode="numeric" class="form-control text-center" id="wi-cartons" value="1" />
+                                <button type="button" class="btn btn-icon btn-label-secondary" id="wi-cartons-plus" aria-label="Thêm 1 thùng"><i class="icon-base ti tabler-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="wi-copies">Bản / thùng</label>
+                            <div class="input-group flex-nowrap wi-copies">
+                                <button type="button" class="btn btn-icon btn-label-secondary" id="wi-copies-minus" aria-label="Bớt 1 bản"><i class="icon-base ti tabler-minus"></i></button>
+                                <input type="text" inputmode="numeric" class="form-control text-center" id="wi-copies" value="1" />
+                                <button type="button" class="btn btn-icon btn-label-secondary" id="wi-copies-plus" aria-label="Thêm 1 bản"><i class="icon-base ti tabler-plus"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-lg wi-print-btn" id="wi-print" disabled><i class="icon-base ti tabler-printer me-2"></i>In tem</button>
+                    </div>
+                    <div class="small" id="wi-plan"></div>
+                    <div class="small text-muted" id="wi-hint"></div>
+                    <div id="wi-result"></div>
+                    @* Tiến độ lô đang in (chỉ Server TCP): Đã in x / n thùng, Dừng · Chạy tiếp · Huỷ (thùng chưa in: ID bỏ), In nốt phần còn lại (ID mới) *@
+                    <div class="d-none" id="wi-job" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">Đã in gần đây <span class="small text-muted fw-normal" id="wi-recent-code"></span></h5></div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Giờ</th><th>Carton ID</th><th>Pallet ID</th><th>Lot</th><th class="text-end">QTY</th><th class="text-end">Bản</th><th>NV</th><th>Trạng thái</th><th></th></tr></thead>
+                        <tbody id="wi-recent"><tr><td colspan="9" class="text-center text-muted py-3">Chưa có</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_PrinterConfigModal", Model)
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/label-template/zpl-preview.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.css" />
+    <style>
+        #wi-preview .lt-preview-stage { height: 52vh; }
+        .wi-emp-group { width: 15rem; }
+        .wi-empty { padding: 1rem; border: 1px dashed var(--bs-border-color); border-radius: var(--bs-border-radius); text-align: center; color: var(--bs-secondary-color); font-size: .8125rem; }
+        .wi-info { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: .4rem .75rem; }
+        .wi-info dt { font-weight: 400; color: var(--bs-secondary-color); }
+        .wi-info dd { margin: 0; color: var(--bs-heading-color); word-break: break-word; }
+        #wi-vars td { vertical-align: middle; }
+        #wi-vars .badge { min-width: 76px; }
+        .wi-var-name { font-size: .875rem; color: var(--bs-heading-color); white-space: nowrap; }
+        .wi-var-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; color: var(--bs-secondary-color); white-space: nowrap; }
+        /* Biến bị khoá (chỉ đọc): nền xám, bấm ổ khoá để sửa (giống trạm) */
+        #wi-vars .wi-locked, #wi-inputs .wi-locked, #wi-wo.wi-locked { background-color: var(--bs-secondary-bg); color: var(--bs-heading-color); cursor: default; }
+        .wi-batch { padding: .5rem .75rem; border-radius: var(--bs-border-radius); background-color: var(--bs-secondary-bg); }
+        .wi-tpl.is-locked { cursor: default; background-color: var(--bs-secondary-bg); }
+        .wi-job { padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
+        #wi-recent tr.wi-reprint > td { color: var(--bs-secondary-color); }
+        .wi-qr { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; white-space: pre-wrap; word-break: break-all; color: var(--bs-secondary-color);
+            padding: .25rem .5rem; background-color: var(--bs-secondary-bg); border-radius: var(--bs-border-radius-sm); max-height: 6rem; overflow: auto; }
+        .wi-tpl-list { max-height: 220px; overflow: auto; }
+        .wi-tpl { display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); cursor: pointer; margin: 0; }
+        .wi-tpl:hover { border-color: rgba(var(--bs-primary-rgb), .5); }
+        .wi-tpl.is-selected { border: 2px solid var(--bs-primary); padding: calc(.5rem - 1px) calc(.75rem - 1px); }
+        .wi-printer-card { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
+        .wi-printer-icon { width: 44px; height: 44px; border-radius: var(--bs-border-radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.375rem; }
+        .wi-print-btn { flex: 1 1 200px; min-height: 48px; }
+        .wi-copies .form-control { flex: 0 0 3.5rem; width: 3.5rem; padding-left: .25rem; padding-right: .25rem; }
+        .wi-pcs { width: 8rem; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.WalterInboxPage = {
+            apiUrl: '@Url.Content("~/walter-inbox/api")',
+            agentUrl: 'http://localhost:8021',
+            printers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(p => new { id = p.Id.ToString(), code = p.Code, name = p.Name, ip = p.Ip, port = p.Port, dpi = p.Dpi })))
+        };
+    </script>
+    <script src="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/js/shared/printer-config.js" asp-append-version="true"></script>
+    <script src="~/js/label-template/zpl-preview.js" asp-append-version="true"></script>
+    <script src="~/js/walter-inbox/walter-inbox.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,139 @@
+@using SigmaHub.Web.Features.Portal
+@using SigmaHub.Web.Features.Tools
+@model PortalViewModel
+@{
+    ViewData["Title"] = L["Portal.Title"];
+    Layout = "_PortalLayout";
+}
+@section NavRight {
+    @if (Model.Employee is { } employee)
+    {
+        <div class="d-flex align-items-center gap-2 min-w-0" id="pt-who">
+            <span class="hub-avatar" aria-hidden="true">@Model.Initial</span>
+            <span class="d-none d-md-flex flex-column lh-sm min-w-0 me-1">
+                <strong class="text-heading text-truncate">@employee.Name</strong>
+                <small class="text-body-secondary">@employee.Code</small>
+            </span>
+            <form method="post" asp-action="Leave" class="m-0" id="pt-leave">
+                <button type="submit" class="btn btn-warning btn-sm hub-leave">
+                    <i class="icon-base ti tabler-switch-horizontal"></i><span class="ms-1">@L["Portal.ChangePerson"]</span>
+                </button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-action="Enter" class="hub-enter m-0" id="pt-enter" novalidate>
+            <label class="visually-hidden" for="pt-digits">@L["Portal.CodeLabel"]</label>
+            <div class="input-group input-group-sm has-validation">
+                <span class="input-group-text fw-semibold">SVN</span>
+                <input id="pt-digits" name="digits" value="@Model.Digits"
+                       class="form-control @(Model.EnterError != null ? "is-invalid" : "")"
+                       inputmode="numeric" pattern="\d{4}" autocomplete="off" required
+                       placeholder="0000" aria-describedby="pt-digits-error" />
+                <button type="submit" class="btn btn-primary">@L["Portal.Confirm"]</button>
+            </div>
+        </form>
+    }
+}
+<div id="pt-root" data-idle-seconds="@Model.IdleSeconds" data-signed-in="@(Model.Employee != null ? "true" : "false")">
+    <section class="hub-hero">
+        <div class="container-xxl">
+            <div class="hub-hero-inner">
+                @if (Model.Employee is { } who)
+                {
+                    <p class="hub-greeting mb-1" id="pt-greeting">
+                        @L["Portal.Hello"] <strong>@who.Name</strong>@if (!string.IsNullOrEmpty(who.DepartmentName))
+                        {
+                            <span class="hub-greeting-dept"> · @who.DepartmentName</span>
+                        }
+                    </p>
+                    <p class="text-body-secondary mb-5">@L["Portal.HelloHint", Model.ToolCount]</p>
+                }
+                else
+                {
+                    <h1 class="hub-hero-title">@L["Portal.Heading"]</h1>
+                    @* The code entry lives in the top bar, left of the language switch; its error shows here *@
+                    <div class="invalid-feedback hub-enter-error @(Model.EnterError != null ? "d-block" : "")" id="pt-digits-error" role="alert">@Model.EnterError</div>
+                }
+
+                @if (Model.Notice is string notice)
+                {
+                    <div class="alert alert-info d-flex align-items-center gap-2 mt-4 mb-0" role="status" id="pt-notice">
+                        <i class="icon-base ti tabler-info-circle"></i><span>@notice</span>
+                    </div>
+                }
+                @if (Model.ViindooWarning is string warning)
+                {
+                    <div class="alert alert-warning d-flex align-items-center gap-2 mt-4 mb-0" role="alert" id="pt-viindoo-warning">
+                        <i class="icon-base ti tabler-cloud-off"></i><span>@warning</span>
+                    </div>
+                }
+
+                <div class="hub-search mt-5" role="search">
+                    <i class="icon-base ti tabler-search hub-search-icon" aria-hidden="true"></i>
+                    <input type="search" id="pt-search" class="form-control form-control-lg" placeholder="@L["Portal.SearchPlaceholder"]"
+                           autocomplete="off" aria-label="@L["Portal.SearchLabel"]" aria-describedby="pt-search-hint" />
+                    <kbd class="hub-search-kbd d-none d-md-inline-block" id="pt-search-hint" title="@L["Portal.SearchHint"]">/</kbd>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container-xxl hub-tools" id="pt-grid" aria-label="@L["Portal.ToolsLabel"]">
+        @if (Model.Groups.Count == 0)
+        {
+            <div class="hub-empty" id="pt-none">
+                <span class="hub-empty-icon" aria-hidden="true"><i class="icon-base ti tabler-layout-grid"></i></span>
+                <h2 class="h5 mb-1">@L["Portal.Empty"]</h2>
+                <p class="text-body-secondary mb-0">@(Model.Employee == null ? L["Portal.EmptyHintAnonymous"] : L["Portal.EmptyHintEmployee"])</p>
+            </div>
+        }
+        @if (Model.Groups.Count > 0)
+        {
+            <div class="hub-toolbar">
+                <div class="btn-group btn-group-sm hub-sort" role="group" id="pt-sort" aria-label="@L["Portal.Sort.Label"]">
+                    <button type="button" class="btn btn-primary" data-sort="default" aria-pressed="true"><i class="icon-base ti tabler-layout-grid me-1" aria-hidden="true"></i>@L["Portal.Sort.Default"]</button>
+                    <button type="button" class="btn btn-outline-secondary" data-sort="az" aria-pressed="false"><i class="icon-base ti tabler-sort-ascending-letters me-1" aria-hidden="true"></i>A–Z</button>
+                    <button type="button" class="btn btn-outline-secondary" data-sort="za" aria-pressed="false"><i class="icon-base ti tabler-sort-descending-letters me-1" aria-hidden="true"></i>Z–A</button>
+                </div>
+            </div>
+        }
+        <div class="hub-groups" id="pt-groups">
+        @foreach (var group in Model.Groups)
+        {
+            <section class="hub-group" data-group="@(group.IsOther ? "other" : "named")">
+                <h2 class="hub-group-title">
+                    <span>@group.Name</span>
+                    <span class="hub-group-count" data-count="@group.Tools.Count">@group.Tools.Count</span>
+                </h2>
+                <div class="hub-grid">
+                    @foreach (var tool in group.Tools)
+                    {
+                        string name = tool.DisplayName(Model.English);
+                        <a class="hub-tile" href="@tool.Url" target="_blank" rel="noopener noreferrer"
+                           data-name="@name" data-name-alt="@tool.AlternateName(Model.English)" title="@name">
+                            <span class="hub-tile-icon hub-color-@ToolPalette.SafeColor(tool.Color)" aria-hidden="true">
+                                <i class="icon-base ti @ToolPalette.SafeIcon(tool.Icon)"></i>
+                            </span>
+                            <span class="hub-tile-name">@name</span>
+                            <span class="visually-hidden">@L["Portal.OpensNewTab"]</span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+        </div>
+        @* A–Z / Z–A: tiles move here in sorted order (portal.js), groups are hidden *@
+        <section class="hub-flat d-none" id="pt-flat" aria-label="@L["Portal.ToolsLabel"]"><div class="hub-grid"></div></section>
+        <div class="hub-empty d-none" id="pt-empty" role="status">
+            <span class="hub-empty-icon" aria-hidden="true"><i class="icon-base ti tabler-search-off"></i></span>
+            <h2 class="h5 mb-1">@L["Portal.NoResult"]</h2>
+            <p class="text-body-secondary mb-0">@L["Portal.NoResultHint"]</p>
+        </div>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/portal/portal.js" asp-append-version="true"></script>
+}

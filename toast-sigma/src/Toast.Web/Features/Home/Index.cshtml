@@ -1,0 +1,128 @@
+@{ ViewData["Title"] = "Trang chủ"; }
+
+@* Dashboard sản lượng theo ngày (DashboardService): Kế hoạch / Dashboard / Log nhập / In tem / KQSX Viindoo theo Operation *@
+<div class="card mb-4">
+    <div class="card-body d-flex flex-wrap align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">Sản lượng theo ngày sản xuất</h4>
+            <span class="text-muted small" id="db-status">Đang tải...</span>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+            <div class="input-group" style="width: auto;">
+                <button type="button" class="btn btn-label-secondary btn-icon" id="db-prev" aria-label="Ngày trước" title="Ngày trước"><i class="icon-base ti tabler-chevron-left"></i></button>
+                <input type="text" class="form-control text-center" id="db-date" aria-label="Ngày" style="width: 130px;" />
+                <button type="button" class="btn btn-label-secondary btn-icon" id="db-next" aria-label="Ngày sau" title="Ngày sau"><i class="icon-base ti tabler-chevron-right"></i></button>
+            </div>
+            <button type="button" class="btn btn-label-primary" id="db-today">Hôm nay</button>
+            <select class="form-select" id="db-shift" aria-label="Ca" style="width: auto;">
+                <option value="">Cả ngày</option>
+            </select>
+            <div class="form-check form-switch mb-0 ms-2" title="Tự tải lại mỗi 30 giây">
+                <input class="form-check-input" type="checkbox" id="db-auto" checked />
+                <label class="form-check-label" for="db-auto">Tự tải lại 30s</label>
+            </div>
+            <button type="button" class="btn btn-icon btn-label-secondary" id="db-reload" aria-label="Tải lại" title="Tải lại"><i class="icon-base ti tabler-refresh"></i></button>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-warning d-none" id="db-warnings" role="alert"></div>
+
+@* Ô tổng: theo các dòng đang lọc *@
+<div class="row g-4 mb-4" id="db-kpis">
+    @foreach (var (id, icon, color, label) in new[] {
+        ("target", "tabler-target-arrow", "info", "Kế hoạch"),
+        ("dash", "tabler-chart-bar", "primary", "Dashboard"),
+        ("log", "tabler-database-import", "secondary", "Log nhập"),
+        ("print", "tabler-printer", "success", "In tem (box Toast)"),
+        ("viindoo", "tabler-cloud-upload", "warning", "KQSX Viindoo"),
+        ("gap", "tabler-alert-triangle", "danger", "Dòng lệch") })
+    {
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="avatar avatar-sm"><span class="avatar-initial rounded bg-label-@color"><i class="icon-base ti @icon"></i></span></span>
+                        <span class="text-muted small">@label</span>
+                    </div>
+                    <h4 class="mb-0" id="db-kpi-@id">—</h4>
+                    <small class="text-muted" id="db-kpi-@(id)-sub">&nbsp;</small>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="input-group" style="flex: 2 1 260px; width: auto;">
+                <input type="text" class="form-control" id="db-search" placeholder="Tìm Operation, mã sản phẩm, WO..." aria-label="Tìm" />
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            </div>
+            <select class="form-select" id="db-project" aria-label="Lọc dự án" style="flex: 1 1 160px; width: auto;">
+                <option value="">Tất cả dự án</option>
+            </select>
+            <div class="form-check mb-0 ms-2">
+                <input class="form-check-input" type="checkbox" id="db-only-toast" />
+                <label class="form-check-label" for="db-only-toast">Chỉ sản phẩm Toast</label>
+            </div>
+            <div class="form-check mb-0 ms-2">
+                <input class="form-check-input" type="checkbox" id="db-only-gap" />
+                <label class="form-check-label" for="db-only-gap">Chỉ dòng lệch</label>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 1150px;">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 100px;" aria-sort="none"><button type="button" class="list-sort" data-sort="project">Dự án<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th aria-sort="none"><button type="button" class="list-sort" data-sort="operation">Operation / Mã SP<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 160px;">WO</th>
+                        <th class="text-end" style="width: 95px;" aria-sort="none"><button type="button" class="list-sort" data-sort="target">Kế hoạch<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th class="text-end" style="width: 100px;" aria-sort="none"><button type="button" class="list-sort" data-sort="dash">Dashboard<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 150px;" aria-sort="none"><button type="button" class="list-sort" data-sort="progress">Tiến độ<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th class="text-end" style="width: 100px;" aria-sort="none"><button type="button" class="list-sort" data-sort="log">Log nhập<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th class="text-end" style="width: 120px;" aria-sort="none"><button type="button" class="list-sort" data-sort="print">In tem<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th class="text-end" style="width: 130px;" title="Theo phiên làm trong ngày: số đã đẩy lên Viindoo (Đã nhập / Đã kiểm tra) + phiên đã kết thúc chưa đẩy">KQSX Viindoo</th>
+                        <th class="text-end" style="width: 100px;" title="Log nhập − Dashboard">Log − Dash</th>
+                        <th class="text-end" style="width: 100px;" title="In tem − Log nhập (box Toast)">In − Log</th>
+                    </tr>
+                </thead>
+                <tbody id="db-tbody">
+                    <tr><td colspan="11" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        @await Html.PartialAsync("_ListFooter", "db")
+
+        <ul class="text-muted small mt-4 mb-0 ps-3">
+            <li><strong>Ngày sản xuất</strong>: từ giờ bắt đầu ca đầu tiên (màn Cài đặt → Ca làm việc) tới cùng giờ hôm sau, nên ca đêm qua 00:00 vẫn thuộc ngày bắt đầu ca. Chọn ca thì chỉ lấy khung giờ của ca đó.</li>
+            <li><strong>Kế hoạch / Dashboard</strong>: bảng Sigma-Dashboard (<code>SVN_Production_result_Viindoo</code>, Target / Production Qty) của ngày đó, luôn cả ngày (chọn ca thì không tính Log − Dash). Số Dashboard của Toast chỉ cập nhật khi có người mở màn biểu đồ SVN-Portal, nên Log − Dash lệch có thể chỉ là chưa đồng bộ.</li>
+            <li><strong>Log nhập</strong>: <code>SVN_ProductionInputLogs</code> theo giờ hoàn thành, mọi trạng thái. Log Toast tính cả box đang quét dở.</li>
+            <li><strong>In tem</strong>: box Toast đóng trong khung giờ (pcs · số box, số box chưa in được tô đỏ). In − Log âm bằng số pcs box dở là bình thường.</li>
+            <li><strong>KQSX Viindoo</strong>: theo phiên mở trong khung giờ, không theo giờ đẩy (chốt ca sáng hôm sau vẫn tính vào ngày làm). "Chưa đẩy" = phiên đã kết thúc mà KQSX còn Chờ đẩy / Chưa nhập / Lỗi / Lệch (pcs = box đã đóng của phiên). Phiên chưa đẩy được mở lại hôm sau vẫn tính vào ngày mở phiên.</li>
+        </ul>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.css" />
+    <style>
+        .db-wo { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; }
+        .db-progress { height: 8px; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.DashboardPage = {
+            apiUrl: '@Url.Content("~/admin/api/dashboard")',
+            loginUrl: '@Url.Content("~/admin/account/login")'
+        };
+    </script>
+    <script src="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/js/shared/list-table.js" asp-append-version="true"></script>
+    <script src="~/js/home/dashboard.js" asp-append-version="true"></script>
+}

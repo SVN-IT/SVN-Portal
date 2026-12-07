@@ -1,0 +1,8 @@
+# Quy tắc chỉ dùng cho graphify (cú pháp giống .gitignore, tính từ gốc repo).
+# bin/, obj/, publish/, toast-*.zip đã bỏ qua nhờ .gitignore.
+
+# Theme Vuexy: thư viện JS / CSS bên thứ ba (jQuery, Bootstrap, DataTables, flatpickr...), không phải code Toast
+src/Toast.Web/wwwroot/themes/
+
+# Skill của Claude Code (graphify, archify): code bên thứ ba
+.claude/

@@ -1,0 +1,126 @@
+@{
+    ViewData["Title"] = L["Media.Title"];
+}
+@Html.AntiForgeryToken()
+
+<div class="card" id="md-page">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="card-title mb-1">@L["Media.Title"]</h4>
+            <span class="text-body-secondary small" id="md-summary">@L["Common.Loading"]</span>
+        </div>
+        <div class="hub-storage" id="md-storage" style="min-width: 220px;">
+            <div class="d-flex justify-content-between small mb-1"><span>@L["Media.Storage"]</span><span id="md-storage-text"></span></div>
+            <div class="progress" style="height: 8px;"><div class="progress-bar" id="md-storage-bar" role="progressbar" style="width: 0%;"></div></div>
+        </div>
+    </div>
+    <div class="card-body">
+        <label class="hub-drop" id="md-drop" for="md-file">
+            <i class="icon-base ti tabler-cloud-upload icon-32px mb-2"></i>
+            <span class="fw-medium">@L["Media.Drop"]</span>
+            <span class="small text-body-secondary" id="md-drop-hint"></span>
+            <input type="file" id="md-file" class="visually-hidden" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf" />
+        </label>
+        <div class="form-check mt-2 mb-1">
+            <input class="form-check-input" type="checkbox" id="md-pdf-playlist" checked />
+            <label class="form-check-label small" for="md-pdf-playlist">@L["Media.PdfPlaylist"]</label>
+        </div>
+        <p class="small text-body-secondary mb-4">@L["Media.PdfNote"]</p>
+        <ul class="list-group mb-4 d-none" id="md-queue"></ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="input-group" style="flex: 2 1 240px; width: auto;">
+                <input type="search" class="form-control" id="md-search" placeholder="@L["Media.Search"]" aria-label="@L["Media.Search"]" />
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            </div>
+            <select class="form-select" id="md-kind" aria-label="@L["Media.Kind"]" style="flex: 1 1 140px; width: auto;">
+                <option value="">@L["Media.KindAll"]</option>
+                <option value="image">@L["Media.KindImage"]</option>
+                <option value="video">@L["Media.KindVideo"]</option>
+                <option value="pdf">@L["Media.KindPdf"]</option>
+            </select>
+            <select class="form-select" id="md-tag" aria-label="@L["Media.Tag"]" style="flex: 1 1 160px; width: auto;">
+                <option value="">@L["Media.TagAll"]</option>
+            </select>
+            <div class="d-flex gap-2 ms-auto">
+                <button type="button" class="btn btn-icon btn-label-secondary" id="md-reload" aria-label="@L["Common.Reload"]" title="@L["Common.Reload"]"><i class="icon-base ti tabler-refresh"></i></button>
+            </div>
+        </div>
+
+        <div class="alert alert-primary d-none align-items-center flex-wrap gap-2 py-2" id="md-selbar" role="status">
+            <span class="me-auto" id="md-selcount"></span>
+            <button type="button" class="btn btn-sm btn-primary" id="md-slide"><i class="icon-base ti tabler-slideshow me-1"></i>@L["Media.MakeSlide"]</button>
+            <button type="button" class="btn btn-sm btn-label-danger" id="md-delsel"><i class="icon-base ti tabler-trash me-1"></i>@L["Common.Delete"]</button>
+            <button type="button" class="btn btn-sm btn-label-secondary" id="md-clearsel">@L["Media.ClearSelection"]</button>
+        </div>
+
+        <div class="hub-media-grid" id="md-grid">
+            <div class="text-center py-5 w-100"><div class="spinner-border text-primary" role="status"></div></div>
+        </div>
+        <p class="text-center text-body-secondary py-5 mb-0 d-none" id="md-empty"></p>
+    </div>
+</div>
+
+@* Rename / tags *@
+<div class="modal fade" id="md-modal" tabindex="-1" aria-labelledby="md-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="md-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="md-modal-title">@L["Media.EditTitle"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="form-label" for="md-name">@L["Media.Name"] <span class="text-danger">*</span></label>
+                    <input id="md-name" type="text" class="form-control" maxlength="@MediaController.MaxName" required autocomplete="off" />
+                    <div class="invalid-feedback">@L["Media.Err.NameRequired"]</div>
+                </div>
+                <div>
+                    <label class="form-label" for="md-tags">@L["Media.Tags"]</label>
+                    <input id="md-tags" type="text" class="form-control" maxlength="@MediaController.MaxTags" list="md-tag-list" autocomplete="off" />
+                    <datalist id="md-tag-list"></datalist>
+                    <div class="form-text">@L["Media.TagsHint"]</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary"><i class="icon-base ti tabler-device-floppy me-1"></i>@L["Common.Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Name for a new slide show made from the selection *@
+<div class="modal fade" id="md-slide-modal" tabindex="-1" aria-labelledby="md-slide-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="md-slide-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="md-slide-title">@L["Media.MakeSlide"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="md-slide-name">@L["Playlists.Name"] <span class="text-danger">*</span></label>
+                <input id="md-slide-name" type="text" class="form-control" maxlength="@PlaylistsController.MaxName" required autocomplete="off" />
+                <div class="invalid-feedback">@L["Playlists.Err.Name", PlaylistsController.MaxName]</div>
+                <div class="form-text" id="md-slide-hint"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Media.MakeSlideGo"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.css" />
+}
+@section Scripts {
+    <script src="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/lib/pdfjs/pdf.min.js"></script>
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/shared/confirm.js" asp-append-version="true"></script>
+    <script src="~/js/signage/common.js" asp-append-version="true"></script>
+    <script src="~/js/signage/upload.js" asp-append-version="true"></script>
+    <script src="~/js/signage/media.js" asp-append-version="true"></script>
+}

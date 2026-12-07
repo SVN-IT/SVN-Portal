@@ -1,0 +1,105 @@
+@{
+    ViewData["Title"] = L["Playlists.EditTitle"];
+}
+@Html.AntiForgeryToken()
+
+<div id="pe-page" data-id="@ViewData["PlaylistId"]">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <a href="~/admin/playlists" class="btn btn-icon btn-label-secondary" aria-label="@L["Playlists.Back"]" title="@L["Playlists.Back"]"><i class="icon-base ti tabler-arrow-left"></i></a>
+        <h4 class="mb-0 me-auto text-truncate" id="pe-title">@L["Common.Loading"]</h4>
+        <span class="badge bg-label-warning d-none" id="pe-dirty">@L["Playlists.Unsaved"]</span>
+        <button type="button" class="btn btn-label-primary" id="pe-preview"><i class="icon-base ti tabler-player-play me-1"></i>@L["Playlists.Preview"]</button>
+        <button type="button" class="btn btn-primary" id="pe-save"><i class="icon-base ti tabler-device-floppy me-1"></i>@L["Common.Save"]</button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="card-title mb-1">@L["Playlists.Content"]</h5>
+                        <span class="small text-body-secondary" id="pe-total"></span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="pe-add"><i class="icon-base ti tabler-plus me-1"></i>@L["Playlists.AddFiles"]</button>
+                </div>
+                <div class="card-body">
+                    <ol class="hub-pl-items list-unstyled mb-0" id="pe-items"></ol>
+                    <p class="text-center text-body-secondary py-5 mb-0 d-none" id="pe-empty">@L["Playlists.NoItems"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="card-title mb-0">@L["Playlists.Settings"]</h5></div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="form-label" for="pe-name">@L["Playlists.Name"] <span class="text-danger">*</span></label>
+                        <input id="pe-name" type="text" class="form-control" maxlength="@PlaylistsController.MaxName" required autocomplete="off" />
+                        <div class="invalid-feedback">@L["Playlists.Err.Name", PlaylistsController.MaxName]</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="pe-seconds">@L["Playlists.ImageSeconds"]</label>
+                        <div class="input-group">
+                            <input id="pe-seconds" type="number" class="form-control" min="1" max="@PlaylistsController.MaxSeconds" step="1" />
+                            <span class="input-group-text">@L["Playlists.Sec"]</span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="pe-transition">@L["Playlists.Transition"]</label>
+                        <select id="pe-transition" class="form-select">
+                            <option value="fade">@L["Playlists.Transition.fade"]</option>
+                            <option value="none">@L["Playlists.Transition.none"]</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="pe-background">@L["Playlists.Background"]</label>
+                        <input id="pe-background" type="color" class="form-control form-control-color" value="#000000" />
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">@L["Playlists.Col.Screens"]</h5></div>
+                <div class="card-body" id="pe-screens"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Pick files from the library *@
+<div class="modal fade" id="pe-lib" tabindex="-1" aria-labelledby="pe-lib-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pe-lib-title">@L["Playlists.AddFiles"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <input type="search" class="form-control" id="pe-lib-search" placeholder="@L["Media.Search"]" aria-label="@L["Media.Search"]" style="flex: 2 1 240px; width: auto;" />
+                    <select class="form-select" id="pe-lib-kind" aria-label="@L["Media.Kind"]" style="flex: 1 1 140px; width: auto;">
+                        <option value="">@L["Media.KindAll"]</option>
+                        <option value="image">@L["Media.KindImage"]</option>
+                        <option value="video">@L["Media.KindVideo"]</option>
+                        <option value="pdf">@L["Media.KindPdf"]</option>
+                    </select>
+                    <a href="~/admin/media" class="btn btn-label-secondary" target="_blank"><i class="icon-base ti tabler-cloud-upload me-1"></i>@L["Playlists.Upload"]</a>
+                </div>
+                <div class="hub-media-grid hub-media-grid-sm" id="pe-lib-grid"></div>
+                <p class="text-center text-body-secondary py-5 mb-0 d-none" id="pe-lib-empty"></p>
+            </div>
+            <div class="modal-footer">
+                <span class="me-auto small text-body-secondary" id="pe-lib-count"></span>
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="button" class="btn btn-primary" id="pe-lib-add">@L["Playlists.AddSelected"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/pdfjs/pdf.min.js"></script>
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/signage/common.js" asp-append-version="true"></script>
+    <script src="~/js/signage/upload.js" asp-append-version="true"></script>
+    <script src="~/js/signage/playlist-edit.js" asp-append-version="true"></script>
+}

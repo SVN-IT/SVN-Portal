@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one catalog so both languages always have the same keys (ADR-006). Keys: <Screen>.<Meaning>;
+     "Js.*" keys are also sent to the browser (window.HubI18n). Edit both files together. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Access.Departments" xml:space="preserve"><value>Phòng ban</value></data>
+  <data name="Access.DepartmentsHint" xml:space="preserve"><value>Danh sách phòng ban lấy từ Viindoo.</value></data>
+  <data name="Access.EmployeeCode" xml:space="preserve"><value>Mã nhân viên</value></data>
+  <data name="Access.Err.CodeFormat" xml:space="preserve"><value>Mã "{0}" không đúng dạng SVN + 4 chữ số.</value></data>
+  <data name="Access.Err.CodeFormatShort" xml:space="preserve"><value>Mã phải có dạng SVN + 4 chữ số.</value></data>
+  <data name="Access.Err.CodeUnknown" xml:space="preserve"><value>Mã {0} không tồn tại hoặc không còn làm việc trên Viindoo.</value></data>
+  <data name="Access.Err.Concurrent" xml:space="preserve"><value>Phân quyền vừa được người khác thay đổi, tải lại và thử lại.</value></data>
+  <data name="Access.Err.DepartmentUnknown" xml:space="preserve"><value>Phòng ban #{0} không có trên Viindoo.</value></data>
+  <data name="Access.Err.TooMany" xml:space="preserve"><value>Tối đa {0} quyền cho một tool.</value></data>
+  <data name="Access.Err.ViindooDepartment" xml:space="preserve"><value>Không kiểm tra được Viindoo, chưa thêm được phòng ban mới. Thử lại sau.</value></data>
+  <data name="Access.Err.ViindooEmployee" xml:space="preserve"><value>Không kiểm tra được Viindoo, chưa thêm được mã nhân viên mới. Thử lại sau.</value></data>
+  <data name="Access.Msg.Saved" xml:space="preserve"><value>Đã lưu phân quyền.</value></data>
+  <data name="Access.NoEmployees" xml:space="preserve"><value>Chưa gán mã nhân viên nào.</value></data>
+  <data name="Access.Public" xml:space="preserve"><value>Công khai</value></data>
+  <data name="Access.PublicHint" xml:space="preserve"><value>(ai cũng thấy, kể cả chưa nhập mã)</value></data>
+  <data name="Access.Save" xml:space="preserve"><value>Lưu phân quyền</value></data>
+  <data name="Access.ViindooWarning" xml:space="preserve"><value>Không kiểm tra được Viindoo: chưa thêm được phòng ban hay mã mới, nhưng vẫn lưu hoặc gỡ được quyền đang có.</value></data>
+  <data name="Account.BackToPortal" xml:space="preserve"><value>Về trang chính</value></data>
+  <data name="Account.ChangePassword" xml:space="preserve"><value>Đổi mật khẩu</value></data>
+  <data name="Account.ChangePasswordHint" xml:space="preserve"><value>Sau khi đổi, các phiên đăng nhập khác của bạn sẽ bị đăng xuất.</value></data>
+  <data name="Account.ConfirmPassword" xml:space="preserve"><value>Nhập lại mật khẩu mới</value></data>
+  <data name="Account.CurrentPassword" xml:space="preserve"><value>Mật khẩu hiện tại</value></data>
+  <data name="Account.Err.ConfirmMismatch" xml:space="preserve"><value>Mật khẩu mới nhập lại không khớp.</value></data>
+  <data name="Account.Err.Invalid" xml:space="preserve"><value>Sai mã hoặc mật khẩu</value></data>
+  <data name="Account.Err.Throttled" xml:space="preserve"><value>Thử lại sau ít phút</value></data>
+  <data name="Account.Err.TooShort" xml:space="preserve"><value>Mật khẩu mới phải có ít nhất {0} ký tự.</value></data>
+  <data name="Account.Err.WrongCurrent" xml:space="preserve"><value>Mật khẩu hiện tại không đúng.</value></data>
+  <data name="Account.Login" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="Account.LoginLead" xml:space="preserve"><value>Đăng nhập bằng mã nhân viên và mật khẩu.</value></data>
+  <data name="Account.LoginTitle" xml:space="preserve"><value>Đăng nhập quản trị</value></data>
+  <data name="Account.Logout" xml:space="preserve"><value>Thoát</value></data>
+  <data name="Account.Msg.PasswordChanged" xml:space="preserve"><value>Đã đổi mật khẩu.</value></data>
+  <data name="Account.NewPassword" xml:space="preserve"><value>Mật khẩu mới (ít nhất {0} ký tự)</value></data>
+  <data name="Account.Password" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="Account.SuperNote" xml:space="preserve"><value>Bạn là super admin (khai trong cấu hình). Mật khẩu super admin đổi trong file cấu hình trên server, không đổi ở đây.</value></data>
+  <data name="Admins.Add" xml:space="preserve"><value>Thêm admin</value></data>
+  <data name="Admins.AddTitle" xml:space="preserve"><value>Thêm admin</value></data>
+  <data name="Admins.CodeHint" xml:space="preserve"><value>Mã phải đang làm việc trên Viindoo.</value></data>
+  <data name="Admins.Col.Code" xml:space="preserve"><value>Mã NV</value></data>
+  <data name="Admins.Col.Created" xml:space="preserve"><value>Ngày thêm</value></data>
+  <data name="Admins.Col.Name" xml:space="preserve"><value>Tên</value></data>
+  <data name="Admins.Col.Type" xml:space="preserve"><value>Loại</value></data>
+  <data name="Admins.Err.CodeFormat" xml:space="preserve"><value>Mã phải có dạng SVN + 4 chữ số.</value></data>
+  <data name="Admins.Err.DeleteSelf" xml:space="preserve"><value>Không thể tự xoá chính mình.</value></data>
+  <data name="Admins.Err.Exists" xml:space="preserve"><value>{0} đã là admin.</value></data>
+  <data name="Admins.Err.IsSuper" xml:space="preserve"><value>{0} là super admin (khai trong cấu hình), không cần thêm.</value></data>
+  <data name="Admins.Err.NotFound" xml:space="preserve"><value>Không tìm thấy admin, có thể đã bị xoá.</value></data>
+  <data name="Admins.Err.PasswordTooShort" xml:space="preserve"><value>Mật khẩu phải có ít nhất {0} ký tự.</value></data>
+  <data name="Admins.Err.ResetSelf" xml:space="preserve"><value>Đổi mật khẩu của bạn ở trang Đổi mật khẩu.</value></data>
+  <data name="Admins.Err.SuperReadOnly" xml:space="preserve"><value>Super admin khai trong cấu hình, không sửa hay xoá được ở đây.</value></data>
+  <data name="Admins.InitialPassword" xml:space="preserve"><value>Mật khẩu khởi tạo (ít nhất {0} ký tự)</value></data>
+  <data name="Admins.Msg.Added" xml:space="preserve"><value>Đã thêm admin {0}.</value></data>
+  <data name="Admins.Msg.Deleted" xml:space="preserve"><value>Đã xoá admin {0}.</value></data>
+  <data name="Admins.Msg.PasswordReset" xml:space="preserve"><value>Đã đặt lại mật khẩu cho {0}.</value></data>
+  <data name="Admins.ResetHint" xml:space="preserve"><value>Các phiên đăng nhập đang mở của admin này sẽ bị đăng xuất.</value></data>
+  <data name="Admins.ResetSave" xml:space="preserve"><value>Đặt lại mật khẩu</value></data>
+  <data name="Admins.ResetTitle" xml:space="preserve"><value>Đặt lại mật khẩu</value></data>
+  <data name="Admins.Title" xml:space="preserve"><value>Admin</value></data>
+  <data name="Admins.ViindooWarning" xml:space="preserve"><value>Không kiểm tra được trạng thái nhân viên trên Viindoo. Chưa đánh dấu được admin "không còn trên Viindoo" và chưa thêm được admin mới.</value></data>
+  <data name="Color.blue" xml:space="preserve"><value>Xanh dương</value></data>
+  <data name="Color.cyan" xml:space="preserve"><value>Xanh lơ</value></data>
+  <data name="Color.gray" xml:space="preserve"><value>Xám</value></data>
+  <data name="Color.green" xml:space="preserve"><value>Xanh lá</value></data>
+  <data name="Color.indigo" xml:space="preserve"><value>Chàm</value></data>
+  <data name="Color.lime" xml:space="preserve"><value>Xanh cốm</value></data>
+  <data name="Color.orange" xml:space="preserve"><value>Cam</value></data>
+  <data name="Color.pink" xml:space="preserve"><value>Hồng</value></data>
+  <data name="Color.purple" xml:space="preserve"><value>Tím</value></data>
+  <data name="Color.red" xml:space="preserve"><value>Đỏ</value></data>
+  <data name="Color.teal" xml:space="preserve"><value>Xanh ngọc</value></data>
+  <data name="Color.yellow" xml:space="preserve"><value>Vàng</value></data>
+  <data name="Common.Actions" xml:space="preserve"><value>Chức năng</value></data>
+  <data name="Common.Add" xml:space="preserve"><value>Thêm</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="Common.Err.BadBody" xml:space="preserve"><value>Dữ liệu gửi lên không hợp lệ.</value></data>
+  <data name="Common.Loading" xml:space="preserve"><value>Đang tải...</value></data>
+  <data name="Common.Reload" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Error.System" xml:space="preserve"><value>Lỗi hệ thống, xem log server.</value></data>
+  <data name="Group.Other" xml:space="preserve"><value>Khác</value></data>
+  <data name="Js.Access.CodeDuplicate" xml:space="preserve"><value>Mã {0} đã có trong danh sách.</value></data>
+  <data name="Js.Access.DepartmentGone" xml:space="preserve"><value>{0} (không còn trên Viindoo)</value></data>
+  <data name="Js.Access.Gone" xml:space="preserve"><value>Không còn trên Viindoo</value></data>
+  <data name="Js.Access.PickDepartments" xml:space="preserve"><value>Chọn phòng ban...</value></data>
+  <data name="Js.Access.Remove" xml:space="preserve"><value>Gỡ</value></data>
+  <data name="Js.Access.RemoveCode" xml:space="preserve"><value>Gỡ {0}</value></data>
+  <data name="Js.Access.Title" xml:space="preserve"><value>Phân quyền: {0}</value></data>
+  <data name="Js.Admins.Db" xml:space="preserve"><value>Admin</value></data>
+  <data name="Js.Admins.DeleteBody" xml:space="preserve"><value>{0} sẽ không đăng nhập admin được nữa, các phiên đang mở bị đăng xuất.</value></data>
+  <data name="Js.Admins.DeleteTitle" xml:space="preserve"><value>Xoá admin?</value></data>
+  <data name="Js.Admins.ResetFor" xml:space="preserve"><value>Admin {0} · {1}</value></data>
+  <data name="Js.Admins.ResetPassword" xml:space="preserve"><value>Đặt lại mật khẩu</value></data>
+  <data name="Js.Admins.Summary" xml:space="preserve"><value>{0} admin</value></data>
+  <data name="Js.Admins.Super" xml:space="preserve"><value>Super admin (config)</value></data>
+  <data name="Js.Admins.You" xml:space="preserve"><value>Bạn</value></data>
+  <data name="Js.Api.ServerError" xml:space="preserve"><value>Lỗi máy chủ ({0}).</value></data>
+  <data name="Js.Api.SessionExpired" xml:space="preserve"><value>Phiên đăng nhập đã hết hạn.</value></data>
+  <data name="Js.Common.Cancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="Js.Common.Delete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="Js.Common.Edit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="Js.Common.Saving" xml:space="preserve"><value>Đang lưu...</value></data>
+  <data name="Js.Media.Download" xml:space="preserve"><value>Tải file gốc</value></data>
+  <data name="Js.Media.Pages" xml:space="preserve"><value>{0} trang</value></data>
+  <data name="Js.Media.Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Js.Media.PdfPlaylistMade" xml:space="preserve"><value>Đã tạo playlist "{0}". Vào Màn hình để gán cho TV.</value></data>
+  <data name="Js.Media.PdfTooLong" xml:space="preserve"><value>File PDF dài quá, tối đa {0} trang.</value></data>
+  <data name="Js.Media.Replace" xml:space="preserve"><value>Thay file</value></data>
+  <data name="Js.Media.Replacing" xml:space="preserve"><value>{0} ← {1}</value></data>
+  <data name="Js.Media.Uploading" xml:space="preserve"><value>Đang tải lên {0}%</value></data>
+  <data name="Js.Playlists.PageSecondsHint" xml:space="preserve"><value>Số giây mỗi trang. Để trống: dùng thời gian mặc định của playlist.</value></data>
+  <data name="Js.Playlists.SecPerPage" xml:space="preserve"><value>giây/trang</value></data>
+  <data name="Js.Portal.CodeFormat" xml:space="preserve"><value>Mã phải gồm đúng 4 chữ số.</value></data>
+  <data name="Js.Screens.Reset" xml:space="preserve"><value>Khởi động lại trang</value></data>
+  <data name="Js.Screens.ResetBody" xml:space="preserve"><value>{0} sẽ tải lại toàn bộ trang, nhận luôn giao diện mới sau khi deploy. TV sẽ &lt;strong&gt;thoát toàn màn hình&lt;/strong&gt;: với TV LG/Hisense cần bấm một phím trên điều khiển để vào lại (TV gắn Pi không bị). Nếu chỉ cần làm mới nội dung, dùng "Tải lại TV".</value></data>
+  <data name="Js.Screens.ResetTitle" xml:space="preserve"><value>Khởi động lại trang trên TV?</value></data>
+  <data name="Js.Tools.Access" xml:space="preserve"><value>Phân quyền</value></data>
+  <data name="Js.Tools.Active" xml:space="preserve"><value>Đang bật</value></data>
+  <data name="Js.Tools.AddTitle" xml:space="preserve"><value>Thêm tool</value></data>
+  <data name="Js.Tools.DeleteBody" xml:space="preserve"><value>Tool {0} và toàn bộ phân quyền của tool sẽ bị xoá vĩnh viễn.</value></data>
+  <data name="Js.Tools.DeleteTitle" xml:space="preserve"><value>Xoá tool?</value></data>
+  <data name="Js.Tools.DepartmentCount" xml:space="preserve"><value>{0} phòng ban</value></data>
+  <data name="Js.Tools.Duplicate" xml:space="preserve"><value>Nhân bản</value></data>
+  <data name="Js.Tools.DuplicateTitle" xml:space="preserve"><value>Nhân bản tool</value></data>
+  <data name="Js.Tools.CopySuffix" xml:space="preserve"><value>(bản sao)</value></data>
+  <data name="Js.Tools.EditTitle" xml:space="preserve"><value>Sửa tool</value></data>
+  <data name="Js.Tools.EmployeeCount" xml:space="preserve"><value>{0} mã NV</value></data>
+  <data name="Js.Tools.Inactive" xml:space="preserve"><value>Đang tắt</value></data>
+  <data name="Js.Tools.NoMatch" xml:space="preserve"><value>Không có tool khớp bộ lọc.</value></data>
+  <data name="Js.Tools.NoTools" xml:space="preserve"><value>Chưa có tool nào. Bấm "Thêm" để tạo.</value></data>
+  <data name="Js.Tools.OrphanCount" xml:space="preserve"><value>{0} quyền không còn trên Viindoo</value></data>
+  <data name="Js.Tools.OtherGroup" xml:space="preserve"><value>Khác</value></data>
+  <data name="Js.Tools.PreviewName" xml:space="preserve"><value>Tên tool</value></data>
+  <data name="Js.Tools.Public" xml:space="preserve"><value>Công khai</value></data>
+  <data name="Js.Tools.Summary" xml:space="preserve"><value>{0} tool · {1} đang bật</value></data>
+  <data name="Js.Tools.Unassigned" xml:space="preserve"><value>Chưa gán cho ai</value></data>
+  <data name="Js.Tv.PdfMeta" xml:space="preserve"><value>PDF · {0} trang</value></data>
+  <data name="Lang.Switch" xml:space="preserve"><value>Ngôn ngữ</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>Tiếng Anh</value></data>
+  <data name="Lang.vi" xml:space="preserve"><value>Tiếng Việt</value></data>
+  <data name="Media.Err.Pages" xml:space="preserve"><value>File PDF phải có từ 1 đến {0} trang.</value></data>
+  <data name="Media.KindPdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Media.Msg.Replaced" xml:space="preserve"><value>Đã thay file cho {0}. Các TV đang chiếu sẽ đổi sang bản mới sau lượt hiện tại.</value></data>
+  <data name="Media.PdfNote" xml:space="preserve"><value>Mỗi file PDF là một mục trong thư viện; TV chiếu lần lượt từng trang. Muốn sửa nội dung thì dùng nút "Thay file", không cần làm lại playlist.</value></data>
+  <data name="Media.PdfPlaylist" xml:space="preserve"><value>Tự tạo playlist cho mỗi file PDF mới (để gán ngay cho màn hình)</value></data>
+  <data name="Menu.Admin" xml:space="preserve"><value>Quản trị</value></data>
+  <data name="Menu.Admins" xml:space="preserve"><value>Admin</value></data>
+  <data name="Menu.Other" xml:space="preserve"><value>Khác</value></data>
+  <data name="Menu.Portal" xml:space="preserve"><value>Trang chính</value></data>
+  <data name="Menu.Tools" xml:space="preserve"><value>Tool</value></data>
+  <data name="Portal.BrandHome" xml:space="preserve"><value>Sigma Tools Hub, về trang chính</value></data>
+  <data name="Portal.ChangePerson" xml:space="preserve"><value>Đổi người</value></data>
+  <data name="Portal.CodeLabel" xml:space="preserve"><value>Mã nhân viên</value></data>
+  <data name="Portal.Confirm" xml:space="preserve"><value>Xác nhận</value></data>
+  <data name="Portal.Empty" xml:space="preserve"><value>Chưa có tool nào</value></data>
+  <data name="Portal.EmptyHintAnonymous" xml:space="preserve"><value>Nhập mã nhân viên ở trên để xem các tool dành cho bạn.</value></data>
+  <data name="Portal.EmptyHintEmployee" xml:space="preserve"><value>Bạn chưa được gán tool nào. Hãy liên hệ quản trị viên.</value></data>
+  <data name="Portal.Err.Format" xml:space="preserve"><value>Mã phải gồm đúng 4 chữ số.</value></data>
+  <data name="Portal.Err.NotFound" xml:space="preserve"><value>Nhân viên không tồn tại.</value></data>
+  <data name="Portal.Err.Throttled" xml:space="preserve"><value>Nhập sai quá nhiều lần, thử lại sau ít phút.</value></data>
+  <data name="Portal.Err.Viindoo" xml:space="preserve"><value>Không kiểm tra được mã, thử lại sau</value></data>
+  <data name="Portal.Heading" xml:space="preserve"><value>Công cụ nội bộ Sigma</value></data>
+  <data name="Portal.Hello" xml:space="preserve"><value>Xin chào,</value></data>
+  <data name="Portal.HelloHint" xml:space="preserve"><value>Bạn đang xem {0} tool. Tự thoát sau 10 phút không thao tác.</value></data>
+  <data name="Portal.NoResult" xml:space="preserve"><value>Không tìm thấy tool</value></data>
+  <data name="Portal.NoResultHint" xml:space="preserve"><value>Thử từ khoá khác, có thể gõ không dấu.</value></data>
+  <data name="Portal.Notice.Idle" xml:space="preserve"><value>Đã tự thoát do không thao tác</value></data>
+  <data name="Portal.Notice.Revoked" xml:space="preserve"><value>Mã không còn hiệu lực, vui lòng nhập lại.</value></data>
+  <data name="Portal.OpensNewTab" xml:space="preserve"><value>(mở trong tab mới)</value></data>
+  <data name="Portal.SearchHint" xml:space="preserve"><value>Nhấn / để tìm, Enter để mở kết quả đầu tiên</value></data>
+  <data name="Portal.SearchLabel" xml:space="preserve"><value>Tìm tool</value></data>
+  <data name="Portal.SearchPlaceholder" xml:space="preserve"><value>Tìm tool...</value></data>
+  <data name="Portal.SkipToSearch" xml:space="preserve"><value>Tới ô tìm kiếm</value></data>
+  <data name="Portal.Title" xml:space="preserve"><value>Trang chính</value></data>
+  <data name="Portal.Sort.Default" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="Portal.Sort.Label" xml:space="preserve"><value>Sắp xếp tool</value></data>
+  <data name="Portal.ToolsLabel" xml:space="preserve"><value>Danh sách tool</value></data>
+  <data name="Portal.Version" xml:space="preserve"><value>Phiên bản {0}</value></data>
+  <data name="Screens.Msg.Reset" xml:space="preserve"><value>Đã gửi lệnh, {0} khởi động lại trang ngay.</value></data>
+  <data name="Tools.Active" xml:space="preserve"><value>Đang bật</value></data>
+  <data name="Tools.AddTitle" xml:space="preserve"><value>Thêm tool</value></data>
+  <data name="Tools.Col.Access" xml:space="preserve"><value>Phân quyền</value></data>
+  <data name="Tools.Col.Group" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="Tools.Col.Name" xml:space="preserve"><value>Tên</value></data>
+  <data name="Tools.Col.Order" xml:space="preserve"><value>Thứ tự</value></data>
+  <data name="Tools.Col.Status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Tools.Err.ColorInvalid" xml:space="preserve"><value>Màu không thuộc bảng màu cho phép.</value></data>
+  <data name="Tools.Err.GroupEnTooLong" xml:space="preserve"><value>Tên nhóm tiếng Anh tối đa {0} ký tự.</value></data>
+  <data name="Tools.Err.GroupEnWithoutGroup" xml:space="preserve"><value>Nhập nhóm tiếng Việt trước khi nhập nhóm tiếng Anh.</value></data>
+  <data name="Tools.Err.GroupTooLong" xml:space="preserve"><value>Tên nhóm tối đa {0} ký tự.</value></data>
+  <data name="Tools.Err.IconInvalid" xml:space="preserve"><value>Icon không thuộc danh sách cho phép.</value></data>
+  <data name="Tools.Err.NameEnTooLong" xml:space="preserve"><value>Tên tiếng Anh tối đa {0} ký tự.</value></data>
+  <data name="Tools.Err.NameRequired" xml:space="preserve"><value>Vui lòng nhập tên tool.</value></data>
+  <data name="Tools.Err.NameTooLong" xml:space="preserve"><value>Tên tool tối đa {0} ký tự.</value></data>
+  <data name="Tools.Err.NotFound" xml:space="preserve"><value>Không tìm thấy tool, có thể đã bị xoá.</value></data>
+  <data name="Tools.Err.SortOrderRange" xml:space="preserve"><value>Thứ tự phải trong khoảng -{0} đến {0}.</value></data>
+  <data name="Tools.Err.UrlInvalid" xml:space="preserve"><value>URL phải là địa chỉ đầy đủ bắt đầu bằng http:// hoặc https://.</value></data>
+  <data name="Tools.Err.UrlRequired" xml:space="preserve"><value>Vui lòng nhập URL.</value></data>
+  <data name="Tools.Err.UrlTooLong" xml:space="preserve"><value>URL tối đa {0} ký tự.</value></data>
+  <data name="Tools.Field.Color" xml:space="preserve"><value>Màu</value></data>
+  <data name="Tools.Field.EnOptional" xml:space="preserve"><value>(tuỳ chọn, trống thì dùng tiếng Việt)</value></data>
+  <data name="Tools.Field.Group" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="Tools.Field.GroupEn" xml:space="preserve"><value>Nhóm (EN)</value></data>
+  <data name="Tools.Field.GroupPlaceholder" xml:space="preserve"><value>Để trống = Khác</value></data>
+  <data name="Tools.Field.Name" xml:space="preserve"><value>Tên</value></data>
+  <data name="Tools.Field.NameEn" xml:space="preserve"><value>Tên (EN)</value></data>
+  <data name="Tools.FilterAll" xml:space="preserve"><value>Tất cả trạng thái</value></data>
+  <data name="Tools.FilterLabel" xml:space="preserve"><value>Lọc trạng thái</value></data>
+  <data name="Tools.IconSearch" xml:space="preserve"><value>Tìm icon (tiếng Anh)...</value></data>
+  <data name="Tools.Inactive" xml:space="preserve"><value>Đang tắt</value></data>
+  <data name="Tools.Msg.Created" xml:space="preserve"><value>Đã thêm tool.</value></data>
+  <data name="Tools.Msg.Deleted" xml:space="preserve"><value>Đã xoá tool.</value></data>
+  <data name="Tools.Msg.Saved" xml:space="preserve"><value>Đã lưu tool.</value></data>
+  <data name="Tools.Preview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="Tools.SearchLabel" xml:space="preserve"><value>Tìm tool</value></data>
+  <data name="Tools.SearchPlaceholder" xml:space="preserve"><value>Tìm theo tên, nhóm, URL...</value></data>
+  <data name="Tools.Title" xml:space="preserve"><value>Tool</value></data>
+  <data name="Tools.ViindooWarning" xml:space="preserve"><value>Không kiểm tra được trạng thái nhân viên trên Viindoo. Chưa đánh dấu được quyền "không còn trên Viindoo".</value></data>
+  <data name="Tv.Tab.Pdfs" xml:space="preserve"><value>PDF</value></data>
+  <data name="Viindoo.Err.Unavailable" xml:space="preserve"><value>Không kiểm tra được Viindoo, thử lại sau.</value></data>
+  <data name="Common.Delete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="Js.Common.UpdatedAt" xml:space="preserve"><value>Cập nhật {0}</value></data>
+  <data name="Js.Media.BadType" xml:space="preserve"><value>Chỉ nhận ảnh (jpg, png, webp, gif), video (mp4, webm) hoặc PDF.</value></data>
+  <data name="Js.Media.DeleteMany" xml:space="preserve"><value>Xoá {0} file đã chọn?</value></data>
+  <data name="Js.Media.DeleteOne" xml:space="preserve"><value>Xoá {0}?</value></data>
+  <data name="Js.Media.DeleteTitle" xml:space="preserve"><value>Xoá file</value></data>
+  <data name="Js.Media.DeleteUsed" xml:space="preserve"><value>File sẽ bị gỡ khỏi playlist: {0}</value></data>
+  <data name="Js.Media.Done" xml:space="preserve"><value>Xong</value></data>
+  <data name="Js.Media.DropHint" xml:space="preserve"><value>Ảnh, video MP4/WebM, PDF. Tối đa {0} mỗi file.</value></data>
+  <data name="Js.Media.Empty" xml:space="preserve"><value>Thư viện chưa có file nào. Kéo thả file vào ô phía trên để bắt đầu.</value></data>
+  <data name="Js.Media.Image" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Js.Media.NetError" xml:space="preserve"><value>Mất kết nối khi upload.</value></data>
+  <data name="Js.Media.NoMatch" xml:space="preserve"><value>Không có file nào khớp.</value></data>
+  <data name="Js.Media.PdfDone" xml:space="preserve"><value>Xong, {0} trang</value></data>
+  <data name="Js.Media.PdfError" xml:space="preserve"><value>Không đọc được file PDF.</value></data>
+  <data name="Js.Media.PdfPage" xml:space="preserve"><value>Trang {0}/{1}</value></data>
+  <data name="Js.Media.Preparing" xml:space="preserve"><value>Đang chuẩn bị...</value></data>
+  <data name="Js.Media.Preview" xml:space="preserve"><value>Xem thử</value></data>
+  <data name="Js.Media.Select" xml:space="preserve"><value>Chọn {0}</value></data>
+  <data name="Js.Media.Selected" xml:space="preserve"><value>Đã chọn {0}</value></data>
+  <data name="Js.Media.SlideHint" xml:space="preserve"><value>{0} file theo thứ tự đã chọn. Sau khi tạo bạn chỉnh tiếp trong trang playlist.</value></data>
+  <data name="Js.Media.Summary" xml:space="preserve"><value>{0} file · {1} ảnh · {2} video · {3} PDF</value></data>
+  <data name="Js.Media.TagAll" xml:space="preserve"><value>Mọi thẻ</value></data>
+  <data name="Js.Media.TooBig" xml:space="preserve"><value>File quá lớn, tối đa {0}.</value></data>
+  <data name="Js.Media.Unused" xml:space="preserve"><value>Chưa dùng trong playlist nào</value></data>
+  <data name="Js.Media.Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Js.Media.VideoWarn" xml:space="preserve"><value>Trình duyệt này không đọc được video, TV có thể cũng không phát được. Nên dùng MP4 (H.264).</value></data>
+  <data name="Js.Media.Waiting" xml:space="preserve"><value>Đang chờ</value></data>
+  <data name="Js.Playlists.CutHint" xml:space="preserve"><value>Để trống: chạy hết video. Nhập số giây để cắt ngắn.</value></data>
+  <data name="Js.Playlists.DeleteBody" xml:space="preserve"><value>Xoá playlist {0}? File trong thư viện vẫn giữ nguyên.</value></data>
+  <data name="Js.Playlists.DeleteTitle" xml:space="preserve"><value>Xoá playlist</value></data>
+  <data name="Js.Playlists.Down" xml:space="preserve"><value>Xuống</value></data>
+  <data name="Js.Playlists.Drag" xml:space="preserve"><value>Kéo để đổi thứ tự</value></data>
+  <data name="Js.Playlists.Empty" xml:space="preserve"><value>Chưa có playlist nào.</value></data>
+  <data name="Js.Playlists.Fit.contain" xml:space="preserve"><value>Vừa khung</value></data>
+  <data name="Js.Playlists.Fit.cover" xml:space="preserve"><value>Phủ kín</value></data>
+  <data name="Js.Playlists.Fit.fill" xml:space="preserve"><value>Kéo giãn</value></data>
+  <data name="Js.Playlists.FitLabel" xml:space="preserve"><value>Cách hiển thị</value></data>
+  <data name="Js.Playlists.GoScreens" xml:space="preserve"><value>Gán cho màn hình</value></data>
+  <data name="Js.Playlists.InUse" xml:space="preserve"><value>Đang chiếu trên: {0}. Đổi playlist cho các màn hình đó trước.</value></data>
+  <data name="Js.Playlists.Items" xml:space="preserve"><value>{0} mục</value></data>
+  <data name="Js.Playlists.NameRequired" xml:space="preserve"><value>Nhập tên playlist.</value></data>
+  <data name="Js.Playlists.NoMatch" xml:space="preserve"><value>Không có playlist nào khớp.</value></data>
+  <data name="Js.Playlists.NoScreen" xml:space="preserve"><value>Chưa gán</value></data>
+  <data name="Js.Playlists.NoScreenHint" xml:space="preserve"><value>Chưa màn hình nào chiếu playlist này.</value></data>
+  <data name="Js.Playlists.Remove" xml:space="preserve"><value>Bỏ khỏi playlist</value></data>
+  <data name="Js.Playlists.Sec" xml:space="preserve"><value>giây</value></data>
+  <data name="Js.Playlists.Seconds" xml:space="preserve"><value>Thời gian hiển thị</value></data>
+  <data name="Js.Playlists.SecondsHint" xml:space="preserve"><value>Để trống: dùng thời gian mặc định của playlist.</value></data>
+  <data name="Js.Playlists.Sound" xml:space="preserve"><value>Tiếng</value></data>
+  <data name="Js.Playlists.SoundHint" xml:space="preserve"><value>Phát có tiếng. TV cần bấm nút "Bật tiếng" một lần (Pi thì có tiếng ngay).</value></data>
+  <data name="Js.Playlists.Summary" xml:space="preserve"><value>{0} playlist</value></data>
+  <data name="Js.Playlists.ToEnd" xml:space="preserve"><value>hết video</value></data>
+  <data name="Js.Playlists.Total" xml:space="preserve"><value>{0} mục · tổng {1}</value></data>
+  <data name="Js.Playlists.Up" xml:space="preserve"><value>Lên</value></data>
+  <data name="Js.Screens.AddTitle" xml:space="preserve"><value>Thêm màn hình</value></data>
+  <data name="Js.Screens.Assigned" xml:space="preserve"><value>Đã đổi nội dung cho {0}, TV chuyển ngay.</value></data>
+  <data name="Js.Screens.EditTitle" xml:space="preserve"><value>Sửa màn hình</value></data>
+  <data name="Js.Screens.Empty" xml:space="preserve"><value>Chưa có màn hình nào. Mở trang trình chiếu trên TV để lấy mã rồi bấm "Thêm màn hình".</value></data>
+  <data name="Js.Screens.LastSeen" xml:space="preserve"><value>Lần cuối {0}</value></data>
+  <data name="Js.Screens.NeverSeen" xml:space="preserve"><value>Chưa kết nối</value></data>
+  <data name="Js.Screens.Offline" xml:space="preserve"><value>Mất kết nối</value></data>
+  <data name="Js.Screens.Online" xml:space="preserve"><value>Đang bật</value></data>
+  <data name="Js.Screens.PickOnTv" xml:space="preserve"><value>Tự chọn trên TV</value></data>
+  <data name="Js.Screens.PlaylistFor" xml:space="preserve"><value>Nội dung của {0}</value></data>
+  <data name="Js.Screens.Reload" xml:space="preserve"><value>Tải lại TV (giữ toàn màn hình)</value></data>
+  <data name="Js.Screens.Summary" xml:space="preserve"><value>{0} màn hình · {1} đang bật</value></data>
+  <data name="Js.Screens.Unpair" xml:space="preserve"><value>Gỡ ghép nối</value></data>
+  <data name="Js.Screens.UnpairBody" xml:space="preserve"><value>Gỡ {0}? TV đó sẽ quay về màn hình hiện mã ghép nối.</value></data>
+  <data name="Js.Screens.UnpairTitle" xml:space="preserve"><value>Gỡ màn hình</value></data>
+  <data name="Js.Tv.CannotPlay" xml:space="preserve"><value>Không phát được nội dung, sẽ thử lại sau 1 phút.</value></data>
+  <data name="Js.Tv.Choosing" xml:space="preserve"><value>Đang chọn nội dung</value></data>
+  <data name="Js.Tv.Current" xml:space="preserve"><value>Đang chiếu</value></data>
+  <data name="Js.Tv.Empty" xml:space="preserve"><value>Chưa có nội dung để chiếu.</value></data>
+  <data name="Js.Tv.Image" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Js.Tv.Loading" xml:space="preserve"><value>Đang tải...</value></data>
+  <data name="Js.Tv.Offline" xml:space="preserve"><value>Không kết nối được máy chủ, đang thử lại...</value></data>
+  <data name="Js.Tv.PairLine" xml:space="preserve"><value>Mã ghép nối: {0}</value></data>
+  <data name="Js.Tv.PlaylistMeta" xml:space="preserve"><value>{0} mục · {1}</value></data>
+  <data name="Js.Tv.ScreenName" xml:space="preserve"><value>Màn hình: {0}</value></data>
+  <data name="Js.Tv.Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Media.ClearSelection" xml:space="preserve"><value>Bỏ chọn</value></data>
+  <data name="Media.Drop" xml:space="preserve"><value>Kéo thả ảnh, video, PDF vào đây hoặc bấm để chọn</value></data>
+  <data name="Media.EditTitle" xml:space="preserve"><value>Sửa file</value></data>
+  <data name="Media.Err.Full" xml:space="preserve"><value>Thư viện đã đầy (giới hạn {0} GB). Xoá bớt file cũ trước.</value></data>
+  <data name="Media.Err.NameRequired" xml:space="preserve"><value>Nhập tên file.</value></data>
+  <data name="Media.Err.NoFile" xml:space="preserve"><value>Chưa chọn file.</value></data>
+  <data name="Media.Err.NotFound" xml:space="preserve"><value>File không còn tồn tại.</value></data>
+  <data name="Media.Err.TooBig" xml:space="preserve"><value>{0} quá lớn, tối đa {1} MB.</value></data>
+  <data name="Media.Err.Type" xml:space="preserve"><value>{0}: chỉ nhận ảnh jpg, png, webp, gif hoặc video mp4, webm.</value></data>
+  <data name="Media.Kind" xml:space="preserve"><value>Loại file</value></data>
+  <data name="Media.KindAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="Media.KindImage" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Media.KindVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="Media.MakeSlide" xml:space="preserve"><value>Tạo slide</value></data>
+  <data name="Media.MakeSlideGo" xml:space="preserve"><value>Tạo playlist</value></data>
+  <data name="Media.Msg.Deleted" xml:space="preserve"><value>Đã xoá {0} file.</value></data>
+  <data name="Media.Msg.Saved" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="Media.Msg.Uploaded" xml:space="preserve"><value>Đã thêm {0}.</value></data>
+  <data name="Media.Name" xml:space="preserve"><value>Tên</value></data>
+  <data name="Media.Search" xml:space="preserve"><value>Tìm theo tên, thẻ...</value></data>
+  <data name="Media.Storage" xml:space="preserve"><value>Dung lượng</value></data>
+  <data name="Media.Tag" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="Media.TagAll" xml:space="preserve"><value>Mọi thẻ</value></data>
+  <data name="Media.Tags" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="Media.TagsHint" xml:space="preserve"><value>Cách nhau bằng dấu phẩy, ví dụ: an toàn, sảnh</value></data>
+  <data name="Media.Title" xml:space="preserve"><value>Thư viện trình chiếu</value></data>
+  <data name="Menu.Media" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="Menu.Player" xml:space="preserve"><value>Mở trình chiếu</value></data>
+  <data name="Menu.Playlists" xml:space="preserve"><value>Playlist</value></data>
+  <data name="Menu.Screens" xml:space="preserve"><value>Màn hình</value></data>
+  <data name="Menu.Signage" xml:space="preserve"><value>Trình chiếu</value></data>
+  <data name="Playlists.AddFiles" xml:space="preserve"><value>Thêm file</value></data>
+  <data name="Playlists.AddSelected" xml:space="preserve"><value>Thêm vào playlist</value></data>
+  <data name="Playlists.AddTitle" xml:space="preserve"><value>Thêm playlist</value></data>
+  <data name="Playlists.Back" xml:space="preserve"><value>Về danh sách playlist</value></data>
+  <data name="Playlists.Background" xml:space="preserve"><value>Màu nền</value></data>
+  <data name="Playlists.Col.Items" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="Playlists.Col.Screens" xml:space="preserve"><value>Đang chiếu trên</value></data>
+  <data name="Playlists.Content" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="Playlists.CreateGo" xml:space="preserve"><value>Tạo và thêm file</value></data>
+  <data name="Playlists.EditTitle" xml:space="preserve"><value>Sửa playlist</value></data>
+  <data name="Playlists.Err.InUse" xml:space="preserve"><value>Playlist đang chiếu trên: {0}. Đổi playlist cho các màn hình đó trước.</value></data>
+  <data name="Playlists.Err.MediaGone" xml:space="preserve"><value>Có file đã bị xoá khỏi thư viện. Tải lại trang rồi thử lại.</value></data>
+  <data name="Playlists.Err.Name" xml:space="preserve"><value>Tên playlist bắt buộc, tối đa {0} ký tự.</value></data>
+  <data name="Playlists.Err.NotFound" xml:space="preserve"><value>Playlist không còn tồn tại.</value></data>
+  <data name="Playlists.Err.Seconds" xml:space="preserve"><value>Thời gian phải từ 1 đến {0} giây.</value></data>
+  <data name="Playlists.Err.TooMany" xml:space="preserve"><value>Tối đa {0} mục trong một playlist.</value></data>
+  <data name="Playlists.ImageSeconds" xml:space="preserve"><value>Thời gian mỗi ảnh (mặc định)</value></data>
+  <data name="Playlists.Msg.Created" xml:space="preserve"><value>Đã tạo playlist.</value></data>
+  <data name="Playlists.Msg.Deleted" xml:space="preserve"><value>Đã xoá playlist.</value></data>
+  <data name="Playlists.Msg.Saved" xml:space="preserve"><value>Đã lưu. Các màn hình sẽ cập nhật sau mục đang chiếu.</value></data>
+  <data name="Playlists.Name" xml:space="preserve"><value>Tên playlist</value></data>
+  <data name="Playlists.NoItems" xml:space="preserve"><value>Playlist chưa có file nào. Bấm "Thêm file" để chọn từ thư viện.</value></data>
+  <data name="Playlists.Preview" xml:space="preserve"><value>Xem thử</value></data>
+  <data name="Playlists.Search" xml:space="preserve"><value>Tìm playlist...</value></data>
+  <data name="Playlists.Sec" xml:space="preserve"><value>giây</value></data>
+  <data name="Playlists.Settings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="Playlists.Title" xml:space="preserve"><value>Playlist</value></data>
+  <data name="Playlists.Transition" xml:space="preserve"><value>Hiệu ứng chuyển</value></data>
+  <data name="Playlists.Transition.fade" xml:space="preserve"><value>Mờ dần</value></data>
+  <data name="Playlists.Transition.none" xml:space="preserve"><value>Không</value></data>
+  <data name="Playlists.Unsaved" xml:space="preserve"><value>Chưa lưu</value></data>
+  <data name="Playlists.Upload" xml:space="preserve"><value>Upload file mới</value></data>
+  <data name="Portal.Player" xml:space="preserve"><value>Trình chiếu</value></data>
+  <data name="Screens.Add" xml:space="preserve"><value>Thêm màn hình</value></data>
+  <data name="Screens.Code" xml:space="preserve"><value>Mã ghép nối trên TV</value></data>
+  <data name="Screens.CodeHint" xml:space="preserve"><value>Mở địa chỉ này trên TV, mã 6 số sẽ hiện ở góc trên:</value></data>
+  <data name="Screens.Col.NowPlaying" xml:space="preserve"><value>Đang chiếu</value></data>
+  <data name="Screens.Col.Playlist" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="Screens.Col.Screen" xml:space="preserve"><value>Màn hình</value></data>
+  <data name="Screens.Col.Status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Screens.Err.Code" xml:space="preserve"><value>Mã ghép nối sai hoặc đã hết hạn. Xem lại mã đang hiện trên TV.</value></data>
+  <data name="Screens.Err.Location" xml:space="preserve"><value>Vị trí tối đa {0} ký tự.</value></data>
+  <data name="Screens.Err.Name" xml:space="preserve"><value>Tên màn hình bắt buộc, tối đa {0} ký tự.</value></data>
+  <data name="Screens.Err.NotFound" xml:space="preserve"><value>Màn hình không còn tồn tại.</value></data>
+  <data name="Screens.Location" xml:space="preserve"><value>Vị trí</value></data>
+  <data name="Screens.Msg.Deleted" xml:space="preserve"><value>Đã gỡ màn hình.</value></data>
+  <data name="Screens.Msg.Paired" xml:space="preserve"><value>Đã ghép nối {0}.</value></data>
+  <data name="Screens.Msg.Reload" xml:space="preserve"><value>Đã gửi lệnh, {0} tải lại ngay.</value></data>
+  <data name="Screens.Msg.Saved" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="Screens.Name" xml:space="preserve"><value>Tên màn hình</value></data>
+  <data name="Screens.NamePlaceholder" xml:space="preserve"><value>VD: TV sảnh tầng 1</value></data>
+  <data name="Screens.Title" xml:space="preserve"><value>Màn hình</value></data>
+  <data name="Tv.BackToPlayer" xml:space="preserve"><value>Quay lại chiếu</value></data>
+  <data name="Tv.Controls" xml:space="preserve"><value>Điều khiển</value></data>
+  <data name="Tv.Fullscreen" xml:space="preserve"><value>Toàn màn hình</value></data>
+  <data name="Tv.Loading" xml:space="preserve"><value>Đang tải...</value></data>
+  <data name="Tv.Locked" xml:space="preserve"><value>Màn hình này đang chiếu nội dung do admin gán.</value></data>
+  <data name="Tv.Next" xml:space="preserve"><value>Tiếp</value></data>
+  <data name="Tv.NoResults" xml:space="preserve"><value>Không có nội dung nào khớp.</value></data>
+  <data name="Tv.PairCode" xml:space="preserve"><value>Mã ghép nối</value></data>
+  <data name="Tv.PairHint" xml:space="preserve"><value>Admin nhập mã này ở Trình chiếu → Màn hình để gán nội dung cho TV này.</value></data>
+  <data name="Tv.Pause" xml:space="preserve"><value>Tạm dừng</value></data>
+  <data name="Tv.Pick" xml:space="preserve"><value>Chọn nội dung</value></data>
+  <data name="Tv.PickerTitle" xml:space="preserve"><value>Chọn nội dung trình chiếu</value></data>
+  <data name="Tv.Prev" xml:space="preserve"><value>Trước</value></data>
+  <data name="Tv.Search" xml:space="preserve"><value>Tìm theo tên...</value></data>
+  <data name="Tv.SoundOn" xml:space="preserve"><value>Bật tiếng</value></data>
+  <data name="Tv.Tab.Images" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="Tv.Tab.Playlists" xml:space="preserve"><value>Playlist</value></data>
+  <data name="Tv.Tab.Videos" xml:space="preserve"><value>Video</value></data>
+  <data name="Tv.Title" xml:space="preserve"><value>Trình chiếu</value></data>
+</root>

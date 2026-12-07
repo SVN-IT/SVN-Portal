@@ -1,0 +1,12 @@
+# Quy tắc chỉ dùng cho graphify (cú pháp giống .gitignore, tính từ gốc repo).
+# bin/, obj/, publish/, *.zip, media/ đã bỏ qua nhờ .gitignore.
+
+# Theme Vuexy và pdf.js: thư viện bên thứ ba, không phải code SigmaHub
+src/SigmaHub.Web/wwwroot/themes/
+src/SigmaHub.Web/wwwroot/lib/
+
+# Ảnh chụp QA: /graphify . sẽ gửi ảnh lên LLM (tốn token), không giúp hiểu code
+docs/qa/screenshots/
+
+# Skill của Claude Code (graphify, archify): code bên thứ ba
+.claude/

@@ -1,0 +1,47 @@
+using System.Text.Json.Nodes;
+using SigmaHub.Web.Features.Viindoo;
+
+namespace SigmaHub.Tests;
+
+// QA additions for T-103 (TC-12.5, TC-12.6, TC-02.4 department false). Not part of the Dev suite.
+public class QaEmployeeDirectoryTests
+{
+    static JsonArray Tags(params (int id, string name)[] t) =>
+        new(t.Select(x => (JsonNode)new JsonObject { ["id"] = x.id, ["name"] = x.name }).ToArray());
+
+    static JsonObject Emp(int id, string name, int[] cats, JsonNode? dept, string upd = "2026-01-01 00:00:00") =>
+        new() { ["id"] = id, ["name"] = name, ["category_ids"] = new JsonArray(cats.Select(c => (JsonNode)c).ToArray()), ["department_id"] = dept, ["__last_update"] = upd };
+
+    [Fact]
+    public void Employee_with_junk_and_valid_tag_resolves_valid_code_only()
+    {
+        var map = EmployeeDirectory.Build(Tags((1, "SVN0701"), (2, "HR Staff"), (3, "ABC123")),
+            new JsonArray(Emp(10, "A", [1, 2, 3], new JsonArray(20, "Kho"))));
+        Assert.Single(map);
+        Assert.Equal("A", map["SVN0701"].Name);
+    }
+
+    [Fact]
+    public void Employee_with_two_valid_tags_is_reachable_by_both_codes()
+    {
+        var map = EmployeeDirectory.Build(Tags((1, "SVN0701"), (2, "SVN 0702")),
+            new JsonArray(Emp(10, "A", [1, 2], new JsonArray(20, "Kho"))));
+        Assert.Equal(10, map.Count == 2 ? 10 : -1);
+        Assert.Equal("A", map["SVN0701"].Name);
+        Assert.Equal("A", map["SVN0702"].Name);
+    }
+
+    [Fact]
+    public void Employee_without_department_does_not_throw_and_has_null_department()
+    {
+        var map = EmployeeDirectory.Build(Tags((1, "SVN0904")), new JsonArray(Emp(11, "B", [1], JsonValue.Create(false))));
+        Assert.Null(map["SVN0904"].DepartmentId);
+    }
+
+    [Fact]
+    public void Employee_without_tags_is_skipped()
+    {
+        var map = EmployeeDirectory.Build(Tags((1, "SVN0904")), new JsonArray(Emp(12, "C", [], JsonValue.Create(false))));
+        Assert.Empty(map);
+    }
+}

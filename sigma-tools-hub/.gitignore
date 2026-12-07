@@ -1,0 +1,30 @@
+bin/
+obj/
+*.db
+*.db-*
+appsettings.Production.json
+keys/
+logs/
+.DS_Store
+.vs/
+*.user
+publish/
+*.zip
+src/SigmaHub.Web/appsettings.json
+src/SigmaHub.Web/appsettings.json.bak-*
+*.db.schema
+*.db.bak-*
+
+# team scripts (not build output)
+!.team/bin/
+
+# signage uploads on dev machines (server: Signage:StoragePath outside the site)
+src/SigmaHub.Web/media/
+
+# graphify: bản đồ code sinh ra bằng /graphify . (tạo lại được)
+graphify-out/
+
+# Archify (24 MB, không commit; phiên bản ghi ở skills-lock.json). Cài lại:
+# npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent claude-code --copy --yes
+.claude/skills/archify/
+.claude/skills/archify-pr/

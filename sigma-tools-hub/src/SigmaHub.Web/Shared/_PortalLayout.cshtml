@@ -1,0 +1,50 @@
+@*
+    Main page layout (employees / workers, also shown to customers): sticky top bar with the Sigma brand, the language
+    switch and (when identified) who is using the screen; centered content; footer with version and year (D25).
+    Pages using it set Layout = "_PortalLayout" and may fill the "NavRight" section.
+*@
+@{
+    var version = typeof(SharedResource).Assembly.GetName().Version;
+    string versionText = version == null ? "" : $"{version.Major}.{version.Minor}.{version.Build}";
+}
+<!doctype html>
+<html lang="@HubCulture.Current" class="layout-wide" dir="ltr" data-skin="default"
+      data-assets-path="@Url.Content("~/themes/vuexy/")" data-template="horizontal-menu-template-no-customizer" data-bs-theme="light">
+<head>
+    <partial name="_VuexyHead" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-layout="portal" data-base="@Url.Content("~/")">
+    <a class="visually-hidden-focusable hub-skip" href="#pt-search">@L["Portal.SkipToSearch"]</a>
+    <div class="hub-portal min-vh-100 d-flex flex-column">
+        <header class="hub-topbar">
+            <div class="container-xxl d-flex align-items-center gap-3">
+                <a href="~/" class="hub-brand me-auto" aria-label="@L["Portal.BrandHome"]">
+                    <span class="hub-brand-mark" aria-hidden="true"><i class="icon-base ti tabler-compass"></i></span>
+                    <span class="hub-brand-text">
+                        <span class="hub-brand-name">Sigma</span>
+                        <span class="hub-brand-sub">Tools Hub</span>
+                    </span>
+                </a>
+                @* Signage picker (REQ-002): browse the screen content and play it here. *@
+                <a href="~/tv?pick=1" class="btn btn-sm btn-label-success hub-player-link d-none d-sm-inline-flex align-items-center" id="pt-player" title="@L["Portal.Player"]">
+                    <i class="icon-base ti tabler-presentation"></i><span class="d-none d-lg-inline ms-1">@L["Portal.Player"]</span>
+                </a>
+                @await RenderSectionAsync("NavRight", required: false)
+                <partial name="_LanguageSwitch" />
+            </div>
+        </header>
+        <main class="flex-grow-1">
+            @RenderBody()
+        </main>
+        <footer class="hub-footer">
+            <div class="container-xxl d-flex flex-wrap justify-content-between gap-2">
+                <span>© @HubClock.Now.Year Sigma · Tools Hub</span>
+                <span><a href="~/tv?pick=1" class="me-3" id="pt-player-footer">@L["Portal.Player"]</a>@L["Portal.Version", versionText]</span>
+            </div>
+        </footer>
+    </div>
+    <partial name="_VuexyScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

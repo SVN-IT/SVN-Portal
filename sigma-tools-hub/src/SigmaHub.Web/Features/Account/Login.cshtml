@@ -1,0 +1,42 @@
+@using SigmaHub.Web.Features.Account
+@model LoginViewModel
+@{
+    ViewData["Title"] = L["Account.LoginTitle"];
+    ViewData["NoMenu"] = true;
+}
+<div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+        <div class="authentication-inner py-6 mx-auto" style="max-width: 420px;">
+            <div class="card">
+                <div class="card-body">
+                    <div class="app-brand justify-content-center mb-4 d-flex align-items-center gap-2">
+                        <i class="icon-base ti tabler-layout-grid icon-32px text-primary"></i>
+                        <span class="app-brand-text demo text-heading fw-bold fs-3">Sigma Hub</span>
+                    </div>
+                    <h4 class="mb-1">@L["Account.LoginTitle"]</h4>
+                    <p class="mb-5 text-body-secondary">@L["Account.LoginLead"]</p>
+                    @if (Model.Error is string error)
+                    {
+                        <div class="alert alert-danger" role="alert" id="ac-error">@error</div>
+                    }
+                    <form method="post" asp-action="Login">
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <div class="mb-4">
+                            <label class="form-label" for="ac-code">@L["Access.EmployeeCode"]</label>
+                            <input id="ac-code" name="employeeCode" value="@Model.EmployeeCode" class="form-control"
+                                   placeholder="SVN0000" autocomplete="username" autofocus />
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label" for="ac-password">@L["Account.Password"]</label>
+                            <input id="ac-password" name="password" type="password" class="form-control" autocomplete="current-password" />
+                        </div>
+                        <button class="btn btn-primary d-grid w-100">@L["Account.Login"]</button>
+                    </form>
+                    <div class="text-center mt-4">
+                        <a href="~/" class="small">@L["Account.BackToPortal"]</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

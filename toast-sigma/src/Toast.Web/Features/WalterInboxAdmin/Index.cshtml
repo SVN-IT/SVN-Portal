@@ -1,0 +1,205 @@
+@model List<Toast.Web.Features.Printer.Printer>
+@{
+    ViewData["Title"] = "Pallet · Walter Inbox";
+}
+
+@Html.AntiForgeryToken()
+
+@* ===== Truy xuất: tìm thùng theo Lot / Carton ID / Pallet ID / PO (mọi PO) ===== *@
+<div class="card mb-4">
+    <div class="card-body">
+        <form class="d-flex flex-wrap align-items-center gap-2" id="wa-trace-form" autocomplete="off">
+            <div class="me-auto">
+                <h5 class="mb-0">Truy xuất</h5>
+                <span class="text-muted small">Lot / PO → pallet → thùng, hoặc thùng thuộc pallet, lot, PO nào</span>
+            </div>
+            <div class="input-group" style="flex: 0 1 520px;">
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+                <input type="text" class="form-control" id="wa-trace" placeholder="Lot Code, Carton ID, Pallet ID hoặc PO..." aria-label="Tìm theo Lot, Carton ID, Pallet ID, PO" />
+                <button type="submit" class="btn btn-primary">Tìm</button>
+                <a class="btn btn-label-success d-none" id="wa-trace-csv" href="#" title="Xuất CSV các thùng tìm được (packing list)"><i class="icon-base ti tabler-file-spreadsheet"></i></a>
+                <button type="button" class="btn btn-outline-secondary d-none" id="wa-trace-clear" aria-label="Xoá kết quả tìm"><i class="icon-base ti tabler-x"></i></button>
+            </div>
+        </form>
+        <div class="mt-3 d-none" id="wa-trace-msg"></div>
+        <div class="mt-3 d-none" id="wa-trace-result">
+            <div class="small mb-2" id="wa-trace-summary"></div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0" style="min-width: 1100px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="po">PO<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="code">Mã SP<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="pallet">Pallet ID<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="carton">Carton ID<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="lot">Lot<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th class="text-end" aria-sort="none"><button type="button" class="list-sort" data-sort="qty">QTY<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th>D/C</th>
+                            <th>NV</th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="printed">Giờ in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th class="text-center" aria-sort="none"><button type="button" class="list-sort" data-sort="copies">Bản đã in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th class="text-center" style="width: 90px;">In lại</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wa-trace-tbody"></tbody>
+                </table>
+            </div>
+            @await Html.PartialAsync("_ListFooter", "wa-trace")
+        </div>
+    </div>
+</div>
+
+@* ===== Danh sách pallet ===== *@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">Pallet · Walter Inbox</h4>
+            <span class="text-muted small" id="wa-summary">Đang tải...</span>
+        </div>
+        <a class="btn btn-label-primary" href="@Url.Content("~/walter-inbox")" target="_blank" rel="noopener"><i class="icon-base ti tabler-printer me-1"></i>Màn in tem</a>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="input-group" style="flex: 2 1 280px; width: auto;">
+                <input type="text" class="form-control" id="wa-search" placeholder="Tìm theo Pallet ID, PO, mã sản phẩm, Lot, WO..." aria-label="Tìm pallet" />
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            </div>
+            <select class="form-select" id="wa-filter" aria-label="Lọc trạng thái pallet" style="flex: 1 1 170px; width: auto;">
+                <option value="">Tất cả</option>
+                <option value="open">Đang mở</option>
+                <option value="closed">Đã chốt</option>
+            </select>
+            <button type="button" class="btn btn-icon btn-label-secondary" id="wa-reload" aria-label="Tải lại" title="Tải lại"><i class="icon-base ti tabler-refresh"></i></button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 960px;">
+                <thead class="table-light">
+                    <tr>
+                        <th aria-sort="none"><button type="button" class="list-sort" data-sort="pallet">Pallet ID<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th aria-sort="none"><button type="button" class="list-sort" data-sort="po">PO<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th aria-sort="none"><button type="button" class="list-sort" data-sort="code">Mã sản phẩm<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th>Lot</th>
+                        <th style="width: 200px;" aria-sort="none"><button type="button" class="list-sort" data-sort="cartons">Thùng<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 160px;" aria-sort="none"><button type="button" class="list-sort" data-sort="created">Tạo<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 160px;" aria-sort="none"><button type="button" class="list-sort" data-sort="last">In gần nhất<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 70px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="wa-tbody">
+                    <tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        @await Html.PartialAsync("_ListFooter", "wa")
+    </div>
+</div>
+
+@* ===== Chi tiết pallet: thông tin · thùng · CSV ===== *@
+<div class="modal fade" id="wa-modal" tabindex="-1" aria-labelledby="wa-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title d-flex flex-wrap align-items-center gap-2" id="wa-modal-title">Pallet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="wa-detail"></div>
+                <div class="d-none" id="wa-cartons-block">
+                    <h6 class="mb-2">Thùng trên pallet</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0" style="min-width: 860px;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th aria-sort="none"><button type="button" class="list-sort" data-sort="carton">Carton ID<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                                    <th aria-sort="none"><button type="button" class="list-sort" data-sort="lot">Lot<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                                    <th class="text-end">QTY</th>
+                                    <th>D/C</th>
+                                    <th>NV</th>
+                                    <th aria-sort="none"><button type="button" class="list-sort" data-sort="printed">Giờ in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                                    <th class="text-center">Bản đã in</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-center" style="width: 90px;">In lại</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wa-cartons-tbody"></tbody>
+                        </table>
+                    </div>
+                    @await Html.PartialAsync("_ListFooter", "wa-cartons")
+                </div>
+                <div id="wa-dropped"></div>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-label-success" id="wa-csv" href="#"><i class="icon-base ti tabler-file-spreadsheet me-1"></i>Xuất CSV (packing list)</a>
+                <span class="me-auto"></span>
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ===== In lại 1 thùng: hình tem, số bản đã in, máy in (modal Cấu hình máy in dùng chung), số bản ===== *@
+<div class="modal fade" id="wa-reprint-modal" tabindex="-1" aria-labelledby="wa-reprint-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="wa-reprint-title">In lại tem carton</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="wa-reprint-body"></div>
+                <div class="wa-printer-card mt-3">
+                    <span class="wa-printer-icon bg-label-primary"><i class="icon-base ti tabler-printer"></i></span>
+                    <div class="flex-grow-1" style="min-width: 0;" id="wa-printer-summary"></div>
+                    <button type="button" class="btn btn-sm btn-label-primary" id="wa-printer-change"><i class="icon-base ti tabler-settings me-1"></i>Đổi cấu hình</button>
+                </div>
+                <div class="mt-3 d-none" id="wa-reprint-result"></div>
+            </div>
+            <div class="modal-footer">
+                <div class="d-flex align-items-center gap-2 me-auto">
+                    <label class="form-label mb-0" for="wa-reprint-copies">Số bản</label>
+                    <div class="input-group input-group-sm" style="width: 130px;">
+                        <button type="button" class="btn btn-outline-secondary" data-copies="-1" aria-label="Bớt 1 bản">−</button>
+                        <input type="number" class="form-control text-center" id="wa-reprint-copies" min="1" max="10" value="1" />
+                        <button type="button" class="btn btn-outline-secondary" data-copies="1" aria-label="Thêm 1 bản">+</button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="wa-reprint-go" disabled><i class="icon-base ti tabler-printer me-1"></i>In lại</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_PrinterConfigModal", Model)
+
+@section Styles {
+    <style>
+        .wa-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem 1.5rem; }
+        .wa-info dt { font-weight: 400; color: var(--bs-secondary-color); font-size: .8125rem; margin-bottom: .125rem; }
+        .wa-info dd { margin: 0; color: var(--bs-heading-color); font-weight: 500; }
+        .wa-mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8125rem; }
+        .wa-progress { height: 8px; }
+        .wa-printer-card { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
+        .wa-printer-icon { width: 44px; height: 44px; border-radius: var(--bs-border-radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.375rem; }
+        /* Ô Số bản đã có nút − / +: ẩn mũi tên lên / xuống của input number */
+        #wa-reprint-copies { -moz-appearance: textfield; appearance: textfield; }
+        #wa-reprint-copies::-webkit-outer-spin-button, #wa-reprint-copies::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .wa-label-img { max-width: 100%; max-height: 420px; border: 1px solid var(--bs-border-color); background: #fff; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.WalterInboxAdminPage = {
+            apiUrl: '@Url.Content("~/admin/walter-inbox/api")',
+            loginUrl: '@Url.Content("~/admin/account/login")',
+            agentUrl: 'http://localhost:8021',
+            printers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(p => new { id = p.Id.ToString(), code = p.Code, name = p.Name, ip = p.Ip, port = p.Port, dpi = p.Dpi })))
+        };
+    </script>
+    <script src="~/js/shared/printer-config.js" asp-append-version="true"></script>
+    <script src="~/js/shared/list-table.js" asp-append-version="true"></script>
+    <script src="~/js/shared/row-click.js" asp-append-version="true"></script>
+    <script src="~/js/walter-inbox-admin/walter-inbox-admin.js" asp-append-version="true"></script>
+}

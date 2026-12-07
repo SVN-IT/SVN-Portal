@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Cài đặt";
+}
+
+@Html.AntiForgeryToken()
+
+@* Màn Cài đặt (js/settings/settings.js): sửa thẳng appsettings.json (SettingsService). 1 nút Lưu cho mọi tab. *@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">Cài đặt</h4>
+            <span class="text-muted small" id="set-file">Đang tải...</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-icon btn-label-secondary" id="set-reload" aria-label="Tải lại" title="Tải lại (bỏ thay đổi chưa lưu)"><i class="icon-base ti tabler-refresh"></i></button>
+            <button type="button" class="btn btn-primary" id="set-save" disabled><i class="icon-base ti tabler-device-floppy me-1"></i>Lưu</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item"><button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#set-tab-station" role="tab">Vận hành trạm</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#set-tab-users" role="tab">Tài khoản admin</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#set-tab-template" role="tab">Mẫu tem</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#set-tab-projects" role="tab">Dự án Viindoo</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#set-tab-testwo" role="tab">WO thử</button></li>
+        </ul>
+        <div class="tab-content px-0 pb-0" id="set-form">
+            @* ===== Vận hành trạm (mục Toast) ===== *@
+            <div class="tab-pane fade show active" id="set-tab-station" role="tabpanel">
+                <div class="row g-4" style="max-width: 1100px;">
+                    <div class="col-md-6">
+                        <label class="form-label" for="set-push">Nhập KQSX lên Viindoo</label>
+                        <select class="form-select" id="set-push" data-field="station.pushProduction">
+                            <option value="Off">Tắt</option>
+                            <option value="Manual">Tay (kết thúc phiên = Chờ đẩy, bấm Đẩy KQSX từng phiên)</option>
+                            <option value="Auto">Tự động (kết thúc phiên thì nhập ngay)</option>
+                        </select>
+                        <div class="form-text">Đổi chế độ không đẩy bù phiên đã kết thúc. Tự động / Tay sẽ ghi lên Viindoo thật.</div>
+                        <div class="set-override" data-key="Toast:PushProduction"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="set-sync-every">Gửi lô khi còn từ … pcs chưa gửi</label>
+                        <input type="number" class="form-control" id="set-sync-every" min="0" step="1" data-field="station.scanSyncEvery" />
+                        <div class="form-text">Ngoài lúc đủ box. 0 = chỉ gửi khi đủ box.</div>
+                        <div class="set-override" data-key="Toast:ScanSyncEvery"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="set-sync-idle">Gửi nốt khi ngừng quét (giây)</label>
+                        <input type="number" class="form-control" id="set-sync-idle" min="0" step="1" data-field="station.scanSyncIdleSeconds" />
+                        <div class="form-text">0 = tắt.</div>
+                        <div class="set-override" data-key="Toast:ScanSyncIdleSeconds"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" id="set-require-pin" data-field="station.requireLeaderPin" />
+                            <label class="form-check-label" for="set-require-pin">Bắt buộc PIN leader</label>
+                        </div>
+                        <div class="form-text">Tắt = Menu F2 không hỏi PIN, API bỏ kiểm PIN.</div>
+                        <div class="set-override" data-key="Toast:RequireLeaderPin"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="set-pin">PIN leader mới</label>
+                        <input type="password" class="form-control" id="set-pin" autocomplete="new-password" data-field="station.leaderPin" />
+                        <div class="form-text" id="set-pin-hint">Để trống = giữ PIN cũ.</div>
+                        <div class="set-override" data-key="Toast:LeaderPin"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" id="set-dashboard" data-field="station.writeDashboardLog" />
+                            <label class="form-check-label" for="set-dashboard">Ghi log dashboard (SVN_ProductionInputLogs)</label>
+                        </div>
+                        <div class="form-text">Mỗi box đóng ghi 1 dòng log. Bật thì phải ngừng nhập Toast ở màn SVN-Portal (tránh cộng đôi).</div>
+                        <div class="set-override" data-key="Toast:WriteDashboardLog"></div>
+                    </div>
+                    @* Ca làm việc (Toast:Shifts): kiểm tra + giải thích ở server (api/shifts), trang chỉ hiện *@
+                    <div class="col-12">
+                        <h6 class="mb-1">Ca làm việc · tự chốt phiên</h6>
+                        <div class="form-text mt-0 mb-2">Phiên thuộc ca bắt đầu gần nhất trước giờ mở phiên (lệnh đã có phiên trước thì theo ca phiên đó).
+                            Tới giờ chốt: phiên tự kết thúc, KQSX theo chế độ ở trên. Giờ chốt trống = ca đó không tự chốt. Sửa chỉ áp cho phiên mở sau.</div>
+                        <div class="set-override" data-key="Toast:Shifts"></div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-2">
+                                <thead class="table-light"><tr><th style="width: 180px;">Tên ca</th><th style="width: 140px;">Bắt đầu</th><th style="width: 140px;">Kết thúc</th><th style="width: 140px;">Chốt phiên lúc</th><th>Giải thích</th><th style="width: 60px;"></th></tr></thead>
+                                <tbody id="set-shifts"></tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-label-primary" data-add="shifts"><i class="icon-base ti tabler-plus me-1"></i>Thêm ca</button>
+                        <div id="set-shift-check" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            @* ===== Tài khoản admin ===== *@
+            <div class="tab-pane fade" id="set-tab-users" role="tabpanel">
+                <p class="text-muted small">Mật khẩu lưu dạng chữ thường trong file. Để trống ô mật khẩu = giữ mật khẩu cũ. Không xoá / đổi tên được tài khoản đang đăng nhập.</p>
+                <div class="set-override" data-key="Toast:AdminUsers"></div>
+                <div class="table-responsive" style="max-width: 900px;">
+                    <table class="table table-bordered mb-2">
+                        <thead class="table-light"><tr><th>Tên đăng nhập</th><th>Mật khẩu</th><th style="width: 60px;"></th></tr></thead>
+                        <tbody id="set-users"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-sm btn-label-primary" data-add="users"><i class="icon-base ti tabler-plus me-1"></i>Thêm tài khoản</button>
+            </div>
+
+            @* ===== Mẫu tem (LabelTemplateOptions) ===== *@
+            <div class="tab-pane fade" id="set-tab-template" role="tabpanel">
+                <p class="text-muted small">Danh sách chọn ở màn Mẫu tem. Xoá giá trị không đổi mẫu tem đã lưu, chỉ mất khỏi ô chọn.</p>
+                <div class="row g-4">
+                    @foreach (var (key, label, hint) in new[] {
+                        ("types", "Loại tem", "VD Box, Carton, Plate"),
+                        ("operations", "Công đoạn", "Mặc định = chọn sẵn khi thêm mẫu"),
+                        ("sizes", "Khổ tem", "Mô tả = kích thước mm") })
+                    {
+                        <div class="col-xl-4">
+                            <h6 class="mb-1">@label</h6>
+                            <div class="form-text mb-2">@hint</div>
+                            <div class="set-override" data-key="LabelTemplateOptions:@(char.ToUpper(key[0]) + key[1..])"></div>
+                            <table class="table table-bordered table-sm mb-2">
+                                <thead class="table-light"><tr><th>Giá trị</th><th>Mô tả</th><th class="text-center" style="width: 70px;">Mặc định</th><th style="width: 110px;"></th></tr></thead>
+                                <tbody id="set-@key"></tbody>
+                            </table>
+                            <button type="button" class="btn btn-sm btn-label-primary" data-add="@key"><i class="icon-base ti tabler-plus me-1"></i>Thêm</button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* ===== Dự án Viindoo (ViindooProjects) ===== *@
+            <div class="tab-pane fade" id="set-tab-projects" role="tabpanel">
+                <p class="text-muted small">
+                    Màn tra cứu WO / sản phẩm: dự án = tên nhóm sản phẩm Viindoo trước dấu "-" (VD "Toast - F/G"). Khách hàng = khách thật (Viindoo không có,
+                    mọi đơn bán đều là công ty nội bộ Sigma). Ghi chú = căn cứ. Loại con = từ khoá trong tên sản phẩm để chia nhỏ (lấy từ khoá đầu tiên khớp), cách nhau dấu phẩy.
+                </p>
+                <div class="set-override" data-key="ViindooProjects:Projects"></div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-2" style="min-width: 900px;">
+                        <thead class="table-light"><tr><th style="width: 180px;">Dự án</th><th style="width: 200px;">Khách hàng</th><th>Ghi chú</th><th style="width: 240px;">Loại con</th><th style="width: 110px;"></th></tr></thead>
+                        <tbody id="set-projects"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-sm btn-label-primary" data-add="projects"><i class="icon-base ti tabler-plus me-1"></i>Thêm dự án</button>
+            </div>
+
+            @* ===== WO thử (Toast:TestWo) ===== *@
+            <div class="tab-pane fade" id="set-tab-testwo" role="tabpanel">
+                <p class="text-muted small">WO không có trên Viindoo: mở không gọi Viindoo, quét / in tem như thật, không ghi log dashboard, không nhập KQSX. Sản phẩm thử phải có ở màn Sản phẩm + mẫu tem Box.</p>
+                <div class="set-override" data-key="Toast:TestWo"></div>
+                <div class="row g-4" style="max-width: 900px;">
+                    <div class="col-md-4"><label class="form-label" for="set-wo-name">Tên WO</label><input type="text" class="form-control" id="set-wo-name" data-field="testWo.name" /></div>
+                    <div class="col-md-4"><label class="form-label" for="set-wo-pid">Product ID</label><input type="number" class="form-control" id="set-wo-pid" min="0" data-field="testWo.productId" /></div>
+                    <div class="col-md-4"><label class="form-label" for="set-wo-qty">Số lượng</label><input type="number" class="form-control" id="set-wo-qty" min="0" data-field="testWo.productQty" /></div>
+                    <div class="col-md-4"><label class="form-label" for="set-wo-po">PO thử</label><input type="text" class="form-control" id="set-wo-po" data-field="testWo.po" /></div>
+                    <div class="col-md-4"><label class="form-label" for="set-wo-lot">Lot ID thử</label><input type="text" class="form-control" id="set-wo-lot" data-field="testWo.lotId" /></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.css" />
+}
+
+@section Scripts {
+    <script src="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script>
+        window.SettingsPage = {
+            apiUrl: '@Url.Content("~/admin/settings/api")',
+            loginUrl: '@Url.Content("~/admin/account/login")',
+            currentUser: @Json.Serialize(User.Identity?.Name ?? "")
+        };
+    </script>
+    <script src="~/js/settings/settings.js" asp-append-version="true"></script>
+}
