@@ -1,0 +1,16 @@
+@model string
+@* Bảng font Toast nạp vào máy in (PrinterFonts), dùng ở modal Thêm / Sửa máy in và modal Font máy in. Model = tiền tố id *@
+<div id="@Model">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <h6 class="mb-0">Font trên máy in</h6>
+        <span class="text-muted small" data-font-info></span>
+        <button type="button" class="btn btn-sm btn-label-secondary ms-auto" data-font-check><i class="icon-base ti tabler-refresh me-1"></i>Kiểm tra</button>
+    </div>
+    <table class="table table-sm table-bordered mb-1">
+        <thead class="table-light">
+            <tr><th>Font</th><th>Tên trong ZPL</th><th style="width: 190px;">Trên máy in</th><th style="width: 110px;"></th></tr>
+        </thead>
+        <tbody data-font-body></tbody>
+    </table>
+    <div class="form-text" data-font-msg>Mẫu tem gọi font bằng <code>^A@@N,cao,rộng,E:ARIAL.TTF</code>. Nạp 1 lần, tắt máy in không mất. Nạp qua mạng tới IP:port (máy in Zebra, cổng 9100).</div>
+</div>

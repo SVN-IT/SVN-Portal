@@ -1,0 +1,220 @@
+@model List<Toast.Web.Features.Printer.Printer>
+@{
+    ViewData["Title"] = "POP";
+    ViewData["NoMenu"] = true;
+}
+@Html.AntiForgeryToken()
+
+<div class="container-xxl py-4">
+    @* ===== Thanh trên: tên màn + nhân viên đang in ===== *@
+    <div class="card mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3 py-3">
+            <div class="d-flex align-items-center gap-2 me-auto">
+                <span class="avatar-initial rounded bg-label-primary p-2"><i class="icon-base ti tabler-tag icon-24px"></i></span>
+                <div>
+                    <h4 class="mb-0">POP</h4>
+                    <div class="small text-muted">In tem thùng POP</div>
+                </div>
+            </div>
+            <form class="d-flex align-items-center gap-2" id="po-emp-form" autocomplete="off">
+                <label class="form-label mb-0 text-nowrap" for="po-emp">Mã nhân viên</label>
+                <div class="input-group po-emp-group">
+                    <span class="input-group-text">SVN</span>
+                    <input type="text" inputmode="numeric" maxlength="4" class="form-control" id="po-emp" placeholder="0215" />
+                    <button type="submit" class="btn btn-primary" id="po-emp-ok">Xác nhận</button>
+                </div>
+            </form>
+            <div class="d-none align-items-center gap-2" id="po-emp-show">
+                <span class="badge bg-label-success fs-6" id="po-emp-name"></span>
+                <button type="button" class="btn btn-sm btn-label-secondary" id="po-emp-change">Đổi</button>
+            </div>
+            @* Icon mạng giống trạm /toast (ngoài cùng bên phải): xanh = server + DB đang kết nối, đỏ = mất kết nối (vẫn in bằng mẫu lưu trên máy) *@
+            <span class="badge bg-label-secondary st-net" id="st-net" role="img" title="Đang kiểm tra kết nối tới server" aria-label="Đang kiểm tra kết nối tới server"><i class="icon-base ti tabler-wifi"></i></span>
+        </div>
+    </div>
+
+    <div class="alert d-none" id="po-net-alert" role="status"></div>
+
+    <div class="row g-4">
+        @* ===== Cột trái: WO + thông tin in + biến ===== *@
+        <div class="col-xl-6 d-flex flex-column gap-4">
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">1. Lệnh sản xuất (WO)</h5></div>
+                <div class="card-body d-flex flex-column gap-3">
+                    <form class="input-group" id="po-wo-form" autocomplete="off">
+                        <span class="input-group-text"><i class="icon-base ti tabler-scan"></i></span>
+                        <input type="text" class="form-control" id="po-wo" placeholder="Quét hoặc nhập WO (không bắt buộc), VD: 05891" aria-label="Mã WO" />
+                        <button type="button" class="btn btn-outline-secondary" id="po-wo-clear" title="Bỏ WO" aria-label="Bỏ WO" disabled><i class="icon-base ti tabler-x"></i></button>
+                        <button type="submit" class="btn btn-primary" id="po-wo-open"><i class="icon-base ti tabler-search me-1"></i>Mở</button>
+                        @* Đã mở WO: khoá ô WO, bấm để mở khoá đổi WO / bỏ WO; bấm ra ngoài mà chưa mở WO mới thì khoá lại *@
+                        <button type="button" class="btn btn-label-secondary d-none" id="po-wo-lock" aria-label="Mở khoá để đổi WO" title="Mở khoá để đổi WO"><i class="icon-base ti tabler-lock"></i></button>
+                    </form>
+                    <dl class="po-info small mb-0 d-none" id="po-wo-info"></dl>
+                    <div class="alert alert-warning small mb-0 d-none" id="po-wo-warn" role="alert"></div>
+                    <div class="alert alert-danger small mb-0 d-none" id="po-wo-problem" role="alert"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">2. Mẫu tem</h5>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-text-primary d-none" id="po-tpl-toggle">Tìm mẫu khác</button>
+                        @* Đã chọn mẫu: khoá (chỉ hiện mẫu đó), bấm để mở khoá chọn mẫu khác *@
+                        <button type="button" class="btn btn-sm btn-label-secondary d-none" id="po-tpl-lock"><i class="icon-base ti tabler-lock me-1"></i>Đã khoá</button>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column gap-3">
+                    @* Giống màn In tem admin: chỉ hiện mẫu của WO đang mở hoặc kết quả tìm theo mã, không liệt kê hết *@
+                    <div class="input-group input-group-sm" id="po-tpl-search">
+                        <input type="text" class="form-control" id="po-tpl-q" placeholder="Tìm theo mã sản phẩm..." aria-label="Tìm mẫu tem" autocomplete="off" />
+                        <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+                    </div>
+                    <div class="d-flex flex-column gap-2 po-tpl-list" id="po-tpls" role="radiogroup" aria-label="Mẫu tem">
+                        <div class="po-empty">Nhập WO hoặc tìm theo mã sản phẩm để hiện các mẫu tem</div>
+                    </div>
+                    <div class="alert alert-warning small mb-0 d-none" id="po-tpl-warn" role="alert"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">3. Thông tin in</h5></div>
+                <div class="card-body">
+                    <div class="row g-3" id="po-inputs">
+                        <div class="col-sm-4" data-key="PO">
+                            <label class="form-label" for="po-po">PO <span class="text-danger">*</span></label>
+                            <div class="input-group" id="po-po-group">
+                                <span class="input-group-text">P.O.#</span>
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="100" class="form-control" id="po-po" placeholder="136047" required />
+                                <button type="button" class="btn btn-label-warning" id="po-po-lock" aria-label="Khoá PO"><i class="icon-base ti tabler-lock-open"></i></button>
+                            </div>
+                            <div class="form-text">Chỉ nhập số. Nhập xong tự khoá, bấm ổ khoá để sửa</div>
+                        </div>
+                        @* Ngày → mã tuần WWYY = Excel WEEKNUM(ngày, 2) (tuần bắt đầu thứ Hai, tuần 1 chứa 1/1) + 2 số cuối năm *@
+                        <div class="col-sm-4" data-key="WEEK_CODE">
+                            <label class="form-label" for="po-date">Ngày sản xuất <span class="text-danger">*</span></label>
+                            <div class="input-group" id="po-date-group">
+                                <input type="text" class="form-control" id="po-date" placeholder="dd/mm/yyyy" required />
+                                <button type="button" class="btn btn-label-secondary" id="po-date-lock" aria-label="Mở khoá để sửa ngày sản xuất"><i class="icon-base ti tabler-lock"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-sm-4" data-key="WEEK_CODE">
+                            <label class="form-label" for="po-week">Mã tuần (tuần + năm)</label>
+                            <input type="text" class="form-control po-week" id="po-week" readonly tabindex="-1" />
+                            <div class="form-text" id="po-week-text"></div>
+                        </div>
+                    </div>
+                    <div class="po-empty mt-3" id="po-inputs-empty">Chọn mẫu tem để nhập thông tin</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">4. Giá trị trên tem</h5></div>
+                <div class="card-body">
+                    @* Giống mục 3. Biến trên tem của Menu → In tem ở trạm: ô giá trị + ổ khoá, cột Lấy từ *@
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light"><tr><th>Biến</th><th>Giá trị</th><th style="width: 96px;">Lấy từ</th></tr></thead>
+                            <tbody id="po-vars"><tr><td colspan="3" class="text-muted small text-center py-3">Chọn mẫu tem để hiện các giá trị</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ===== Cột phải: xem trước + in + đã in ===== *@
+        <div class="col-xl-6 d-flex flex-column gap-4">
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">5. Xem trước</h5></div>
+                <div class="card-body">
+                    @await Html.PartialAsync("_ZplPreviewPanel", "po-preview", new ViewDataDictionary(ViewData) { ["ZplPreviewShowPo"] = false, ["ZplPreviewShowDownload"] = false })
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">6. In tem</h5></div>
+                <div class="card-body d-flex flex-column gap-3">
+                    <div class="po-printer-card">
+                        <span class="po-printer-icon bg-label-primary"><i class="icon-base ti tabler-printer"></i></span>
+                        <div class="flex-grow-1" style="min-width: 0;" id="po-printer-summary"></div>
+                        <button type="button" class="btn btn-label-primary" id="po-config-open"><i class="icon-base ti tabler-settings me-1"></i>Đổi cấu hình</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 align-items-end">
+                        <div>
+                            <label class="form-label" for="po-copies">Số bản</label>
+                            <div class="input-group flex-nowrap po-copies">
+                                <button type="button" class="btn btn-icon btn-label-secondary" id="po-copies-minus" aria-label="Bớt 1 bản"><i class="icon-base ti tabler-minus"></i></button>
+                                <input type="text" inputmode="numeric" class="form-control text-center" id="po-copies" value="1" />
+                                <button type="button" class="btn btn-icon btn-label-secondary" id="po-copies-plus" aria-label="Thêm 1 bản"><i class="icon-base ti tabler-plus"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-lg po-print-btn" id="po-print" disabled><i class="icon-base ti tabler-printer me-2"></i>In tem</button>
+                    </div>
+                    <div class="small text-muted" id="po-hint"></div>
+                    <div id="po-result"></div>
+                    @* Tiến độ lô đang in (chỉ Server TCP): Đã in x / n, Dừng · Chạy tiếp · Huỷ, huỷ rồi thì In nốt phần còn lại *@
+                    <div class="d-none" id="po-job" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="card-title mb-0">Đã in gần đây <span class="small text-muted fw-normal" id="po-recent-code"></span></h5></div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Giờ</th><th>PO</th><th>Mã tuần</th><th class="text-end">CP QTY</th><th class="text-end">Bản</th><th>NV</th><th>Trạng thái</th></tr></thead>
+                        <tbody id="po-recent"><tr><td colspan="7" class="text-center text-muted py-3">Chưa có</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_PrinterConfigModal", Model)
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/label-template/zpl-preview.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.css" />
+    <style>
+        #po-preview .lt-preview-stage { height: 52vh; }
+        .po-emp-group { width: 15rem; }
+        .po-empty { padding: 1rem; border: 1px dashed var(--bs-border-color); border-radius: var(--bs-border-radius); text-align: center; color: var(--bs-secondary-color); font-size: .8125rem; }
+        .po-info { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: .4rem .75rem; }
+        .po-info dt { font-weight: 400; color: var(--bs-secondary-color); }
+        .po-info dd { margin: 0; color: var(--bs-heading-color); word-break: break-word; }
+        #po-vars td { vertical-align: middle; }
+        #po-vars .badge { min-width: 76px; }
+        .po-var-name { font-size: .875rem; color: var(--bs-heading-color); white-space: nowrap; }
+        .po-var-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; color: var(--bs-secondary-color); white-space: nowrap; }
+        /* Biến bị khoá (chỉ đọc): nền xám, bấm ổ khoá để sửa (giống trạm) */
+        #po-vars .po-locked, #po-inputs .po-locked, #po-wo.po-locked { background-color: var(--bs-secondary-bg); color: var(--bs-heading-color); cursor: default; }
+        .st-net { font-size: 1.125rem; padding: .5rem; line-height: 1; }
+        /* Lần in lúc mất kết nối chưa gửi lên server */
+        #po-recent tr.po-unsynced > td { background-color: rgba(var(--bs-warning-rgb), .12); }
+        .po-week { background-color: var(--bs-secondary-bg); font-weight: 600; color: var(--bs-heading-color); letter-spacing: .05em; }
+        .po-tpl-list { max-height: 220px; overflow: auto; }
+        .po-tpl { display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); cursor: pointer; margin: 0; }
+        .po-tpl:hover { border-color: rgba(var(--bs-primary-rgb), .5); }
+        .po-tpl.is-selected { border: 2px solid var(--bs-primary); padding: calc(.5rem - 1px) calc(.75rem - 1px); }
+        .po-tpl.is-locked { cursor: default; background-color: var(--bs-secondary-bg); }
+        .po-printer-card { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
+        .po-printer-icon { width: 44px; height: 44px; border-radius: var(--bs-border-radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.375rem; }
+        .po-print-btn { flex: 1 1 200px; min-height: 48px; }
+        .po-job { padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
+        .po-copies .form-control { flex: 0 0 3.5rem; width: 3.5rem; padding-left: .25rem; padding-right: .25rem; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.PopPage = {
+            apiUrl: '@Url.Content("~/pop/api")',
+            agentUrl: 'http://localhost:8021',
+            printers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(p => new { id = p.Id.ToString(), code = p.Code, name = p.Name, ip = p.Ip, port = p.Port, dpi = p.Dpi })))
+        };
+    </script>
+    <script src="~/themes/vuexy/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/js/shared/printer-config.js" asp-append-version="true"></script>
+    <script src="~/js/label-template/zpl-preview.js" asp-append-version="true"></script>
+    <script src="~/js/pop/pop.js" asp-append-version="true"></script>
+}

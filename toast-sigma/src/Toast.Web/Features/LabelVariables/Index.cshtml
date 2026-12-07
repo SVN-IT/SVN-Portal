@@ -1,0 +1,192 @@
+@{
+    ViewData["Title"] = "Biến tem";
+}
+
+@Html.AntiForgeryToken()
+
+@* Màn Biến tem (js/label-variable/label-variable.js): khai báo biến {KEY} của mẫu tem, ghi thẳng Configs/label-variables.json (LabelVariableService) *@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">Biến tem</h4>
+            <span class="text-muted small" id="lv-summary">Đang tải...</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="input-group" style="flex: 2 1 260px; width: auto;">
+                <input type="text" class="form-control" id="lv-search" placeholder="Tìm theo tên biến, nhãn, trường..." aria-label="Tìm biến" />
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            </div>
+            <select class="form-select" id="lv-filter-project" aria-label="Lọc dự án" style="flex: 1 1 160px; width: auto;"></select>
+            <select class="form-select" id="lv-filter-source" aria-label="Lọc nguồn" style="flex: 1 1 160px; width: auto;"></select>
+            <div class="d-flex gap-2 ms-auto">
+                <button type="button" class="btn btn-primary" id="lv-add"><i class="icon-base ti tabler-plus me-1"></i>Thêm</button>
+                <button type="button" class="btn btn-icon btn-label-secondary" id="lv-reload" aria-label="Tải lại" title="Tải lại"><i class="icon-base ti tabler-refresh"></i></button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 960px;">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 190px;" aria-sort="none"><button type="button" class="list-sort" data-sort="key">Biến<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th>Nhãn</th>
+                        <th style="width: 130px;" aria-sort="none"><button type="button" class="list-sort" data-sort="project">Dự án<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 170px;" aria-sort="none"><button type="button" class="list-sort" data-sort="source">Nguồn<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th>Trường</th>
+                        <th style="width: 100px;">Được trống</th>
+                        <th style="width: 130px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="lv-tbody">
+                    <tr><td colspan="7" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        @await Html.PartialAsync("_ListFooter", "lv")
+    </div>
+</div>
+
+@* Thử theo WO (chỉ đọc): WO -> mẫu tem của sản phẩm -> giá trị từng biến theo khai báo đang có *@
+<div class="card mt-6">
+    <div class="card-header">
+        <h5 class="card-title mb-1">Thử theo WO</h5>
+        <span class="text-muted small">Chỉ đọc Viindoo / Toast, không in, không ghi gì. Mở được cả lệnh đã xong / huỷ. Box giả: số 1, đủ pcs / box.</span>
+    </div>
+    <div class="card-body">
+        <form class="d-flex flex-wrap align-items-center gap-2" id="lt-form" novalidate>
+            <div class="input-group" style="flex: 1 1 240px; width: auto; max-width: 360px;">
+                <span class="input-group-text">WO</span>
+                <input type="text" class="form-control lv-mono" id="lt-wo" placeholder="VD: NM/MO/06384" autocomplete="off" aria-label="Mã WO" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="lt-run"><i class="icon-base ti tabler-player-play me-1"></i>Thử</button>
+            <select class="form-select d-none" id="lt-template" aria-label="Mẫu tem" style="flex: 1 1 220px; width: auto; max-width: 340px;"></select>
+            <select class="form-select d-none" id="lt-project" aria-label="Dự án" style="flex: 1 1 160px; width: auto; max-width: 240px;"></select>
+            <button type="button" class="btn btn-label-primary d-none" id="lt-preview-btn"><i class="icon-base ti tabler-photo me-1"></i>Xem trước tem</button>
+        </form>
+        <div id="lt-result" class="d-none mt-4">
+            <div class="small mb-2" id="lt-info"></div>
+            <div id="lt-warnings"></div>
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0" style="min-width: 860px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 190px;">Biến</th>
+                            <th style="width: 230px;">Định nghĩa dùng</th>
+                            <th>Nguồn</th>
+                            <th>Giá trị</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lt-tbody"></tbody>
+                </table>
+            </div>
+            <div class="small text-muted mt-2">Thứ tự: giá trị lưu trong mẫu &gt; biến của dự án (= Công đoạn của mẫu) &gt; biến dùng chung &gt; thiếu. Dòng mờ = đã khai báo nhưng mẫu này không dùng.</div>
+        </div>
+    </div>
+</div>
+
+@* Xem trước tem của lần thử *@
+<div class="modal fade" id="lt-preview-modal" tabindex="-1" aria-labelledby="lt-preview-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="lt-preview-title">Xem trước tem</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                @await Html.PartialAsync("_ZplPreviewPanel", "lt-preview", new ViewDataDictionary(ViewData) { ["ZplPreviewShowPo"] = false })
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal Thêm / Sửa *@
+<div class="modal fade" id="lv-modal" tabindex="-1" aria-labelledby="lv-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" id="lv-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="lv-modal-title">Thêm biến</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label" for="lv-key">Tên biến <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text lv-mono">{</span>
+                            <input id="lv-key" type="text" class="form-control text-uppercase lv-mono" maxlength="60" placeholder="VD: LOT_ID" required autocomplete="off" />
+                            <span class="input-group-text lv-mono">}</span>
+                        </div>
+                        <div class="form-text">Chữ A-Z, số và dấu _. Trong ZPL gõ đúng tên này trong ngoặc nhọn.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="lv-label">Nhãn</label>
+                        <input id="lv-label" type="text" class="form-control" maxlength="100" placeholder="VD: Lot ID (đơn bán)" />
+                        <div class="form-text">Hiện ở ô nhập / bảng biến. Trống = hiện tên biến.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="lv-project">Dự án</label>
+                        <select id="lv-project" class="form-select"></select>
+                        <div class="form-text">Theo Công đoạn của mẫu tem. Biến của dự án thắng biến dùng chung cùng tên.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="lv-source">Nguồn <span class="text-danger">*</span></label>
+                        <select id="lv-source" class="form-select" required></select>
+                    </div>
+                    <div class="col-md-6" id="lv-field-block">
+                        <label class="form-label" for="lv-field">Trường <span class="text-danger">*</span></label>
+                        <select id="lv-field" class="form-select" required></select>
+                        <div class="form-text lv-mono" id="lv-field-note"></div>
+                    </div>
+                    <div class="col-md-6 d-none" id="lv-format-block">
+                        <label class="form-label" for="lv-format">Định dạng</label>
+                        <input id="lv-format" type="text" class="form-control lv-mono" maxlength="40" placeholder="dd/MM/yyyy" autocomplete="off" />
+                        <div class="form-text" id="lv-format-preview">VD dd/MM/yyyy, HH:mm, yyMMdd.</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="lv-optional" />
+                            <label class="form-check-label" for="lv-optional">Được để trống <span class="text-muted small">(không chặn quét / in, in ra chuỗi rỗng)</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary" id="lv-save"><i class="icon-base ti tabler-device-floppy me-1"></i>Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.css" />
+    <link rel="stylesheet" href="~/css/label-template/zpl-preview.css" asp-append-version="true" />
+    <style>
+        .lv-mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .lv-diff { width: 100%; text-align: left; font-size: .875rem; }
+        .lv-diff th, .lv-diff td { padding: .35rem .5rem; border-bottom: 1px solid var(--bs-border-color); vertical-align: top; }
+        .lv-diff .lv-old { color: var(--bs-danger); text-decoration: line-through; }
+        .lv-diff .lv-new { color: var(--bs-success); font-weight: 500; }
+        .lt-unused td { opacity: .5; }
+        .lt-missing td { background: rgba(var(--bs-danger-rgb), .06); }
+        .lt-value { overflow-wrap: anywhere; }
+        #lt-preview .lt-preview-stage { height: 65vh; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.LabelVariablePage = {
+            apiUrl: '@Url.Content("~/admin/label-variable/api")',
+            loginUrl: '@Url.Content("~/admin/account/login")'
+        };
+    </script>
+    <script src="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/js/shared/list-table.js" asp-append-version="true"></script>
+    <script src="~/js/shared/row-click.js" asp-append-version="true"></script>
+    <script src="~/js/label-template/zpl-preview.js" asp-append-version="true"></script>
+    <script src="~/js/label-variable/label-variable.js" asp-append-version="true"></script>
+    <script src="~/js/label-variable/label-variable-test.js" asp-append-version="true"></script>
+}

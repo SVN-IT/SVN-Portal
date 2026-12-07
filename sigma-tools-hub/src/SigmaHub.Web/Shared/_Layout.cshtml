@@ -1,0 +1,117 @@
+@*
+    Admin layout (Vuexy vertical menu, same frame as toast).
+    ViewData["NoMenu"] = true hides the sidebar (login page).
+    To add a menu entry, add one line to menuItems. Hrefs are app-relative (~/) so the hub works under a sub-path.
+*@
+@{
+    bool noMenu = ViewData["NoMenu"] as bool? == true;
+    string currentPath = (Context.Request.PathBase + Context.Request.Path).Value?.TrimEnd('/') ?? "";
+
+    var menuItems = new List<(string Header, string Label, string Icon, string Href)>
+    {
+        (L["Menu.Admin"].Value, L["Menu.Tools"].Value, "tabler-apps", Url.Content("~/admin/tools")),
+        (L["Menu.Admin"].Value, L["Menu.Admins"].Value, "tabler-user-shield", Url.Content("~/admin/accounts")),
+        (L["Menu.Signage"].Value, L["Menu.Media"].Value, "tabler-photo-video", Url.Content("~/admin/media")),
+        (L["Menu.Signage"].Value, L["Menu.Playlists"].Value, "tabler-slideshow", Url.Content("~/admin/playlists")),
+        (L["Menu.Signage"].Value, L["Menu.Screens"].Value, "tabler-device-tv", Url.Content("~/admin/screens")),
+        (L["Menu.Other"].Value, L["Menu.Portal"].Value, "tabler-home", Url.Content("~/")),
+        (L["Menu.Other"].Value, L["Menu.Player"].Value, "tabler-presentation", Url.Content("~/tv")),
+    };
+
+    // Active entry = the longest href that prefixes the current path (so "/" never lights up on admin pages).
+    string? activeHref = menuItems.Select(m => m.Href.TrimEnd('/'))
+        .Where(h => h.Length > 0 && (currentPath.Equals(h, StringComparison.OrdinalIgnoreCase)
+            || currentPath.StartsWith(h + "/", StringComparison.OrdinalIgnoreCase)))
+        .OrderByDescending(h => h.Length)
+        .FirstOrDefault();
+    bool IsActive(string href) => href.TrimEnd('/') == activeHref;
+}
+<!doctype html>
+<html lang="@HubCulture.Current" class="layout-navbar-hidden layout-menu-fixed layout-compact" dir="ltr" data-skin="default"
+      data-assets-path="@Url.Content("~/themes/vuexy/")" data-template="vertical-menu-template-no-customizer" data-bs-theme="light">
+<head>
+    <partial name="_VuexyHead" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-layout="admin" data-base="@Url.Content("~/")">
+    @if (noMenu)
+    {
+        <div class="position-absolute top-0 end-0 p-4" style="z-index: 10;"><partial name="_LanguageSwitch" /></div>
+        @RenderBody()
+    }
+    else
+    {
+        <div class="layout-wrapper layout-content-navbar">
+            <div class="layout-container">
+                <aside id="layout-menu" class="layout-menu menu-vertical menu">
+                    <div class="app-brand demo">
+                        <a href="~/admin" class="app-brand-link">
+                            <span class="app-brand-logo demo"><img src="~/favicon.svg" asp-append-version="true" width="32" height="32" alt="" /></span>
+                            <span class="app-brand-text demo menu-text fw-bold ms-2">Sigma Hub</span>
+                        </a>
+                        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+                            <i class="icon-base ti menu-toggle-icon d-none d-xl-block"></i>
+                            <i class="icon-base ti tabler-x d-block d-xl-none"></i>
+                        </a>
+                    </div>
+                    <div class="menu-inner-shadow"></div>
+                    <ul class="menu-inner py-1">
+                        @foreach (var group in menuItems.GroupBy(m => m.Header))
+                        {
+                            <li class="menu-header small"><span class="menu-header-text">@group.Key</span></li>
+                            @foreach (var item in group)
+                            {
+                                <li class="menu-item @(IsActive(item.Href) ? "active" : "")">
+                                    <a href="@item.Href" class="menu-link">
+                                        <i class="menu-icon icon-base ti @item.Icon"></i>
+                                        <div>@item.Label</div>
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="px-4 py-3 border-top d-flex align-items-center justify-content-between gap-2">
+                            <a href="~/admin/account/password" class="small text-heading text-truncate" title="@L["Account.ChangePassword"]">
+                                <i class="icon-base ti tabler-user me-1"></i>@User.Identity.Name
+                            </a>
+                            <form method="post" action="~/admin/account/logout" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-label-secondary text-nowrap flex-shrink-0" title="@L["Account.Logout"]"><i class="icon-base ti tabler-logout me-1"></i>@L["Account.Logout"]</button>
+                            </form>
+                        </div>
+                    }
+                </aside>
+
+                <div class="menu-mobile-toggler d-xl-none rounded-1">
+                    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large text-bg-secondary p-2 rounded-1">
+                        <i class="ti tabler-menu icon-base"></i>
+                        <i class="ti tabler-chevron-right icon-base"></i>
+                    </a>
+                </div>
+
+                <div class="layout-page">
+                    <div class="content-wrapper">
+                        <div class="container-fluid flex-grow-1 container-p-y">
+                            <div class="d-flex justify-content-end mb-4"><partial name="_LanguageSwitch" /></div>
+                            @if (TempData["Error"] is string error)
+                            {
+                                <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+                                    <i class="icon-base ti tabler-alert-triangle mt-1"></i><div>@error</div>
+                                </div>
+                            }
+                            @RenderBody()
+                        </div>
+                        <div class="content-backdrop fade"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="layout-overlay layout-menu-toggle"></div>
+            <div class="drag-target"></div>
+        </div>
+    }
+    <partial name="_VuexyScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

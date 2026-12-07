@@ -1,0 +1,70 @@
+@*
+    Screen player (REQ-002). Standalone page, no Vuexy and no web fonts: it must stay light for TV browsers (LG webOS,
+    Hisense VIDAA) and work without internet. All behaviour is in js/tv/player.js (ES5 on purpose, AC-27).
+*@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="@HubCulture.Current">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L["Tv.Title"] - Sigma Hub</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" asp-append-version="true" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="stylesheet" href="~/css/tv.css" asp-append-version="true" />
+</head>
+<body data-base="@Url.Content("~/")" class="tv-boot">
+    <div id="tv-stage" class="tv-stage" aria-live="off"></div>
+
+    <div id="tv-idle" class="tv-idle tv-hidden">
+        <img src="~/favicon.svg" alt="" width="96" height="96" />
+        <p id="tv-idle-text">@L["Tv.Loading"]</p>
+        <p id="tv-idle-sub" class="tv-idle-sub"></p>
+    </div>
+
+    <section id="tv-picker" class="tv-picker tv-hidden" aria-labelledby="tv-picker-title">
+        <header class="tv-picker-head">
+            <div class="tv-brand">
+                <img src="~/favicon.svg" alt="" width="40" height="40" />
+                <h1 id="tv-picker-title">@L["Tv.PickerTitle"]</h1>
+            </div>
+            <div id="tv-pair" class="tv-pair tv-hidden">
+                <span class="tv-pair-label">@L["Tv.PairCode"]</span>
+                <strong id="tv-pair-code" class="tv-pair-code">------</strong>
+                <span class="tv-pair-hint">@L["Tv.PairHint"]</span>
+            </div>
+            <div id="tv-screen-name" class="tv-pair tv-hidden"></div>
+        </header>
+        <div class="tv-picker-bar">
+            <input id="tv-search" type="search" class="tv-search" placeholder="@L["Tv.Search"]" aria-label="@L["Tv.Search"]" autocomplete="off" />
+            <div class="tv-tabs" role="tablist">
+                <button type="button" class="tv-tab tv-on" data-tab="playlist" role="tab" aria-selected="true">@L["Tv.Tab.Playlists"]</button>
+                <button type="button" class="tv-tab" data-tab="image" role="tab" aria-selected="false">@L["Tv.Tab.Images"]</button>
+                <button type="button" class="tv-tab" data-tab="video" role="tab" aria-selected="false">@L["Tv.Tab.Videos"]</button>
+                <button type="button" class="tv-tab" data-tab="pdf" role="tab" aria-selected="false">@L["Tv.Tab.Pdfs"]</button>
+            </div>
+            <button type="button" id="tv-picker-back" class="tv-btn tv-hidden">@L["Tv.BackToPlayer"]</button>
+        </div>
+        <p id="tv-locked" class="tv-note tv-hidden">@L["Tv.Locked"]</p>
+        <div id="tv-grid" class="tv-grid" role="list"></div>
+        <p id="tv-empty" class="tv-note tv-hidden">@L["Tv.NoResults"]</p>
+    </section>
+
+    <div id="tv-bar" class="tv-bar tv-hidden" role="toolbar" aria-label="@L["Tv.Controls"]">
+        <span id="tv-bar-title" class="tv-bar-title"></span>
+        <button type="button" class="tv-btn" data-act="prev" title="@L["Tv.Prev"]" aria-label="@L["Tv.Prev"]">&#9664;&#9664;</button>
+        <button type="button" class="tv-btn" data-act="pause" id="tv-pause" title="@L["Tv.Pause"]" aria-label="@L["Tv.Pause"]">&#10074;&#10074;</button>
+        <button type="button" class="tv-btn" data-act="next" title="@L["Tv.Next"]" aria-label="@L["Tv.Next"]">&#9654;&#9654;</button>
+        <button type="button" class="tv-btn" data-act="sound" id="tv-sound-btn">@L["Tv.SoundOn"]</button>
+        <button type="button" class="tv-btn" data-act="fullscreen">@L["Tv.Fullscreen"]</button>
+        <button type="button" class="tv-btn" data-act="pick" id="tv-pick-btn">@L["Tv.Pick"]</button>
+    </div>
+
+    <button type="button" id="tv-unmute" class="tv-unmute tv-hidden">@L["Tv.SoundOn"]</button>
+
+    <partial name="_I18nScript" />
+    <script src="~/js/tv/player.js" asp-append-version="true"></script>
+</body>
+</html>

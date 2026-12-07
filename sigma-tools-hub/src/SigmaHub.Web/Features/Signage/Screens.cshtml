@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = L["Screens.Title"];
+    string playerUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content("~/tv")}";
+}
+@Html.AntiForgeryToken()
+
+<div class="card" id="sc-page">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">@L["Screens.Title"]</h4>
+            <span class="text-body-secondary small" id="sc-summary">@L["Common.Loading"]</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="sc-add"><i class="icon-base ti tabler-plus me-1"></i>@L["Screens.Add"]</button>
+            <button type="button" class="btn btn-icon btn-label-secondary" id="sc-reload" aria-label="@L["Common.Reload"]" title="@L["Common.Reload"]"><i class="icon-base ti tabler-refresh"></i></button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 960px;">
+                <thead class="table-light">
+                    <tr>
+                        <th>@L["Screens.Col.Screen"]</th>
+                        <th style="width: 190px;">@L["Screens.Col.Status"]</th>
+                        <th style="width: 260px;">@L["Screens.Col.Playlist"]</th>
+                        <th>@L["Screens.Col.NowPlaying"]</th>
+                        <th style="width: 140px;"><span class="visually-hidden">@L["Common.Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody id="sc-tbody">
+                    <tr><td colspan="5" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Pair a TV (code shown on its screen) or edit a screen *@
+<div class="modal fade" id="sc-modal" tabindex="-1" aria-labelledby="sc-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="sc-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="sc-modal-title">@L["Screens.Add"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4" id="sc-code-group">
+                    <label class="form-label" for="sc-code">@L["Screens.Code"] <span class="text-danger">*</span></label>
+                    <input id="sc-code" type="text" class="form-control form-control-lg text-center fw-semibold" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="off" style="letter-spacing: .3rem;" />
+                    <div class="form-text">@L["Screens.CodeHint"] <code class="user-select-all">@playerUrl</code></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="sc-name">@L["Screens.Name"] <span class="text-danger">*</span></label>
+                    <input id="sc-name" type="text" class="form-control" maxlength="@ScreensController.MaxName" required autocomplete="off" placeholder="@L["Screens.NamePlaceholder"]" />
+                    <div class="invalid-feedback">@L["Screens.Err.Name", ScreensController.MaxName]</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="sc-location">@L["Screens.Location"]</label>
+                    <input id="sc-location" type="text" class="form-control" maxlength="@ScreensController.MaxName" autocomplete="off" />
+                </div>
+                <div>
+                    <label class="form-label" for="sc-playlist">@L["Screens.Col.Playlist"]</label>
+                    <select id="sc-playlist" class="form-select"></select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary" id="sc-save"><i class="icon-base ti tabler-device-floppy me-1"></i>@L["Common.Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.css" />
+}
+@section Scripts {
+    <script src="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/shared/confirm.js" asp-append-version="true"></script>
+    <script src="~/js/signage/common.js" asp-append-version="true"></script>
+    <script src="~/js/signage/screens.js" asp-append-version="true"></script>
+}

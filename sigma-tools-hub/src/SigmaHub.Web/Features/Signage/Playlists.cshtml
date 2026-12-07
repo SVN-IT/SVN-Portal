@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = L["Playlists.Title"];
+}
+@Html.AntiForgeryToken()
+
+<div class="card" id="pl-page">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">@L["Playlists.Title"]</h4>
+            <span class="text-body-secondary small" id="pl-summary">@L["Common.Loading"]</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="pl-add"><i class="icon-base ti tabler-plus me-1"></i>@L["Common.Add"]</button>
+            <button type="button" class="btn btn-icon btn-label-secondary" id="pl-reload" aria-label="@L["Common.Reload"]" title="@L["Common.Reload"]"><i class="icon-base ti tabler-refresh"></i></button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="input-group mb-4" style="max-width: 420px;">
+            <input type="search" class="form-control" id="pl-search" placeholder="@L["Playlists.Search"]" aria-label="@L["Playlists.Search"]" />
+            <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 820px;">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 96px;"></th>
+                        <th>@L["Playlists.Name"]</th>
+                        <th style="width: 160px;">@L["Playlists.Col.Items"]</th>
+                        <th style="width: 220px;">@L["Playlists.Col.Screens"]</th>
+                        <th style="width: 200px;"><span class="visually-hidden">@L["Common.Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody id="pl-tbody">
+                    <tr><td colspan="5" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="pl-modal" tabindex="-1" aria-labelledby="pl-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="pl-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="pl-modal-title">@L["Playlists.AddTitle"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="pl-name">@L["Playlists.Name"] <span class="text-danger">*</span></label>
+                <input id="pl-name" type="text" class="form-control" maxlength="@PlaylistsController.MaxName" required autocomplete="off" />
+                <div class="invalid-feedback">@L["Playlists.Err.Name", PlaylistsController.MaxName]</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Playlists.CreateGo"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.css" />
+}
+@section Scripts {
+    <script src="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/shared/confirm.js" asp-append-version="true"></script>
+    <script src="~/js/signage/common.js" asp-append-version="true"></script>
+    <script src="~/js/signage/playlists.js" asp-append-version="true"></script>
+}

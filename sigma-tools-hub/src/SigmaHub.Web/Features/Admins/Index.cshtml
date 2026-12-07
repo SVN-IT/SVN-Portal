@@ -1,0 +1,113 @@
+@using SigmaHub.Web.Features.Account
+@{
+    ViewData["Title"] = L["Admins.Title"];
+}
+@Html.AntiForgeryToken()
+
+<div class="card" id="adm-page">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">@L["Admins.Title"]</h4>
+            <span class="text-body-secondary small" id="adm-summary">@L["Common.Loading"]</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="adm-add"><i class="icon-base ti tabler-user-plus me-1"></i>@L["Admins.Add"]</button>
+            <button type="button" class="btn btn-icon btn-label-secondary" id="adm-reload" aria-label="@L["Common.Reload"]" title="@L["Common.Reload"]"><i class="icon-base ti tabler-refresh"></i></button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning small d-none" role="alert" id="adm-viindoo-warning">
+            <i class="icon-base ti tabler-alert-triangle me-1"></i>@L["Admins.ViindooWarning"]
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 760px;">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 120px;">@L["Admins.Col.Code"]</th>
+                        <th>@L["Admins.Col.Name"]</th>
+                        <th style="width: 220px;">@L["Admins.Col.Type"]</th>
+                        <th style="width: 170px;">@L["Admins.Col.Created"]</th>
+                        <th style="width: 100px;"><span class="visually-hidden">@L["Common.Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody id="adm-tbody">
+                    <tr><td colspan="5" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Add admin *@
+<div class="modal fade" id="adm-add-modal" tabindex="-1" aria-labelledby="adm-add-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="adm-add-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="adm-add-title">@L["Admins.AddTitle"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="form-label" for="adm-code">@L["Access.EmployeeCode"] <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text">SVN</span>
+                        <input id="adm-code" type="text" class="form-control" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" required />
+                    </div>
+                    <div class="form-text" id="adm-code-info" aria-live="polite">@L["Admins.CodeHint"]</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="adm-password">@L["Admins.InitialPassword", AdminAuth.MinPasswordLength]</label>
+                    <input id="adm-password" type="password" class="form-control" autocomplete="new-password" minlength="@AdminAuth.MinPasswordLength" required />
+                </div>
+                <div>
+                    <label class="form-label" for="adm-confirm">@L["Account.ConfirmPassword"]</label>
+                    <input id="adm-confirm" type="password" class="form-control" autocomplete="new-password" required />
+                    <div class="invalid-feedback">@L["Account.Err.ConfirmMismatch"]</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary" id="adm-add-save"><i class="icon-base ti tabler-user-plus me-1"></i>@L["Admins.Add"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Reset another admin's password *@
+<div class="modal fade" id="adm-reset-modal" tabindex="-1" aria-labelledby="adm-reset-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="adm-reset-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="adm-reset-title">@L["Admins.ResetTitle"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-4" id="adm-reset-who"></p>
+                <div class="mb-4">
+                    <label class="form-label" for="adm-reset-password">@L["Account.NewPassword", AdminAuth.MinPasswordLength]</label>
+                    <input id="adm-reset-password" type="password" class="form-control" autocomplete="new-password" minlength="@AdminAuth.MinPasswordLength" required />
+                </div>
+                <div>
+                    <label class="form-label" for="adm-reset-confirm">@L["Account.ConfirmPassword"]</label>
+                    <input id="adm-reset-confirm" type="password" class="form-control" autocomplete="new-password" required />
+                    <div class="invalid-feedback">@L["Account.Err.ConfirmMismatch"]</div>
+                </div>
+                <p class="small text-body-secondary mt-3 mb-0">@L["Admins.ResetHint"]</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-warning" id="adm-reset-save"><i class="icon-base ti tabler-key me-1"></i>@L["Admins.ResetSave"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.css" />
+}
+@section Scripts {
+    <script src="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/shared/confirm.js" asp-append-version="true"></script>
+    <script src="~/js/admins/admins.js" asp-append-version="true"></script>
+}

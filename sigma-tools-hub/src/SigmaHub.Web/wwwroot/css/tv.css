@@ -1,0 +1,64 @@
+/* Screen player (/tv, REQ-002). Plain CSS for old TV browsers: no variables, no grid gap fallbacks needed beyond flex. */
+html, body { margin: 0; padding: 0; height: 100%; background: #000; color: #f3f4f6; overflow: hidden;
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+body.tv-nocursor, body.tv-nocursor * { cursor: none !important; }
+.tv-hidden { display: none !important; }
+button { font: inherit; }
+
+.tv-stage { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; overflow: hidden; }
+.tv-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; object-fit: contain; display: block; border: 0; }
+.tv-layer.tv-fade { -webkit-transition: opacity .8s ease; transition: opacity .8s ease; }
+.tv-layer.tv-on { opacity: 1; }
+
+.tv-idle { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; text-align: center; background: #0b1220; padding: 2rem; }
+.tv-idle p { font-size: 1.75rem; margin: 1.5rem 0 0; }
+.tv-idle .tv-idle-sub { font-size: 1.1rem; color: #9ca3af; margin-top: .75rem; }
+
+/* Picker: large type, readable from a few meters, big focus ring for TV remotes. */
+.tv-picker { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; background: #0b1220; padding: 2rem 2.5rem 3rem; box-sizing: border-box; }
+.tv-picker-head { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 1.5rem; }
+.tv-brand { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 0 1rem .75rem 0; }
+.tv-brand h1 { font-size: 1.9rem; margin: 0 0 0 .85rem; font-weight: 600; }
+.tv-pair { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: .75rem 1.25rem; margin-bottom: .75rem; text-align: right; font-size: 1.1rem; }
+.tv-pair-label { display: block; color: #9ca3af; font-size: 1rem; }
+.tv-pair-code { display: block; font-size: 3rem; letter-spacing: .3rem; color: #4ade80; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.tv-pair-hint { display: block; color: #9ca3af; font-size: .95rem; max-width: 30rem; }
+.tv-picker-bar { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: center; align-items: center; margin-bottom: 1.25rem; }
+.tv-picker-bar > * { margin: 0 .75rem .75rem 0; }
+.tv-search { -webkit-flex: 1 1 18rem; flex: 1 1 18rem; min-width: 12rem; font-size: 1.35rem; padding: .7rem 1rem; border-radius: 12px; border: 2px solid #374151;
+  background: #111827; color: #f9fafb; outline: none; box-sizing: border-box; }
+.tv-search:focus { border-color: #22c55e; }
+.tv-tabs { display: -webkit-flex; display: flex; }
+.tv-tab, .tv-btn { white-space: nowrap; font-size: 1.2rem; padding: .7rem 1.2rem; border-radius: 12px; border: 2px solid #374151; background: #111827; color: #e5e7eb; cursor: pointer; margin-right: .5rem; }
+.tv-tab.tv-on { background: #16a34a; border-color: #16a34a; color: #fff; }
+.tv-tab:focus, .tv-btn:focus, .tv-card:focus, .tv-unmute:focus { outline: 4px solid #facc15; outline-offset: 2px; }
+.tv-note { font-size: 1.2rem; color: #9ca3af; }
+
+.tv-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -.6rem; }
+.tv-card { width: 17rem; margin: 0 .6rem 1.2rem; padding: 0; border-radius: 14px; border: 2px solid #1f2937; background: #111827; color: #f3f4f6;
+  text-align: left; cursor: pointer; overflow: hidden; }
+.tv-card:hover { border-color: #22c55e; }
+.tv-card-thumb { display: block; width: 100%; height: 9.5rem; background: #1f2937 center / cover no-repeat; position: relative; }
+.tv-card-kind { position: absolute; left: .5rem; bottom: .5rem; background: rgba(0,0,0,.7); border-radius: 8px; padding: .15rem .55rem; font-size: .9rem; }
+.tv-card-glyph { position: absolute; top: 50%; left: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); font-size: 3rem; color: #4b5563; }
+.tv-card-name { display: block; padding: .7rem .85rem .2rem; font-size: 1.15rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-card-meta { display: block; padding: 0 .85rem .8rem; font-size: .95rem; color: #9ca3af; }
+
+/* Control bar over the player. */
+.tv-bar { position: fixed; left: 50%; bottom: 2rem; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: rgba(17,24,39,.92);
+  border: 1px solid #374151; border-radius: 18px; padding: .8rem 1rem; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  max-width: 94%; box-sizing: border-box; z-index: 10; }
+.tv-bar-title { font-size: 1.1rem; color: #d1d5db; margin: 0 1rem 0 .25rem; max-width: 22rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-unmute { position: fixed; right: 2rem; bottom: 2rem; z-index: 11; font-size: 1.3rem; padding: .8rem 1.4rem; border-radius: 14px; border: 0;
+  background: #16a34a; color: #fff; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+
+@media (max-width: 700px) {
+  .tv-picker { padding: 1rem; }
+  .tv-card { width: 100%; }
+  .tv-pair { text-align: left; }
+  .tv-pair-code { font-size: 2.2rem; }
+  .tv-bar { -webkit-flex-wrap: wrap; flex-wrap: wrap; bottom: 1rem; }
+  .tv-bar-title { -webkit-flex: 1 1 100%; flex: 1 1 100%; margin-bottom: .5rem; }
+}

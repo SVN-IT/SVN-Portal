@@ -1,0 +1,198 @@
+@using SigmaHub.Web.Features.Tools
+@{
+    ViewData["Title"] = L["Tools.Title"];
+}
+@Html.AntiForgeryToken()
+
+<div class="card" id="tl-page">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">@L["Tools.Title"]</h4>
+            <span class="text-body-secondary small" id="tl-summary">@L["Common.Loading"]</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning small d-none" role="alert" id="tl-viindoo-warning">
+            <i class="icon-base ti tabler-alert-triangle me-1"></i>@L["Tools.ViindooWarning"]
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="input-group" style="flex: 2 1 260px; width: auto;">
+                <input type="search" class="form-control" id="tl-search" placeholder="@L["Tools.SearchPlaceholder"]" aria-label="@L["Tools.SearchLabel"]" />
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            </div>
+            <select class="form-select" id="tl-filter" aria-label="@L["Tools.FilterLabel"]" style="flex: 1 1 150px; width: auto;">
+                <option value="">@L["Tools.FilterAll"]</option>
+                <option value="1">@L["Tools.Active"]</option>
+                <option value="0">@L["Tools.Inactive"]</option>
+            </select>
+            <div class="d-flex gap-2 ms-auto">
+                <button type="button" class="btn btn-primary" id="tl-add"><i class="icon-base ti tabler-plus me-1"></i>@L["Common.Add"]</button>
+                <button type="button" class="btn btn-icon btn-label-secondary" id="tl-reload" aria-label="@L["Common.Reload"]" title="@L["Common.Reload"]"><i class="icon-base ti tabler-refresh"></i></button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 1060px;">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 64px;"></th>
+                        <th>@L["Tools.Col.Name"]</th>
+                        <th style="width: 160px;">@L["Tools.Col.Group"]</th>
+                        <th>URL</th>
+                        <th style="width: 80px;" class="text-end">@L["Tools.Col.Order"]</th>
+                        <th style="width: 150px;">@L["Tools.Col.Status"]</th>
+                        <th style="width: 200px;">@L["Tools.Col.Access"]</th>
+                        <th style="width: 172px;"><span class="visually-hidden">@L["Common.Actions"]</span></th>
+                    </tr>
+                </thead>
+                <tbody id="tl-tbody">
+                    <tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Add / edit modal *@
+<div class="modal fade" id="tl-modal" tabindex="-1" aria-labelledby="tl-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form class="modal-content" id="tl-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="tl-modal-title">@L["Tools.AddTitle"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-8">
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label class="form-label" for="tl-name">@L["Tools.Field.Name"] <span class="text-danger">*</span></label>
+                                <input id="tl-name" type="text" class="form-control" maxlength="@ToolRequest.MaxName" required autocomplete="off" />
+                                <div class="invalid-feedback">@L["Tools.Err.NameRequired"]</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="tl-name-en">@L["Tools.Field.NameEn"]</label>
+                                <input id="tl-name-en" type="text" class="form-control" maxlength="@ToolRequest.MaxName" autocomplete="off" lang="en" aria-describedby="tl-en-hint" />
+                                <div class="form-text" id="tl-en-hint">@L["Tools.Field.EnOptional"]</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="tl-url">URL <span class="text-danger">*</span></label>
+                                <input id="tl-url" type="url" class="form-control" maxlength="@ToolRequest.MaxUrl" placeholder="https://..." required autocomplete="off" />
+                                <div class="invalid-feedback">@L["Tools.Err.UrlInvalid"]</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="tl-group">@L["Tools.Field.Group"]</label>
+                                <input id="tl-group" type="text" class="form-control" maxlength="@ToolRequest.MaxGroup" list="tl-groups" placeholder="@L["Tools.Field.GroupPlaceholder"]" autocomplete="off" />
+                                <datalist id="tl-groups"></datalist>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="tl-group-en">@L["Tools.Field.GroupEn"]</label>
+                                <input id="tl-group-en" type="text" class="form-control" maxlength="@ToolRequest.MaxGroup" autocomplete="off" lang="en" aria-describedby="tl-en-hint" />
+                                <div class="invalid-feedback">@L["Tools.Err.GroupEnWithoutGroup"]</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="tl-order">@L["Tools.Col.Order"]</label>
+                                <input id="tl-order" type="number" class="form-control" step="1" min="-@ToolRequest.MaxSortOrder" max="@ToolRequest.MaxSortOrder" value="0" />
+                            </div>
+                            <div class="col-12 d-flex flex-wrap gap-5">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="tl-active" checked />
+                                    <label class="form-check-label" for="tl-active">@L["Tools.Active"]</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex flex-column align-items-center justify-content-center">
+                        <span class="form-label mb-2">@L["Tools.Preview"]</span>
+                        <div class="hub-tile pe-none" id="tl-preview" style="width: 120px;">
+                            <span class="hub-tile-icon hub-color-@Tool.DefaultColor" id="tl-preview-icon"><i class="icon-base ti @Tool.DefaultIcon"></i></span>
+                            <span class="hub-tile-name" id="tl-preview-name">@L["Js.Tools.PreviewName"]</span>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <span class="form-label d-block">@L["Tools.Field.Color"]</span>
+                        <div class="d-flex flex-wrap gap-2" id="tl-colors" role="radiogroup" aria-label="@L["Tools.Field.Color"]">
+                            @foreach (var key in ToolPalette.Colors)
+                            {
+                                <button type="button" class="hub-swatch hub-color-@key" data-color="@key" title="@L["Color." + key]" aria-label="@L["Color." + key]" role="radio" aria-checked="false"></button>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                            <span class="form-label mb-0">Icon</span>
+                            <input type="search" class="form-control form-control-sm" id="tl-icon-search" placeholder="@L["Tools.IconSearch"]" style="max-width: 220px;" />
+                        </div>
+                        <div class="hub-icon-grid" id="tl-icons" role="radiogroup" aria-label="Icon">
+                            @foreach (var icon in ToolPalette.Icons)
+                            {
+                                <button type="button" class="hub-icon-pick" data-icon="@icon" title="@icon[7..]" aria-label="@icon[7..]" role="radio" aria-checked="false">
+                                    <i class="icon-base ti @icon"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary" id="tl-save"><i class="icon-base ti tabler-device-floppy me-1"></i>@L["Common.Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Permission modal (ADR-003): public flag, departments (Select2), employee codes *@
+<div class="modal fade" id="tl-access-modal" tabindex="-1" aria-labelledby="tl-access-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form class="modal-content" id="tl-access-form" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="tl-access-title">@L["Tools.Col.Access"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning small d-none" role="alert" id="tl-access-viindoo">
+                    @L["Access.ViindooWarning"]
+                </div>
+                <div class="form-check form-switch mb-5">
+                    <input class="form-check-input" type="checkbox" id="tl-access-public" />
+                    <label class="form-check-label" for="tl-access-public">@L["Access.Public"] <span class="text-body-secondary small">@L["Access.PublicHint"]</span></label>
+                </div>
+                <div class="mb-5">
+                    <label class="form-label" for="tl-access-depts">@L["Access.Departments"]</label>
+                    <select id="tl-access-depts" class="form-select" multiple></select>
+                    <div class="form-text">@L["Access.DepartmentsHint"]</div>
+                </div>
+                <div>
+                    <label class="form-label" for="tl-access-code">@L["Access.EmployeeCode"]</label>
+                    <div class="input-group mb-1" style="max-width: 360px;">
+                        <span class="input-group-text">SVN</span>
+                        <input id="tl-access-code" type="text" class="form-control" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" />
+                        <button type="button" class="btn btn-label-primary" id="tl-access-add"><i class="icon-base ti tabler-plus me-1"></i>@L["Common.Add"]</button>
+                    </div>
+                    <div class="small text-danger mb-3 d-none" id="tl-access-code-error"></div>
+                    <ul class="list-group" id="tl-access-employees"></ul>
+                    <p class="small text-body-secondary mt-2 mb-0 d-none" id="tl-access-none">@L["Access.NoEmployees"]</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary" id="tl-access-save"><i class="icon-base ti tabler-device-floppy me-1"></i>@L["Access.Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.css" />
+    <link rel="stylesheet" href="~/themes/vuexy/vendor/libs/select2/select2.css" />
+}
+@section Scripts {
+    <script src="~/themes/vuexy/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/themes/vuexy/vendor/libs/select2/select2.js"></script>
+    <script src="~/js/shared/api.js" asp-append-version="true"></script>
+    <script src="~/js/shared/confirm.js" asp-append-version="true"></script>
+    <script src="~/js/tools/tools.js" asp-append-version="true"></script>
+}

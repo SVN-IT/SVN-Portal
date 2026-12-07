@@ -1,0 +1,19 @@
+@* VI | EN switch (ADR-006): small POST form with antiforgery, returns to the current page. *@
+@{
+    string current = HubCulture.Current;
+    string returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+<form method="post" action="~/culture" class="m-0 hub-lang" role="group" aria-label="@L["Lang.Switch"]">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <div class="btn-group btn-group-sm">
+        @foreach (string c in HubCulture.Supported)
+        {
+            bool active = c == current;
+            <button type="submit" name="culture" value="@c" lang="@c"
+                    class="btn @(active ? "btn-primary" : "btn-outline-secondary")"
+                    aria-pressed="@(active ? "true" : "false")" title="@L["Lang." + c]">@c.ToUpperInvariant()</button>
+        }
+    </div>
+</form>
+<script src="~/js/shared/lang.js" asp-append-version="true" defer></script>

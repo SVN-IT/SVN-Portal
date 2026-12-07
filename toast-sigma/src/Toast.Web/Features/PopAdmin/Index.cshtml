@@ -1,0 +1,199 @@
+@model List<Toast.Web.Features.Printer.Printer>
+@{
+    ViewData["Title"] = "PO · POP";
+}
+
+@Html.AntiForgeryToken()
+
+@* ===== Truy xuất: lần in theo PO / mã tuần / mã SP / WO / mã NV ===== *@
+<div class="card mb-4">
+    <div class="card-body">
+        <form class="d-flex flex-wrap align-items-center gap-2" id="pa-trace-form" autocomplete="off">
+            <div class="me-auto">
+                <h5 class="mb-0">Truy xuất</h5>
+                <span class="text-muted small">Tem POP đã in theo PO, mã tuần, mã sản phẩm, WO hoặc mã NV</span>
+            </div>
+            <div class="input-group" style="flex: 0 1 520px;">
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+                <input type="text" class="form-control" id="pa-trace" placeholder="PO, mã tuần (4926), mã SP, WO, mã NV..." aria-label="Tìm theo PO, mã tuần, mã sản phẩm, WO, mã NV" />
+                <button type="submit" class="btn btn-primary">Tìm</button>
+                <button type="button" class="btn btn-outline-secondary d-none" id="pa-trace-clear" aria-label="Xoá kết quả tìm"><i class="icon-base ti tabler-x"></i></button>
+            </div>
+        </form>
+        <div class="mt-3 d-none" id="pa-trace-msg"></div>
+        <div class="mt-3 d-none" id="pa-trace-result">
+            <div class="small mb-2" id="pa-trace-summary"></div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0" style="min-width: 1100px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="po">PO<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="code">Mã SP<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="week">Mã tuần<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th class="text-end">CP QTY</th>
+                            <th>WO</th>
+                            <th>NV</th>
+                            <th aria-sort="none"><button type="button" class="list-sort" data-sort="printed">Giờ in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th class="text-center" aria-sort="none"><button type="button" class="list-sort" data-sort="copies">Tem đã in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                            <th>Trạng thái</th>
+                            <th class="text-center" style="width: 90px;">In lại</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pa-trace-tbody"></tbody>
+                </table>
+            </div>
+            @await Html.PartialAsync("_ListFooter", "pa-trace")
+        </div>
+    </div>
+</div>
+
+@* ===== Danh sách PO + mã SP ===== *@
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="card-title mb-1">PO · POP</h4>
+            <span class="text-muted small" id="pa-summary">Đang tải...</span>
+        </div>
+        <a class="btn btn-label-primary" href="@Url.Content("~/pop")" target="_blank" rel="noopener"><i class="icon-base ti tabler-printer me-1"></i>Màn in tem</a>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="input-group" style="flex: 2 1 280px; width: auto;">
+                <input type="text" class="form-control" id="pa-search" placeholder="Tìm theo PO, mã sản phẩm, mã tuần, WO..." aria-label="Tìm PO" />
+                <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            </div>
+            <select class="form-select" id="pa-filter" aria-label="Lọc" style="flex: 1 1 190px; width: auto;">
+                <option value="">Tất cả</option>
+                <option value="failed">Có lần in lỗi / chờ</option>
+                <option value="reprint">Có in lại</option>
+            </select>
+            <button type="button" class="btn btn-icon btn-label-secondary" id="pa-reload" aria-label="Tải lại" title="Tải lại"><i class="icon-base ti tabler-refresh"></i></button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover mb-0" style="min-width: 1000px;">
+                <thead class="table-light">
+                    <tr>
+                        <th aria-sort="none"><button type="button" class="list-sort" data-sort="po">PO<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th aria-sort="none"><button type="button" class="list-sort" data-sort="code">Mã sản phẩm<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th>Mã tuần</th>
+                        <th class="text-end" style="width: 150px;" aria-sort="none"><button type="button" class="list-sort" data-sort="labels">Tem đã in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th class="text-end" style="width: 120px;" aria-sort="none"><button type="button" class="list-sort" data-sort="pcs">Pcs<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 160px;" aria-sort="none"><button type="button" class="list-sort" data-sort="first">In đầu<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 160px;" aria-sort="none"><button type="button" class="list-sort" data-sort="last">In gần nhất<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                        <th style="width: 70px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="pa-tbody">
+                    <tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        @await Html.PartialAsync("_ListFooter", "pa")
+    </div>
+</div>
+
+@* ===== Chi tiết PO: các lần in ===== *@
+<div class="modal fade" id="pa-modal" tabindex="-1" aria-labelledby="pa-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title d-flex flex-wrap align-items-center gap-2" id="pa-modal-title">PO</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="pa-detail"></div>
+                <div class="d-none" id="pa-prints-block">
+                    <h6 class="mb-2">Các lần in</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0" style="min-width: 900px;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th aria-sort="none"><button type="button" class="list-sort" data-sort="week">Mã tuần<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                                    <th class="text-end">CP QTY</th>
+                                    <th>WO</th>
+                                    <th>NV</th>
+                                    <th aria-sort="none"><button type="button" class="list-sort" data-sort="printed">Giờ in<i class="icon-base ti tabler-arrows-sort"></i></button></th>
+                                    <th class="text-center">Tem đã in</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-center" style="width: 90px;">In lại</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pa-prints-tbody"></tbody>
+                        </table>
+                    </div>
+                    @await Html.PartialAsync("_ListFooter", "pa-prints")
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ===== In lại 1 lần in: hình tem, số tem đã in, lịch sử, máy in (modal Cấu hình máy in dùng chung), số bản ===== *@
+<div class="modal fade" id="pa-reprint-modal" tabindex="-1" aria-labelledby="pa-reprint-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pa-reprint-title">In lại tem POP</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="pa-reprint-body"></div>
+                <div class="pa-printer-card mt-3">
+                    <span class="pa-printer-icon bg-label-primary"><i class="icon-base ti tabler-printer"></i></span>
+                    <div class="flex-grow-1" style="min-width: 0;" id="pa-printer-summary"></div>
+                    <button type="button" class="btn btn-sm btn-label-primary" id="pa-printer-change"><i class="icon-base ti tabler-settings me-1"></i>Đổi cấu hình</button>
+                </div>
+                <div class="mt-3 d-none" id="pa-reprint-result"></div>
+            </div>
+            <div class="modal-footer">
+                <div class="d-flex align-items-center gap-2 me-auto">
+                    <label class="form-label mb-0" for="pa-reprint-copies">Số bản</label>
+                    <div class="input-group input-group-sm" style="width: 140px;">
+                        <button type="button" class="btn btn-outline-secondary" data-copies="-1" aria-label="Bớt 1 bản">−</button>
+                        <input type="number" class="form-control text-center" id="pa-reprint-copies" min="1" max="200" value="1" />
+                        <button type="button" class="btn btn-outline-secondary" data-copies="1" aria-label="Thêm 1 bản">+</button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="pa-reprint-go" disabled><i class="icon-base ti tabler-printer me-1"></i>In lại</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_PrinterConfigModal", Model)
+
+@section Styles {
+    <style>
+        .pa-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem 1.5rem; }
+        .pa-info dt { font-weight: 400; color: var(--bs-secondary-color); font-size: .8125rem; margin-bottom: .125rem; }
+        .pa-info dd { margin: 0; color: var(--bs-heading-color); font-weight: 500; }
+        .pa-mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8125rem; }
+        .pa-printer-card { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
+        .pa-printer-icon { width: 44px; height: 44px; border-radius: var(--bs-border-radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.375rem; }
+        /* Ô Số bản đã có nút − / +: ẩn mũi tên lên / xuống của input number */
+        #pa-reprint-copies { -moz-appearance: textfield; appearance: textfield; }
+        #pa-reprint-copies::-webkit-outer-spin-button, #pa-reprint-copies::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .pa-label-img { max-width: 100%; max-height: 420px; border: 1px solid var(--bs-border-color); background: #fff; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        window.PopAdminPage = {
+            apiUrl: '@Url.Content("~/admin/pop/api")',
+            loginUrl: '@Url.Content("~/admin/account/login")',
+            agentUrl: 'http://localhost:8021',
+            maxCopies: @Toast.Web.Features.Pop.PopService.MaxCopies,
+            printers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(p => new { id = p.Id.ToString(), code = p.Code, name = p.Name, ip = p.Ip, port = p.Port, dpi = p.Dpi })))
+        };
+    </script>
+    <script src="~/js/shared/printer-config.js" asp-append-version="true"></script>
+    <script src="~/js/shared/list-table.js" asp-append-version="true"></script>
+    <script src="~/js/shared/row-click.js" asp-append-version="true"></script>
+    <script src="~/js/pop-admin/pop-admin.js" asp-append-version="true"></script>
+}
