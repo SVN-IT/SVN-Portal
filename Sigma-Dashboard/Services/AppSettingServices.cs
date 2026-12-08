@@ -308,5 +308,26 @@ namespace Sigma_Dashboard.Services
             }
             return true;
         }
+
+        public async Task<bool> GetDarkModeAsync()
+        {
+            var dataPortal = new SVN_AppSetting_v1DataPortal(connectionString);
+            try
+            {
+                var setting = await dataPortal.GetSettingByGroupAndKey("DarkMode", "Dashboard");
+                return string.Equals(setting?.Value?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> SetDarkModeAsync(bool isDark)
+        {
+            var dataPortal = new SVN_AppSetting_v1DataPortal(connectionString);
+            int rows = await dataPortal.UpdateSettingValue("DarkMode", isDark ? "true" : "false", "Dashboard");
+            return rows > 0;
+        }
     }
 }

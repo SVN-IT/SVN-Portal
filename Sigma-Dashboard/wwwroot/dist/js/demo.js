@@ -64,18 +64,18 @@
   var $dark_mode_checkbox = $('<input />', {
     type: 'checkbox',
     value: 1,
-    checked: $('body').hasClass('dark-mode') || localStorage.getItem('theme-dark-mode') === 'true',
+    checked: $('body').hasClass('dark-mode'),
     class: 'mr-1'
   }).on('click', function () {
-    if ($(this).is(':checked')) {
+    var isDark = $(this).is(':checked');
+    if (isDark) {
       $('body').addClass('dark-mode')
-      localStorage.setItem('theme-dark-mode', 'true')
     } else {
       $('body').removeClass('dark-mode')
-      localStorage.setItem('theme-dark-mode', 'false')
     }
+    window.initialDarkMode = isDark;
+    $.post('/Home/SetDarkMode', { isDark: isDark });
     if (typeof Chart !== 'undefined' && Chart.instances) {
-      var isDark = $(this).is(':checked');
       var legendColor = isDark ? '#ccc' : '#495057';
       Chart.helpers.each(Chart.instances, function (instance) {
         if (instance.config && instance.config.type === 'pie' && instance.options && instance.options.legend && instance.options.legend.labels) {

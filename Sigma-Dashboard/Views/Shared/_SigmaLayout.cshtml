@@ -45,16 +45,27 @@
     <script src="~/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 
 </head>
-<body class="hold-transition sidebar-mini layout-fixed sidebar-collapse">
+@{
+    bool isDarkMode = await appSettingServices.GetDarkModeAsync();
+}
+<body class="hold-transition sidebar-mini layout-fixed sidebar-collapse @(isDarkMode ? "dark-mode" : "")">
     <script>
+        window.initialDarkMode = @(isDarkMode ? "true" : "false");
         (function () {
-            if (localStorage.getItem('theme-dark-mode') === 'true') {
-                document.body.classList.add('dark-mode');
-            }
             if (localStorage.getItem('always-show-search') !== 'false') {
                 document.body.classList.add('always-show-search');
             }
         })();
+
+        // Đồng bộ trạng thái Dark Mode từ SVN_appsetting: tự động reload tất cả các trang đang mở nếu DB thay đổi
+        setInterval(function () {
+            if (typeof $ === 'undefined') return;
+            $.get('/Home/GetDarkMode', function (res) {
+                if (res && typeof res.isDarkMode === 'boolean' && res.isDarkMode !== window.initialDarkMode) {
+                    location.reload();
+                }
+            });
+        }, 8000);
     </script>
     <div class="wrapper">
         @{
@@ -399,31 +410,18 @@
                 });
             }
 
-            // 2. KHI VỪA LOAD TRANG: Kiểm tra trạng thái đã lưu trong LocalStorage
-            var savedDarkMode = localStorage.getItem('theme-dark-mode');
-
-            if (savedDarkMode === 'true') {
-                // Nếu trước đó đã bật -> Thêm class dark-mode vào body và tích chọn sẵn ô checkbox
-                $('body').addClass('dark-mode');
-                $darkModeCheckbox.prop('checked', true);
-            } else {
-                // Nếu trước đó tắt (hoặc lần đầu vào trang) -> Gỡ bỏ class và bỏ tích chọn
-                $('body').removeClass('dark-mode');
-                $darkModeCheckbox.prop('checked', false);
-            }
+            // 2. KHI VỪA LOAD TRANG: Đồng bộ trạng thái checkbox theo class dark-mode từ server (SVN_appsetting)
+            $darkModeCheckbox.prop('checked', $('body').hasClass('dark-mode'));
 
             // 3. KHI NGƯỜI DÙNG CLICK THAY ĐỔI Ô CHECKBOX (BẬT/TẮT)
             $darkModeCheckbox.on('change', function () {
                 var isDark = $(this).is(':checked');
                 if (isDark) {
-                    // Người dùng TÍCH CHỌN -> Bật Dark Mode + Lưu 'true' vào LocalStorage
                     $('body').addClass('dark-mode');
-                    localStorage.setItem('theme-dark-mode', 'true');
                 } else {
-                    // Người dùng BỎ TÍCH -> Tắt Dark Mode + Lưu 'false' vào LocalStorage
                     $('body').removeClass('none-dark-mode').removeClass('dark-mode');
-                    localStorage.setItem('theme-dark-mode', 'false');
                 }
+                $.post('/Home/SetDarkMode', { isDarkMode: isDark });
                 // Cập nhật màu chữ chú thích cho các biểu đồ Pie Chart khi đổi theme
                 if (typeof Chart !== 'undefined' && Chart.instances) {
                     var legendColor = isDark ? '#ccc' : '#495057';

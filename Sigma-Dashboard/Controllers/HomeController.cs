@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Sigma_Dashboard.Models;
+using Sigma_Dashboard.Services;
 using Sigma_Dashboard.Services.Configurations;
 using Sigma_Dashboard.Services.Helpers;
 
@@ -11,10 +12,12 @@ public class HomeController : Controller
 {
     AppConfig appConfig;
     HomeControllerHelper homeControllerHelper;
-    public HomeController(HomeControllerHelper homeControllerHelper, AppConfig appConfig)
+    AppSettingServices appSettingServices;
+    public HomeController(HomeControllerHelper homeControllerHelper, AppConfig appConfig, AppSettingServices appSettingServices)
     {
         this.homeControllerHelper = homeControllerHelper;
         this.appConfig = appConfig;
+        this.appSettingServices = appSettingServices;
     }
 
     public async Task<IActionResult> Index(DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false, int pageSize = 9)
@@ -217,6 +220,20 @@ public class HomeController : Controller
 
         // 3. Trả về JSON
         return Json(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetDarkMode()
+    {
+        bool isDarkMode = await appSettingServices.GetDarkModeAsync();
+        return Json(new { isDarkMode });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> SetDarkMode(bool isDark)
+    {
+        bool success = await appSettingServices.SetDarkModeAsync(isDark);
+        return Json(new { success, isDarkMode = isDark });
     }
 
     public IActionResult Privacy()
