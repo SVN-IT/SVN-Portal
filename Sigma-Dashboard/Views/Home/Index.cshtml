@@ -181,7 +181,7 @@
             return;
         }
 
-        var prefix = barColors.isShiftEnded ? 'Thiếu:' : 'Bù:';
+        var prefix = 'Gap:';
         var formattedQty = formatCompensateNumber(barColors.compensateQty);
         $badge.attr('title', barColors.isShiftEnded ? 'Tổng sản lượng ca chưa đạt target' : 'Số lượng cần sản xuất bù để đạt target ca hiện tại')
               .html('<i class="fas fa-exclamation-triangle mr-1"></i>' + prefix + ' <b class="ml-1" style="font-size: 15px;">' + formattedQty + '</b>')
@@ -646,7 +646,7 @@
                                                 <strong>
                                                     <span id="checklist_@charID">@item.CheckListStatus</span> | <span id="workingtime_@charID">@item.WorkingTimeStatus</span> | <span id="downtime_@charID">@item.DowntimeStatus</span>
                                                     <span id="compensateBadge_@charID" class="compensate-badge badge-deficit ml-2" style="display: none;" title="Số lượng cần sản xuất bù">
-                                                        <i class="fas fa-exclamation-triangle mr-1"></i>Bù: <b id="compensateQty_@charID" class="ml-1" style="font-size: 15px;">0</b>
+                                                        <i class="fas fa-exclamation-triangle mr-1"></i>Gap: <b id="compensateQty_@charID" class="ml-1" style="font-size: 15px;">0</b>
                                                     </span>
                                                 </strong>
                                             </div>
