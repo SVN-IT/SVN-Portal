@@ -10269,5 +10269,363 @@
     "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
     "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
     "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Walter-WHOH-750-11-004-015-03-504",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [
+      1874
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Twist-7100425373",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Twist",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [
+      1837
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 12,
+    "StoreID": 10,
+    "Top_row": 0,
+    "QCName": "Nguyễn Thị Nhung (SVN1017)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/en/document/share/content/1055/f714c1c5-f2ae-4ab8-83bf-89219b96cd1e",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Twist-7100425022",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Twist",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [
+      1836
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 12,
+    "StoreID": 10,
+    "Top_row": 0,
+    "QCName": "Nguyễn Thị Nhung (SVN1017)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/en/document/share/content/1055/f714c1c5-f2ae-4ab8-83bf-89219b96cd1e",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Twist-7100425110",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Twist",
+    "WCName": null,
+    "WCType": "FG",
+    "Produce_id": [
+      1838
+    ],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 12,
+    "StoreID": 10,
+    "Top_row": 0,
+    "QCName": "Nguyễn Thị Nhung (SVN1017)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/en/document/share/content/1055/f714c1c5-f2ae-4ab8-83bf-89219b96cd1e",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Walter-WSS03-00619",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Walter",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "Vũ Thị Lan Anh (SVN0334)",
+    "PDName": "Vũ Văn Công (SVN0003)",
+    "TechName": "",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/421/04b87bf4-e20a-4020-882f-cbff9024ebfb",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/441/e1a69f59-7d25-48f7-9f9d-865de0d6a714",
+    "TechURL": ""
+  },
+  {
+    "Operation": "Quetzal_origami(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Quetzal_origami(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "胡雄",
+    "PDName": "寇林林",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
+    "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Quetzal_multi_stand(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Quetzal_multi_stand(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "胡雄",
+    "PDName": "寇林林",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
+    "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Logan_stylus_cover(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Logan_stylus_cover(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "胡雄",
+    "PDName": "寇林林",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
+    "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Logan_sleep_cover(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Logan_sleep_cover(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "胡雄",
+    "PDName": "寇林林",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
+    "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Logan_basic(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Logan_basic(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "胡雄",
+    "PDName": "寇林林",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
+    "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Logan_sleeve(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Logan_sleeve(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 4,
+    "StoreID": 3,
+    "Top_row": 0,
+    "QCName": "胡雄",
+    "PDName": "寇林林",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1095/39bb1936-fe2a-47ac-9da9-a94f2f98f6b9",
+    "PDURL": "https://sigmaworldwide.io/en/document/share/content/1023/f311ad70-cb7d-4fa0-9dc9-a5a8a1bb98bd",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Spa_refreshing(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Spa_regular(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 6,
+    "StoreID": 1,
+    "Top_row": 0,
+    "QCName": "刘桂华",
+    "PDName": "刘胜章",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1096/a96cef9b-66ac-4330-9fda-99e87e5f62c0",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/1092/abab0e52-35fd-4dab-9989-7de7aef323d7",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Spa_refreshing_basic(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Spa_regular(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 6,
+    "StoreID": 1,
+    "Top_row": 0,
+    "QCName": "刘桂华",
+    "PDName": "刘胜章",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1096/a96cef9b-66ac-4330-9fda-99e87e5f62c0",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/1092/abab0e52-35fd-4dab-9989-7de7aef323d7",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
+  },
+  {
+    "Operation": "Spa_basic(SM)",
+    "Name": "",
+    "Price": 0,
+    "MasterOperation": "Spa_regular(SM)",
+    "WCName": null,
+    "WCType": "WIP",
+    "Produce_id": [],
+    "WC": [
+      {
+        "WCName": "FG",
+        "Produce_id": [],
+        "Top_row": 5
+      }
+    ],
+    "ColWidth": 6,
+    "StoreID": 1,
+    "Top_row": 0,
+    "QCName": "刘桂华",
+    "PDName": "刘胜章",
+    "TechName": "曾志龙",
+    "QCURL": "https://sigmaworldwide.io/document/share/content/1096/a96cef9b-66ac-4330-9fda-99e87e5f62c0",
+    "PDURL": "https://sigmaworldwide.io/document/share/content/1092/abab0e52-35fd-4dab-9989-7de7aef323d7",
+    "TechURL": "https://sigmaworldwide.io/en/document/share/content/1029/73caa1eb-2045-43bc-af17-6999a613e897"
   }
 ]
