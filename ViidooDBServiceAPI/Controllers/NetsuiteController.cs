@@ -77,6 +77,26 @@ namespace ViidooDBServiceAPI.Controllers
 
                 if (response.IsSuccessStatusCode)
                 {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(responseString);
+                        var root = doc.RootElement;
+                        if (root.TryGetProperty("success", out var successProp) && successProp.ValueKind == JsonValueKind.False)
+                        {
+                            string errorName = root.TryGetProperty("errorName", out var errProp) ? errProp.GetString() ?? "" : "";
+                            string nsMessage = root.TryGetProperty("message", out var msgProp) ? msgProp.GetString() ?? responseString : responseString;
+                            processResult.OK = false;
+                            processResult.Message = string.IsNullOrEmpty(errorName)
+                                ? $"Lỗi từ NetSuite: {nsMessage}"
+                                : $"Lỗi từ NetSuite ({errorName}): {nsMessage}";
+                            return processResult;
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                        // Response không phải JSON chuẩn, giữ nguyên xử lý mặc định
+                    }
+
                     processResult.OK = true;
                     processResult.Message = "Cập nhật số lượng sản xuất thành công: " + responseString;
                     return processResult;
