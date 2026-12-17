@@ -7,6 +7,7 @@ using Sigma_Tools.Services.Configurations;
 using SVNShareLib;
 using SVNShareLib.DAL;
 using SVNShareLib.Request;
+using SVNShareLib.Response;
 using SVNShareLib.Utils;
 using ClosedXML.Excel; // Thêm namespace này (hoặc EPPlus tùy dự án)
 using System.IO;
@@ -48,6 +49,19 @@ namespace Sigma_Tools.Controllers
                 Directory.CreateDirectory(uploadsDir);
             }
             return uploadsDir;
+        }
+
+        private string GetCurrentUserDisplayName(UserInfo? currentUser)
+        {
+            if (currentUser != null)
+            {
+                if (!string.IsNullOrWhiteSpace(currentUser.FullName))
+                    return currentUser.FullName.Trim();
+                if (!string.IsNullOrWhiteSpace(currentUser.UserName))
+                    return currentUser.UserName.Trim();
+            }
+            string? identityName = User?.Identity?.Name;
+            return !string.IsNullOrWhiteSpace(identityName) ? identityName.Trim() : "System";
         }
 
         /// <summary>
@@ -301,7 +315,7 @@ namespace Sigma_Tools.Controllers
                     }
                 }
 
-                string userName = User.Identity?.Name ?? "System";
+                string userName = GetCurrentUserDisplayName(_permissionService.GetCurrentUser());
                 int deleted = logger.DeleteTransactionState(txGuid, userName);
                 if (deleted <= 0)
                 {
@@ -528,7 +542,7 @@ namespace Sigma_Tools.Controllers
                                     allTrackingItems.Add(new PoOrderTrackingDisplayModel
                                     {
                                         CreatedOn = tx.ModifiedOn != DateTime.MinValue ? tx.ModifiedOn : log.CreatedOn,
-                                        CreatedBy = log.CreatedBy ?? tx.CreatedBy ?? "System",
+                                        CreatedBy = !string.IsNullOrEmpty(log.CreatedBy) ? log.CreatedBy : (tx.CreatedBy ?? "System"),
                                         PartNumber = line.ItemCode ?? "",
                                         SigmaPO = poNum,
                                         Description = line.Description ?? "",
@@ -556,7 +570,7 @@ namespace Sigma_Tools.Controllers
                                 allTrackingItems.Add(new PoOrderTrackingDisplayModel
                                 {
                                     CreatedOn = tx.ModifiedOn != DateTime.MinValue ? tx.ModifiedOn : log.CreatedOn,
-                                    CreatedBy = log.CreatedBy ?? tx.CreatedBy ?? "System",
+                                    CreatedBy = !string.IsNullOrEmpty(log.CreatedBy) ? log.CreatedBy : (tx.CreatedBy ?? "System"),
                                     PartNumber = "N/A",
                                     SigmaPO = poNum,
                                     Description = $"Customer: {tx.Customer}",
@@ -877,24 +891,24 @@ namespace Sigma_Tools.Controllers
                                     }).ToList(),
                                     IsRecreated = false,
                                     RecreatedFromPo = null,
-                                    CreatedBy = currentUser?.UserName ?? "System",
+                                    CreatedBy = GetCurrentUserDisplayName(currentUser),
                                     CreatedOn = DateTime.Now,
                                     ModifiedOn = DateTime.Now
                                 };
                                 if (Guid.TryParse(transactionId, out Guid txGuid))
                                 {
-                                    logger.SaveTransactionState(txGuid, JsonConvert.SerializeObject(initialState), "PROCESSING", currentUser?.UserName ?? "System");
+                                    logger.SaveTransactionState(txGuid, JsonConvert.SerializeObject(initialState), "PROCESSING", GetCurrentUserDisplayName(currentUser));
                                 }
                             }
                             catch (Exception initEx)
                             {
-                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.POTransactionState, LogService.LogType.Warning, $"Không thể lưu initial state: {initEx.Message}", currentUser?.UserName ?? "System");
+                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.POTransactionState, LogService.LogType.Warning, $"Không thể lưu initial state: {initEx.Message}", GetCurrentUserDisplayName(currentUser));
                             }
                         }
 
                         logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.OCRAIRequest, isDuplicatePo ? LogService.LogType.Warning : LogService.LogType.Info,
                             $"UploadPO PDF hoàn tất với {itemCodeNotFound.Count} mã chưa mapping ERP. Customer: {model.Customer}, PONumber: {model.PONumber}" + (isDuplicatePo ? $" [Cảnh báo trùng PO đã tạo: {duplicateResult.RecreatedFromPoSummary}]" : ""),
-                            currentUser?.UserName ?? "System");
+                            GetCurrentUserDisplayName(currentUser));
 
                         return Json(new
                         {
@@ -1347,6 +1361,7 @@ namespace Sigma_Tools.Controllers
                 return Json(new { success = false, messageKey = "EmptyPayloadError", message = "Dữ liệu truyền lên bị trống." });
             }
             var currentUser = _permissionService.GetCurrentUser();
+            string creatorName = GetCurrentUserDisplayName(currentUser);
             try
             {
                 string poNumber = request.PONumber;
@@ -1419,8 +1434,8 @@ namespace Sigma_Tools.Controllers
                                     string nsErrMsg = !string.IsNullOrWhiteSpace(parsedResponse?.Message)
                                         ? parsedResponse.Message
                                         : "Tạo Purchase Order trên NetSuite thất bại (không nhận được mã PO hợp lệ từ NetSuite).";
-                                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, ErrorMessage: {nsErrMsg}", currentUser.UserName);
-                                    MarkTransactionStateFailed(request.TransactionId, 3, nsErrMsg, currentUser.UserName);
+                                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, ErrorMessage: {nsErrMsg}", creatorName);
+                                    MarkTransactionStateFailed(request.TransactionId, 3, nsErrMsg, creatorName);
                                     return Json(new { success = false, message = nsErrMsg });
                                 }
 
@@ -1469,7 +1484,7 @@ namespace Sigma_Tools.Controllers
                                 }
 
                                 string trackingJsonLog = JsonConvert.SerializeObject(trackingList);
-                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.NetsuitePOLogInfo, LogService.LogType.Info, trackingJsonLog, currentUser.UserName);
+                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.NetsuitePOLogInfo, LogService.LogType.Info, trackingJsonLog, creatorName);
 
                                 // Cập nhật Transaction State sang PO_CREATED để nếu refresh/mất mạng vẫn tiếp tục được ở Bước 4
                                 if (hasTxGuid)
@@ -1499,31 +1514,31 @@ namespace Sigma_Tools.Controllers
                                         state.LastErrorMessage = null;
                                         state.ModifiedOn = DateTime.Now;
 
-                                        logger.SaveTransactionState(txGuid, JsonConvert.SerializeObject(state), "PO_CREATED", currentUser.UserName);
+                                        logger.SaveTransactionState(txGuid, JsonConvert.SerializeObject(state), "PO_CREATED", creatorName);
                                     }
                                     catch (Exception txEx)
                                     {
-                                        logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.POTransactionState, LogService.LogType.Warning, $"Không thể lưu state PO_CREATED: {txEx.Message}", currentUser.UserName);
+                                        logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.POTransactionState, LogService.LogType.Warning, $"Không thể lưu state PO_CREATED: {txEx.Message}", creatorName);
                                     }
                                 }
 
-                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Info, $"Tạo Purchase Order trên NetSuite thành công. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, Netsuite PO ID: {parsedResponse?.poId}, Netsuite PO Number: {parsedResponse?.poNumber}", currentUser.UserName);
+                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Info, $"Tạo Purchase Order trên NetSuite thành công. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, Netsuite PO ID: {parsedResponse?.poId}, Netsuite PO Number: {parsedResponse?.poNumber}", creatorName);
                                 // Trả kết quả chuẩn về cho client
                                 return Json(parsedResponse);
                             }
                             else
                             {
                                 string apiErrMsg = "Lỗi khi tạo Purchase Order trên NetSuite: " + (processResult?.Message ?? "Không có thông tin chi tiết");
-                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, ErrorMessage: {processResult?.Message}", currentUser.UserName);
-                                MarkTransactionStateFailed(request.TransactionId, 3, apiErrMsg, currentUser.UserName);
+                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, ErrorMessage: {processResult?.Message}", creatorName);
+                                MarkTransactionStateFailed(request.TransactionId, 3, apiErrMsg, creatorName);
                                 return Json(new { success = false, message = apiErrMsg });
                             }
                         }
                         else
                         {
                             string httpErrMsg = $"{apiResponse.StatusCode} - {apiResponse.ReasonPhrase}";
-                            logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi gọi API tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, StatusCode: {apiResponse.StatusCode}, ReasonPhrase: {apiResponse.ReasonPhrase}", currentUser.UserName);
-                            MarkTransactionStateFailed(request.TransactionId, 3, httpErrMsg, currentUser.UserName);
+                            logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi gọi API tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, StatusCode: {apiResponse.StatusCode}, ReasonPhrase: {apiResponse.ReasonPhrase}", creatorName);
+                            MarkTransactionStateFailed(request.TransactionId, 3, httpErrMsg, creatorName);
                             return Json(new { success = false, message = httpErrMsg });
                         }
                     }
@@ -1531,16 +1546,16 @@ namespace Sigma_Tools.Controllers
                 else
                 {
                     string rawErrMsg = "Dữ liệu Raw OCR Response bị trống, không thể tạo Purchase Order trên NetSuite.";
-                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Dữ liệu Raw OCR Response bị trống, không thể tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}", currentUser.UserName);
-                    MarkTransactionStateFailed(request.TransactionId, 3, rawErrMsg, currentUser.UserName);
+                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Dữ liệu Raw OCR Response bị trống, không thể tạo Purchase Order trên NetSuite. PONumber: {poNumber}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}", creatorName);
+                    MarkTransactionStateFailed(request.TransactionId, 3, rawErrMsg, creatorName);
                     return Json(new { success = false, message = rawErrMsg });
                 }
             }
             catch (Exception ex)
             {
                 string sysErrMsg = "Lỗi hệ thống: " + ex.Message;
-                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi hệ thống khi tạo Purchase Order trên NetSuite: {ex.Message}", currentUser.UserName);
-                MarkTransactionStateFailed(request.TransactionId, 3, sysErrMsg, currentUser.UserName);
+                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi hệ thống khi tạo Purchase Order trên NetSuite: {ex.Message}", creatorName);
+                MarkTransactionStateFailed(request.TransactionId, 3, sysErrMsg, creatorName);
                 return Json(new { success = false, message = sysErrMsg });
             }
         }
@@ -1553,6 +1568,7 @@ namespace Sigma_Tools.Controllers
                 return Json(new { success = false, messageKey = "EmptyPayloadError", message = "Dữ liệu truyền lên bị trống." });
             }
             var currentUser = _permissionService.GetCurrentUser();
+            string creatorName = GetCurrentUserDisplayName(currentUser);
             try
             {
                 string soRefPO = request.PONumber;
@@ -1694,8 +1710,8 @@ namespace Sigma_Tools.Controllers
                                     string nsSoErrMsg = !string.IsNullOrWhiteSpace(parsedResponse?.message)
                                         ? parsedResponse.message
                                         : "Tạo Sales Order trên NetSuite thất bại (không nhận được mã SO hợp lệ từ NetSuite).";
-                                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Sales Order trên NetSuite. Ref PO: {soRefPO}, Customer: {customer}, ErrorMessage: {nsSoErrMsg}", currentUser.UserName);
-                                    MarkTransactionStateFailed(request.TransactionId, 4, nsSoErrMsg, currentUser.UserName);
+                                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Sales Order trên NetSuite. Ref PO: {soRefPO}, Customer: {customer}, ErrorMessage: {nsSoErrMsg}", creatorName);
+                                    MarkTransactionStateFailed(request.TransactionId, 4, nsSoErrMsg, creatorName);
                                     return Json(new { success = false, message = nsSoErrMsg });
                                 }
 
@@ -1767,11 +1783,11 @@ namespace Sigma_Tools.Controllers
                                         }
                                         state.ModifiedOn = DateTime.Now;
 
-                                        logger.SaveTransactionState(txGuid, JsonConvert.SerializeObject(state), "SO_COMPLETED", currentUser.UserName);
+                                        logger.SaveTransactionState(txGuid, JsonConvert.SerializeObject(state), "SO_COMPLETED", creatorName);
                                     }
                                     catch (Exception txEx)
                                     {
-                                        logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.POTransactionState, LogService.LogType.Warning, $"Không thể lưu state SO_COMPLETED: {txEx.Message}", currentUser.UserName);
+                                        logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.POTransactionState, LogService.LogType.Warning, $"Không thể lưu state SO_COMPLETED: {txEx.Message}", creatorName);
                                     }
                                 }
 
@@ -1799,12 +1815,12 @@ namespace Sigma_Tools.Controllers
                                                 SkipPoCreation = isDirectSoWithoutPoForTx
                                             });
                                         }
-                                        logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.NetsuitePOLogInfo, LogService.LogType.Info, JsonConvert.SerializeObject(soTrackingList), currentUser.UserName);
+                                        logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.NetsuitePOLogInfo, LogService.LogType.Info, JsonConvert.SerializeObject(soTrackingList), creatorName);
                                     }
                                 }
                                 catch { }
 
-                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Info, $"Tạo Sales Order trên NetSuite thành công. SO Number: {createdSoNumber}, Ref PO: {soRefPO}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, SO ID: {soId}, SO URL: {createdSoUrl}", currentUser.UserName);
+                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Info, $"Tạo Sales Order trên NetSuite thành công. SO Number: {createdSoNumber}, Ref PO: {soRefPO}, Customer: {customer}, Currency: {currency}, TotalLines: {totalLines}, SO ID: {soId}, SO URL: {createdSoUrl}", creatorName);
 
                                 return Json(new
                                 {
@@ -1818,8 +1834,8 @@ namespace Sigma_Tools.Controllers
                             else
                             {
                                 string apiSoErrMsg = "Lỗi khi tạo Sales Order trên NetSuite: " + (processResult?.Message ?? "Không có thông tin chi tiết");
-                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Sales Order trên NetSuite. Ref PO: {soRefPO}, Customer: {customer}, ErrorMessage: {processResult?.Message}", currentUser.UserName);
-                                MarkTransactionStateFailed(request.TransactionId, 4, apiSoErrMsg, currentUser.UserName);
+                                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi tạo Sales Order trên NetSuite. Ref PO: {soRefPO}, Customer: {customer}, ErrorMessage: {processResult?.Message}", creatorName);
+                                MarkTransactionStateFailed(request.TransactionId, 4, apiSoErrMsg, creatorName);
                                 return Json(new { success = false, message = apiSoErrMsg });
                             }
                         }
@@ -1827,8 +1843,8 @@ namespace Sigma_Tools.Controllers
                         {
                             string errContent = await apiResponse.Content.ReadAsStringAsync();
                             string httpSoErrMsg = $"{apiResponse.StatusCode} - {apiResponse.ReasonPhrase}" + (!string.IsNullOrWhiteSpace(errContent) ? $": {errContent}" : "");
-                            logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi gọi API tạo Sales Order trên NetSuite. Ref PO: {soRefPO}, StatusCode: {apiResponse.StatusCode}, ReasonPhrase: {apiResponse.ReasonPhrase}, Detail: {errContent}", currentUser.UserName);
-                            MarkTransactionStateFailed(request.TransactionId, 4, httpSoErrMsg, currentUser.UserName);
+                            logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi khi gọi API tạo Sales Order trên NetSuite. Ref PO: {soRefPO}, StatusCode: {apiResponse.StatusCode}, ReasonPhrase: {apiResponse.ReasonPhrase}, Detail: {errContent}", creatorName);
+                            MarkTransactionStateFailed(request.TransactionId, 4, httpSoErrMsg, creatorName);
                             return Json(new { success = false, message = httpSoErrMsg });
                         }
                     }
@@ -1836,16 +1852,16 @@ namespace Sigma_Tools.Controllers
                 else
                 {
                     string rawSoErrMsg = "Dữ liệu Raw OCR Response bị trống, không thể tạo Sales Order trên NetSuite.";
-                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Dữ liệu Raw OCR Response bị trống khi tạo Sales Order. Ref PO: {soRefPO}", currentUser.UserName);
-                    MarkTransactionStateFailed(request.TransactionId, 4, rawSoErrMsg, currentUser.UserName);
+                    logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Dữ liệu Raw OCR Response bị trống khi tạo Sales Order. Ref PO: {soRefPO}", creatorName);
+                    MarkTransactionStateFailed(request.TransactionId, 4, rawSoErrMsg, creatorName);
                     return Json(new { success = false, message = rawSoErrMsg });
                 }
             }
             catch (Exception ex)
             {
                 string sysSoErrMsg = "Lỗi hệ thống: " + ex.Message;
-                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi hệ thống khi tạo Sales Order trên NetSuite: {ex.Message}", currentUser.UserName);
-                MarkTransactionStateFailed(request.TransactionId, 4, sysSoErrMsg, currentUser.UserName);
+                logger.Log(LogService.LogApp.SigmaTools, LogService.LogAction.CreateNetsuitePO, LogService.LogType.Error, $"Lỗi hệ thống khi tạo Sales Order trên NetSuite: {ex.Message}", creatorName);
+                MarkTransactionStateFailed(request.TransactionId, 4, sysSoErrMsg, creatorName);
                 return Json(new { success = false, message = sysSoErrMsg });
             }
         }
@@ -1940,13 +1956,14 @@ namespace Sigma_Tools.Controllers
                 }
 
                 state.ModifiedOn = DateTime.Now;
+                string creatorName = GetCurrentUserDisplayName(currentUser);
                 if (string.IsNullOrEmpty(state.CreatedBy))
                 {
-                    state.CreatedBy = currentUser?.UserName ?? "System";
+                    state.CreatedBy = creatorName;
                 }
 
                 string stateJson = JsonConvert.SerializeObject(state);
-                int result = logger.SaveTransactionState(txGuid, stateJson, state.Status ?? "PROCESSING", currentUser?.UserName ?? "System");
+                int result = logger.SaveTransactionState(txGuid, stateJson, state.Status ?? "PROCESSING", creatorName);
 
                 return Json(new { success = result > 0, transactionId = state.TransactionId });
             }
