@@ -1,16 +1,21 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Sigma_Dashboard.Models;
+using Sigma_Dashboard.Services;
 using Sigma_Dashboard.Services.Helpers;
 using System.Threading.Tasks;
 
 namespace Sigma_Dashboard.Controllers
 {
+    [Authorize]
     public class ReportController : Controller
     {
         ReportControllerHelper controllerHelper;
-        public ReportController(ReportControllerHelper controllerHelper)
+        IPermissionService permissionService;
+        public ReportController(ReportControllerHelper controllerHelper, IPermissionService permissionService)
         {
             this.controllerHelper = controllerHelper;
+            this.permissionService = permissionService;
         }
         public IActionResult Index()
         {
@@ -22,6 +27,11 @@ namespace Sigma_Dashboard.Controllers
             List<PDResultDailyViewModel> viewModels = new List<PDResultDailyViewModel>();
             try
             {
+                if (!permissionService.HasRight("productionreport", "read"))
+                {
+                    return RedirectToAction("AccessDenied", "Account", new { permission = "read", right = "productionreport" });
+                }
+
                 if (fromDate == DateTime.MinValue)
                 {
                     fromDate = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);

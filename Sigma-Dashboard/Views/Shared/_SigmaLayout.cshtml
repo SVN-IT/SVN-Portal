@@ -1,4 +1,5 @@
 ﻿@inject Sigma_Dashboard.Services.Configurations.DBConfiguration dbConfiguration
+@inject Sigma_Dashboard.Services.IPermissionService permissionService
 @using SVNShareLib.DAL
 <!DOCTYPE html>
 <html lang="en">
@@ -69,7 +70,7 @@
     </script>
     <div class="wrapper">
         @{
-            DateTime date = ViewBag.date;
+            DateTime date = ViewBag.date ?? DateTime.Now;
             string shift = ViewBag.shift;
             string companyCode = ViewBag.CompanyCode;
             string titleName = ViewBag.TitleName;
@@ -238,6 +239,20 @@
                     </div>
                 </div>
 
+                @if (User?.Identity?.IsAuthenticated == true && (controllerName == "DailyTarget" || controllerName == "HourlyTarget" || controllerName == "Report" || controllerName == "Account"))
+                {
+                    var currentUser = permissionService.GetCurrentUser();
+                    string displayName = currentUser?.FullName ?? currentUser?.UserName ?? User.Identity?.Name ?? "Unknown User";
+                    <div class="user-panel mt-3 pb-3 mb-2 d-flex" style="cursor: pointer;" data-toggle="modal" data-target="#userInfoModal">
+                        <div class="image">
+                            <img src="~/dist/img/avatar5.png" class="img-circle elevation-2" alt="User Image">
+                        </div>
+                        <div class="info">
+                            <a href="#" class="d-block" onclick="return false;">@displayName</a>
+                        </div>
+                    </div>
+                }
+
                 <!-- Sidebar Menu -->
                 <nav class="mt-2">
                     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
@@ -378,6 +393,47 @@
             </section>
             <!-- /.content -->
         </div>
+        @if (User?.Identity?.IsAuthenticated == true && (controllerName == "DailyTarget" || controllerName == "HourlyTarget" || controllerName == "Report" || controllerName == "Account"))
+        {
+            var modalUser = permissionService.GetCurrentUser();
+            <div class="modal fade" id="userInfoModal" tabindex="-1" role="dialog" aria-labelledby="userInfoModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="userInfoModalLabel"><i class="fas fa-user-circle mr-2"></i> Account Infomation</h5>
+                            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="text-center mb-3">
+                                <img src="~/dist/img/avatar5.png" class="img-circle elevation-2" alt="User Image" style="width: 80px; height: 80px;">
+                            </div>
+                            <ul class="list-group list-group-unbordered mb-3">
+                                <li class="list-group-item">
+                                    <b>Username</b> <span class="float-right">@modalUser?.UserName</span>
+                                </li>
+                                <li class="list-group-item">
+                                    <b>FullName</b> <span class="float-right">@modalUser?.FullName</span>
+                                </li>
+                                <li class="list-group-item">
+                                    <b>Email</b> <span class="float-right">@modalUser?.EmailAddress</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
         <!-- /.content-wrapper -->
         <footer class="main-footer">
             <strong>Copyright &copy; 2026 <a href="https://sigmaworldwide.com/">Sigmaworldwide</a>.</strong>

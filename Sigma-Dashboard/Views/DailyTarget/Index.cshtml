@@ -45,6 +45,14 @@
             <input type="file" id="excelFileDaily" accept=".xlsx, .xls" style="display: none;" onchange="uploadDailyExcelWithAjax()" />
 
             <div class="d-flex ml-auto">
+                @if (permissionService.HasRight("dailytarget", "update"))
+                {
+                    
+                }
+                @if (permissionService.HasRight("dailytarget", "create"))
+                {
+
+                }
                 <button type="button" class="btn btn-success mr-2" onclick="$('#excelFileDaily').click()">
                     <i class="fas fa-file-import"></i>
                 </button>
@@ -87,22 +95,28 @@
                                 <td>
                                     @if (isToday)
                                     {
-                                        <button class="btn btn-sm btn-primary"
-                                                onclick="openEditModal(this)"
-                                                data-operation="@item.Operation"
-                                                data-dailyplan="@item.Daily_plan"
-                                                data-uph="@item.UPH"
-                                                data-upph="@item.UPPH"
-                                                data-labor="@item.Labor"
-                                                data-datetime="@item.Date_time"
-                                                data-defect="@item.Defect"
-                                                data-workingtime="@item.Workingtime"
-                                                data-shift="@item.Shift">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger" onclick="deleteTarget('@item.Operation', '@item.Date_time', '@item.Shift')">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
+                                        @if (permissionService.HasRight("dailytarget", "update"))
+                                        {
+                                            <button class="btn btn-sm btn-primary"
+                                                    onclick="openEditModal(this)"
+                                                    data-operation="@item.Operation"
+                                                    data-dailyplan="@item.Daily_plan"
+                                                    data-uph="@item.UPH"
+                                                    data-upph="@item.UPPH"
+                                                    data-labor="@item.Labor"
+                                                    data-datetime="@item.Date_time"
+                                                    data-defect="@item.Defect"
+                                                    data-workingtime="@item.Workingtime"
+                                                    data-shift="@item.Shift">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        }
+                                        @if (permissionService.HasRight("dailytarget", "delete"))
+                                        {
+                                            <button class="btn btn-sm btn-danger" onclick="deleteTarget('@item.Operation', '@item.Date_time', '@item.Shift')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
                                     }
                                 </td>
                             </tr>

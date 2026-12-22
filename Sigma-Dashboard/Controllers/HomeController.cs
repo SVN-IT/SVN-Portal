@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sigma_Dashboard.Models;
 using Sigma_Dashboard.Services;
@@ -8,6 +9,7 @@ using Sigma_Dashboard.Services.Helpers;
 
 namespace Sigma_Dashboard.Controllers;
 
+[AllowAnonymous]
 public class HomeController : Controller
 {
     AppConfig appConfig;

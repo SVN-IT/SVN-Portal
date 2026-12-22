@@ -45,12 +45,18 @@
             <input type="file" id="excelFileHourly" accept=".xlsx, .xls" style="display: none;" onchange="uploadHourlyExcelWithAjax()" />
 
             <div class="d-flex ml-auto">
-                <button type="button" class="btn btn-success mr-2" onclick="$('#excelFileHourly').click()">
-                    <i class="fas fa-file-import"></i>
-                </button>
-                <button type="button" class="btn btn-success" onclick="openCreateModal()">
-                    <i class="fas fa-plus"></i>
-                </button>
+                @if (permissionService.HasRight("houlytarget", "update"))
+                {
+                    <button type="button" class="btn btn-success mr-2" onclick="$('#excelFileHourly').click()">
+                        <i class="fas fa-file-import"></i>
+                    </button>
+                }
+                @if (permissionService.HasRight("houlytarget", "create"))
+                {
+                    <button type="button" class="btn btn-success" onclick="openCreateModal()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                }
             </div>
         </div>
         <div class="card-body">
@@ -98,31 +104,37 @@
                                     {
                                         @if (item.Type_value == "Target" || item.Type_value == "Man Q'ty")
                                         {
-                                            <button class="btn btn-sm btn-primary mr-1"
-                                                    onclick="openEditModal(this)"
-                                                    data-operation="@item.Operation"
-                                                    data-typevalue="@item.Type_value"
-                                                    data-time1="@item.Time1"
-                                                    data-time2="@item.Time2"
-                                                    data-time3="@item.Time3"
-                                                    data-time4="@item.Time4"
-                                                    data-time5="@item.Time5"
-                                                    data-time6="@item.Time6"
-                                                    data-datetime="@item.Date_time"
-                                                    data-wc="@item.WC"
-                                                    data-achieve="@item.Achieve"
-                                                    data-product="@item.Product"
-                                                    data-shift="@item.Shift">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-danger"
-                                                    onclick="deleteTarget(this)"
-                                                    data-operation="@item.Operation"
-                                                    data-datetime="@item.Date_time"
-                                                    data-shift="@item.Shift"
-                                                    data-typevalue="@item.Type_value">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
+                                            @if (permissionService.HasRight("houlytarget", "update"))
+                                            {
+                                                <button class="btn btn-sm btn-primary mr-1"
+                                                        onclick="openEditModal(this)"
+                                                        data-operation="@item.Operation"
+                                                        data-typevalue="@item.Type_value"
+                                                        data-time1="@item.Time1"
+                                                        data-time2="@item.Time2"
+                                                        data-time3="@item.Time3"
+                                                        data-time4="@item.Time4"
+                                                        data-time5="@item.Time5"
+                                                        data-time6="@item.Time6"
+                                                        data-datetime="@item.Date_time"
+                                                        data-wc="@item.WC"
+                                                        data-achieve="@item.Achieve"
+                                                        data-product="@item.Product"
+                                                        data-shift="@item.Shift">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            }
+                                            @if (permissionService.HasRight("houlytarget", "delete"))
+                                            {
+                                                <button class="btn btn-sm btn-danger"
+                                                        onclick="deleteTarget(this)"
+                                                        data-operation="@item.Operation"
+                                                        data-datetime="@item.Date_time"
+                                                        data-shift="@item.Shift"
+                                                        data-typevalue="@item.Type_value">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            }
                                         }
                                     }
                                 </td>

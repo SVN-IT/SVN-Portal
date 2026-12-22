@@ -1,5 +1,6 @@
 ﻿using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sigma_Dashboard.Models;
 using Sigma_Dashboard.Services;
@@ -9,23 +10,32 @@ using System.Threading.Tasks;
 
 namespace Sigma_Dashboard.Controllers
 {
+    [Authorize]
     public class DailyTargetController : Controller
     {
         AppConfig appConfig;
         DailyTargetControllerHelper controllerHelper;
         OperationRegistrationService operationRegistrationService;
+        IPermissionService permissionService;
 
         public DailyTargetController(
             AppConfig appConfig, 
             DailyTargetControllerHelper controllerHelper,
+            IPermissionService permissionService,
             OperationRegistrationService operationRegistrationService)
         {
             this.appConfig = appConfig;
             this.controllerHelper = controllerHelper;
             this.operationRegistrationService = operationRegistrationService;
+            this.permissionService = permissionService;
         }
         public async Task<IActionResult> Index(DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false)
         {
+            if (!permissionService.HasRight("dailytarget", "read"))
+            {
+                return RedirectToAction("AccessDenied", "Account", new { permission = "read", right = "dailytarget" });
+            }
+
             if (string.IsNullOrWhiteSpace(companyCode))
             {
                 companyCode = appConfig.DefaultCompany;
@@ -103,6 +113,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("dailytarget", "create"))
+                {
+                    return Json(new { success = false, message = "You don't have Create permission" });
+                }
+
                 if (model == null || string.IsNullOrEmpty(model.Operation))
                 {
                     return Json(new { success = false, message = "Data invalid" });
@@ -136,6 +151,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("dailytarget", "update"))
+                {
+                    return Json(new { success = false, message = "You don't have Update permission" });
+                }
+
                 if (model == null || string.IsNullOrEmpty(model.Operation))
                 {
                     return Json(new { success = false, message = "Data invalid" });
@@ -158,6 +178,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("dailytarget", "delete"))
+                {
+                    return Json(new { success = false, message = "You don't have Delete permission" });
+                }
+
                 if (string.IsNullOrEmpty(operation))
                 {
                     return Json(new { success = false, message = "Data invalid" });
@@ -179,6 +204,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("dailytarget", "update"))
+                {
+                    return Json(new { success = false, message = "You don't have Import Excel permission" });
+                }
+
                 if (request == null || string.IsNullOrEmpty(request.FileBase64))
                 {
                     return Json(new { success = false, message = "Can't get data from Excel file." });

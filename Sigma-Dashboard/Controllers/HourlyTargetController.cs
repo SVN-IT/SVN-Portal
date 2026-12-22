@@ -1,6 +1,8 @@
 ﻿using ClosedXML.Excel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sigma_Dashboard.Models;
+using Sigma_Dashboard.Services;
 using Sigma_Dashboard.Services.Configurations;
 using Sigma_Dashboard.Services.Helpers;
 using SVNShareLib;
@@ -8,20 +10,28 @@ using System.Threading.Tasks;
 
 namespace Sigma_Dashboard.Controllers
 {
+    [Authorize]
     public class HourlyTargetController : Controller
     {
         AppConfig appConfig;
         HourlyTargetControllerHelper controllerHelper;
         DailyTargetControllerHelper dailyTargetControllerHelper;
-        public HourlyTargetController(AppConfig appConfig, HourlyTargetControllerHelper controllerHelper, 
+        IPermissionService permissionService;
+        public HourlyTargetController(AppConfig appConfig, HourlyTargetControllerHelper controllerHelper, IPermissionService permissionService,
             DailyTargetControllerHelper dailyTargetControllerHelper)
         {
             this.appConfig = appConfig;
             this.controllerHelper = controllerHelper;
             this.dailyTargetControllerHelper = dailyTargetControllerHelper;
+            this.permissionService = permissionService;
         }
         public async Task<IActionResult> Index(DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false)
         {
+            if (!permissionService.HasRight("houlytarget", "read"))
+            {
+                return RedirectToAction("AccessDenied", "Account", new { permission = "read", right = "houlytarget" });
+            }
+
             if (string.IsNullOrWhiteSpace(companyCode))
             {
                 companyCode = appConfig.DefaultCompany;
@@ -102,6 +112,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("houlytarget", "create"))
+                {
+                    return Json(new { success = false, message = "You don't have Create permission" });
+                }
+
                 var validationResult = await ValidUpdateData(model);
                 if (!validationResult.OK)
                 {
@@ -128,6 +143,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("houlytarget", "update"))
+                {
+                    return Json(new { success = false, message = "You don't have Update permission" });
+                }
+
                 var validationResult = await ValidUpdateData(model);
                 if (!validationResult.OK)
                 {
@@ -150,6 +170,11 @@ namespace Sigma_Dashboard.Controllers
         {
             try
             {
+                if (!permissionService.HasRight("houlytarget", "delete"))
+                {
+                    return Json(new { success = false, message = "You don't have Delete permission" });
+                }
+
                 var result = await controllerHelper.DeleteData(dateTime, operation, typeValue, shift);
                 return Json(new { success = result.OK, message = result.Message });
             }
@@ -166,6 +191,11 @@ namespace Sigma_Dashboard.Controllers
         [IgnoreAntiforgeryToken]
         public async Task<IActionResult> ImportExcel([FromBody] ExcelUploadRequest request)
         {
+            if (!permissionService.HasRight("houlytarget", "update"))
+            {
+                return Json(new { success = false, message = "You don't have Import Excel permission" });
+            }
+
             if (request == null || string.IsNullOrEmpty(request.FileBase64))
             {
                 return Json(new { success = false, message = "Can't get data from Excel file." });
