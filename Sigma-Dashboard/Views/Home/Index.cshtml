@@ -485,7 +485,7 @@
                                                 <div class="progress-group">
                                                     <div class="row">
                                                         <div class="col-6 col-md-12">
-                                                            <span class="progress-text content-font-size text-truncate">📅 Hourly Plan</span>
+                                                            <span class="progress-text content-font-size text-truncate">📅 <span data-i18n="Hourly Plan">Hourly Plan</span></span>
                                                         </div>
                                                         <div class="col-6 col-md-12">
                                                             <span class="float-right content-font-size"><b id="textHourlyPlan_@charID">@item.HourlyPlanData</b></span>
@@ -535,7 +535,7 @@
                                                 <div class="progress-group">
                                                     <div class="row">
                                                         <div class="col-6 col-md-12">
-                                                            <span class="progress-text content-font-size  text-truncate">❌ Defect</span>
+                                                            <span class="progress-text content-font-size  text-truncate">❌ <span data-i18n="Defect">Defect</span></span>
                                                         </div>
                                                         <div class="col-6 col-md-12">
                                                             <span class="float-right content-font-size"><b id="textDefect_@charID">@item.DefectInfo</b></span>
@@ -1094,10 +1094,13 @@
         }
 
         @*Cập nhật lại checklist, workingtime, downtime status*@
-        $("#checklist_" + item.chartID).text(item.checkListStatus);
-        $("#workingtime_" + item.chartID).text(item.workingTimeStatus);
-        $("#downtime_" + item.chartID).text(item.downtimeStatus);
+        $("#checklist_" + item.chartID).removeData('orig-text-dyn').text(item.checkListStatus);
+        $("#workingtime_" + item.chartID).removeData('orig-text-dyn').text(item.workingTimeStatus);
+        $("#downtime_" + item.chartID).removeData('orig-text-dyn').text(item.downtimeStatus);
         renderTopDowntimes(item.chartID, item.topDowntimes);
+        if (window.i18n) {
+            window.i18n.apply($("#checklist_" + item.chartID).closest('.card-footer'));
+        }
 
         $("#overlay-" + item.chartID).removeClass('d-none');
         if(!item.isChecklist || !item.isDowntime){
@@ -1131,10 +1134,10 @@
         if (titleEl.length) {
             if (hasDowntime) {
                 titleEl.removeClass('no-downtime').addClass('has-downtime');
-                titleEl.html('<i class="fas fa-exclamation-triangle mr-1"></i><strong>Top 5 Downtime</strong>');
+                titleEl.html('<i class="fas fa-exclamation-triangle mr-1"></i><strong>' + (window.t ? window.t('Top 5 Downtime', 'Top 5 Downtime') : 'Top 5 Downtime') + '</strong>');
             } else {
                 titleEl.removeClass('has-downtime').addClass('no-downtime');
-                titleEl.html('<strong>Top 5 Downtime</strong>');
+                titleEl.html('<strong>' + (window.t ? window.t('Top 5 Downtime', 'Top 5 Downtime') : 'Top 5 Downtime') + '</strong>');
             }
         }
 

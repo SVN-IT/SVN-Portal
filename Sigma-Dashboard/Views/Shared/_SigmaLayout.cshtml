@@ -203,6 +203,23 @@
                         </a>
                     </li>
                 }
+                <!-- Menu Đa Ngôn Ngữ -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link" data-toggle="dropdown" href="#" title="Ngôn ngữ / Language">
+                        <i class="fas fa-globe"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right" style="min-width: 140px;">
+                        <a href="javascript:void(0);" class="dropdown-item" onclick="setAppLanguage('vi')">
+                            🇻🇳 Tiếng Việt
+                        </a>
+                        <a href="javascript:void(0);" class="dropdown-item" onclick="setAppLanguage('en')">
+                            🇺🇸 English
+                        </a>
+                        <a href="javascript:void(0);" class="dropdown-item" onclick="setAppLanguage('zh')">
+                            🇨🇳 中文
+                        </a>
+                    </div>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link" data-widget="fullscreen" href="#" role="button">
                         <i class="fas fa-expand-arrows-alt"></i>
@@ -311,13 +328,13 @@
                                     <li class="nav-item">
                                         <a asp-controller="DailyTarget" asp-action="Index" asp-route-companyCode="@companyCode" class="nav-link @(controllerName == "DailyTarget" && indexPage == "Index" ? "active":"")">
                                             <i class="far fa-circle nav-icon"></i>
-                                            <p>Daily Target</p>
+                                            <p data-i18n="menu_daily_target">Daily Target</p>
                                         </a>
                                     </li>
                                     <li class="nav-item">
                                         <a asp-controller="HourlyTarget" asp-action="Index" asp-route-companyCode="@companyCode" class="nav-link @(controllerName == "HourlyTarget" && indexPage == "Index" ? "active":"")">
                                             <i class="far fa-circle nav-icon"></i>
-                                            <p>Hourly Target</p>
+                                            <p data-i18n="menu_hourly_target">Hourly Target</p>
                                         </a>
                                     </li>
                                 </ul>
@@ -334,7 +351,7 @@
                                     <li class="nav-item">
                                         <a asp-controller="Report" asp-action="DailyProductionResultReport" asp-route-companyCode="@companyCode" class="nav-link @(controllerName == "Report" && indexPage == "DailyProductionResultReport" ? "active":"")">
                                             <i class="far fa-circle nav-icon"></i>
-                                            <p>Daily Production Result Report</p>
+                                            <p data-i18n="menu_daily_report">Daily Production Result Report</p>
                                         </a>
                                     </li>
                                 </ul>
@@ -557,5 +574,13 @@
     <script src="~/dist/js/pages/dashboard3.js"></script>
     <script src="~/dist/js/pages/dashboard2.js"></script>
     <script src="~/dist/js/pages/dashboard.js"></script>
+    <script src="~/js/i18n.js"></script>
+    <script>
+        $(function () {
+            if (window.i18n) {
+                i18n.init('@Url.Content("~/json/")');
+            }
+        });
+    </script>
 </body>
 </html>
