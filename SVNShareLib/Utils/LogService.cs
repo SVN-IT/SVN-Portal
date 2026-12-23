@@ -166,7 +166,8 @@ namespace SVNShareLib.Utils
             VerifyErpPrices,
             RejectPO,
             NetsuitePOLogInfo,
-            POTransactionState
+            POTransactionState,
+            SyncWOToViindoo
         }
 
         public enum LogType

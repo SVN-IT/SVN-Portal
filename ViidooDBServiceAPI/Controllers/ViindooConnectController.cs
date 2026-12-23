@@ -3511,6 +3511,423 @@ namespace ViidooDBServiceAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// Tạo lệnh sản xuất Draft (mrp.production) trên Viindoo từ NetSuite Work Order.
+        /// - Chống trùng theo x_erp_wo_number (nếu đã có -> trả lại MO cũ).
+        /// - Nếu không tìm thấy SKU trên Viindoo -> trả lỗi dừng lại.
+        /// - Tự tìm BOM active theo SKU (không ghi đè move_raw_ids).
+        /// </summary>
+        [Route("CreateManufacturingOrder")]
+        [HttpPost]
+        public async Task<BODataProcessResult> CreateManufacturingOrder([FromBody] CreateManufacturingOrderRequest dataRequest)
+        {
+            var result = new BODataProcessResult();
+
+            if (dataRequest == null)
+            {
+                result.OK = false;
+                result.Message = "Request body rỗng.";
+                return result;
+            }
+            if (string.IsNullOrWhiteSpace(dataRequest.ErpWoNumber))
+            {
+                result.OK = false;
+                result.Message = "Thiếu ErpWoNumber.";
+                return result;
+            }
+            if (string.IsNullOrWhiteSpace(dataRequest.ItemCode))
+            {
+                result.OK = false;
+                result.Message = "Thiếu ItemCode (mã SKU thành phẩm).";
+                return result;
+            }
+            if (dataRequest.Quantity <= 0)
+            {
+                result.OK = false;
+                result.Message = "Quantity phải lớn hơn 0.";
+                return result;
+            }
+
+            if (!TryNormalizeOdooDateTime(dataRequest.ScheduledDate, out string? scheduledDateUtc, out string? scheduledDateErr))
+            {
+                result.OK = false;
+                result.Message = $"ScheduledDate không hợp lệ: {scheduledDateErr}";
+                return result;
+            }
+            if (!TryNormalizeOdooDateTime(dataRequest.DeadlineDate, out string? deadlineDateUtc, out string? deadlineDateErr))
+            {
+                result.OK = false;
+                result.Message = $"DeadlineDate không hợp lệ: {deadlineDateErr}";
+                return result;
+            }
+
+            string erpWoNumber = dataRequest.ErpWoNumber.Trim();
+            string? erpWoInternalId = string.IsNullOrWhiteSpace(dataRequest.ErpWoInternalId) ? null : dataRequest.ErpWoInternalId.Trim();
+            string itemCode = dataRequest.ItemCode.Trim();
+            string? poNumber = string.IsNullOrWhiteSpace(dataRequest.PoNumber) ? null : dataRequest.PoNumber.Trim();
+            string? origin = string.IsNullOrWhiteSpace(dataRequest.Source) ? null : dataRequest.Source.Trim();
+            int companyId = dataRequest.CompanyId > 0 ? dataRequest.CompanyId : 1;
+            string createdBy = string.IsNullOrWhiteSpace(dataRequest.CreatedBy) ? "System" : dataRequest.CreatedBy.Trim();
+            string syncTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+            void WriteSyncLog(LogService.LogType logType, string content)
+            {
+                try
+                {
+                    var logger = new LogService(svnDBConfig.ConnectionString);
+                    logger.Log(LogService.LogApp.SVNAPI, LogService.LogAction.SyncWOToViindoo, logType, content, createdBy);
+                }
+                catch { }
+            }
+
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    if (attempt > 0 || string.IsNullOrWhiteSpace(dbConfig.SessionID) || dbConfig.UserID == 0)
+                    {
+                        var loginResult = await odooAPIService.LoginAsync();
+                        if (!loginResult.OK)
+                        {
+                            return loginResult;
+                        }
+                        dbConfig.SessionID = loginResult.DataType;
+                        dbConfig.UserID = loginResult.UserID;
+                    }
+
+                    // 1. Chống tạo trùng theo x_erp_wo_number
+                    var existingMo = await odooAPIService.FindManufacturingOrderByErpWoAsync(erpWoNumber, companyId, dbConfig.UserID, dbConfig.SessionID);
+                    if (existingMo != null)
+                    {
+                        var existingResult = new CreateManufacturingOrderResult
+                        {
+                            MoId = existingMo["id"]?.Value<int>() ?? 0,
+                            MoName = existingMo["name"]?.ToString() ?? string.Empty,
+                            State = existingMo["state"]?.ToString() ?? string.Empty,
+                            AlreadyExisted = true,
+                            ErpWoNumber = erpWoNumber,
+                            ErpWoInternalId = existingMo["x_erp_wo_internal_id"]?.Type == JTokenType.Boolean
+                                ? erpWoInternalId
+                                : existingMo["x_erp_wo_internal_id"]?.ToString(),
+                            BomId = ParseOdooField(existingMo["bom_id"])
+                        };
+
+                        result.OK = true;
+                        result.Message = $"Lệnh sản xuất cho ERP WO '{erpWoNumber}' đã tồn tại trên Viindoo: {existingResult.MoName}";
+                        result.Content = existingResult;
+                        WriteSyncLog(
+                            LogService.LogType.Warning,
+                            $"Đã tồn tại | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} (ID: {erpWoInternalId ?? "N/A"}) | SKU: {itemCode} | Qty: {dataRequest.Quantity} | Viindoo MO: {existingResult.MoName} (ID: {existingResult.MoId}, State: {existingResult.State})"
+                        );
+                        return result;
+                    }
+
+                    // 2. Tìm sản phẩm theo mã SKU (default_code); thiếu thì báo lỗi dừng lại
+                    var product = await odooAPIService.FindProductVariantByCodeAsync(itemCode, companyId, dbConfig.UserID, dbConfig.SessionID);
+                    if (product == null)
+                    {
+                        result.OK = false;
+                        result.Message = $"Không tìm thấy sản phẩm SKU '{itemCode}' trên Viindoo.";
+                        WriteSyncLog(
+                            LogService.LogType.Error,
+                            $"Thiếu SKU | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} (ID: {erpWoInternalId ?? "N/A"}) | SKU: {itemCode} | Qty: {dataRequest.Quantity} | Error: {result.Message}"
+                        );
+                        return result;
+                    }
+
+                    // 3. Tự tìm BOM active theo SKU
+                    int? bomId = await odooAPIService.FindActiveBomIdAsync(product.Value.productId, product.Value.productTmplId, companyId, dbConfig.UserID, dbConfig.SessionID);
+
+                    // 4. Tạo mới MO ở trạng thái Draft
+                    var created = await odooAPIService.CreateManufacturingOrderAsync(
+                        erpWoNumber: erpWoNumber,
+                        erpWoInternalId: erpWoInternalId,
+                        productId: product.Value.productId,
+                        uomId: product.Value.uomId,
+                        quantity: dataRequest.Quantity,
+                        bomId: bomId,
+                        datePlannedStart: scheduledDateUtc,
+                        dateDeadline: deadlineDateUtc,
+                        poNumber: poNumber,
+                        origin: origin,
+                        companyId: companyId,
+                        uid: dbConfig.UserID,
+                        sessionId: dbConfig.SessionID);
+
+                    result.OK = true;
+                    result.Message = $"Tạo lệnh sản xuất Draft thành công: {created.moName}";
+                    result.Content = new CreateManufacturingOrderResult
+                    {
+                        MoId = created.moId,
+                        MoName = created.moName,
+                        State = created.state,
+                        AlreadyExisted = false,
+                        ErpWoNumber = erpWoNumber,
+                        ErpWoInternalId = erpWoInternalId,
+                        BomId = created.bomId
+                    };
+                    WriteSyncLog(
+                        LogService.LogType.Info,
+                        $"Tạo MO thành công | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} (ID: {erpWoInternalId ?? "N/A"}) | SKU: {itemCode} | Qty: {dataRequest.Quantity} | Viindoo MO: {created.moName} (ID: {created.moId}, State: {created.state}, BOM: {created.bomId?.ToString() ?? "N/A"})"
+                    );
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    if (attempt == 0 && !string.IsNullOrWhiteSpace(ex.Message) && ex.Message.Contains("Odoo Session Expired"))
+                    {
+                        continue;
+                    }
+
+                    result.OK = false;
+                    result.Message = ex.Message;
+                    WriteSyncLog(
+                        LogService.LogType.Error,
+                        $"Lỗi ngoại lệ | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} (ID: {erpWoInternalId ?? "N/A"}) | SKU: {itemCode} | Qty: {dataRequest.Quantity} | Error: {ex.Message}"
+                    );
+                    return result;
+                }
+            }
+
+            result.OK = false;
+            result.Message = "Không thể tạo lệnh sản xuất sau khi đăng nhập lại Viindoo.";
+            return result;
+        }
+
+        /// <summary>
+        /// Xác nhận lệnh sản xuất (draft -> confirmed) trên Viindoo.
+        /// Có thể truyền moId trực tiếp hoặc erpWoNumber.
+        /// </summary>
+        [Route("ConfirmManufacturingOrder")]
+        [HttpPost]
+        public async Task<BODataProcessResult> ConfirmManufacturingOrder([FromBody] ConfirmManufacturingOrderRequest dataRequest)
+        {
+            var result = new BODataProcessResult();
+
+            if (dataRequest == null || ((!dataRequest.MoId.HasValue || dataRequest.MoId.Value <= 0) && string.IsNullOrWhiteSpace(dataRequest.ErpWoNumber)))
+            {
+                result.OK = false;
+                result.Message = "Cần cung cấp MoId hoặc ErpWoNumber.";
+                return result;
+            }
+
+            int companyId = dataRequest.CompanyId > 0 ? dataRequest.CompanyId : 1;
+            string erpWoNumber = dataRequest.ErpWoNumber?.Trim() ?? string.Empty;
+            string createdBy = string.IsNullOrWhiteSpace(dataRequest.CreatedBy) ? "System" : dataRequest.CreatedBy.Trim();
+            string syncTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+            void WriteSyncLog(LogService.LogType logType, string content)
+            {
+                try
+                {
+                    var logger = new LogService(svnDBConfig.ConnectionString);
+                    logger.Log(LogService.LogApp.SVNAPI, LogService.LogAction.SyncWOToViindoo, logType, content, createdBy);
+                }
+                catch { }
+            }
+
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    if (attempt > 0 || string.IsNullOrWhiteSpace(dbConfig.SessionID) || dbConfig.UserID == 0)
+                    {
+                        var loginResult = await odooAPIService.LoginAsync();
+                        if (!loginResult.OK)
+                        {
+                            return loginResult;
+                        }
+                        dbConfig.SessionID = loginResult.DataType;
+                        dbConfig.UserID = loginResult.UserID;
+                    }
+
+                    int moId = dataRequest.MoId ?? 0;
+                    string currentName = string.Empty;
+                    string currentState = string.Empty;
+
+                    if (moId <= 0 && !string.IsNullOrWhiteSpace(erpWoNumber))
+                    {
+                        var existingMo = await odooAPIService.FindManufacturingOrderByErpWoAsync(erpWoNumber, companyId, dbConfig.UserID, dbConfig.SessionID);
+                        if (existingMo == null)
+                        {
+                            result.OK = false;
+                            result.Message = $"Không tìm thấy lệnh sản xuất cho ERP WO '{erpWoNumber}' trên Viindoo.";
+                            WriteSyncLog(LogService.LogType.Error, $"Confirm thất bại | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} | Error: {result.Message}");
+                            return result;
+                        }
+                        moId = existingMo["id"]?.Value<int>() ?? 0;
+                        currentName = existingMo["name"]?.ToString() ?? string.Empty;
+                        currentState = existingMo["state"]?.ToString() ?? string.Empty;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(erpWoNumber))
+                    {
+                        var existingMo = await odooAPIService.FindManufacturingOrderByErpWoAsync(erpWoNumber, companyId, dbConfig.UserID, dbConfig.SessionID);
+                        if (existingMo != null && (existingMo["id"]?.Value<int>() ?? 0) == moId)
+                        {
+                            currentName = existingMo["name"]?.ToString() ?? string.Empty;
+                            currentState = existingMo["state"]?.ToString() ?? string.Empty;
+                        }
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(currentState) && currentState != "draft")
+                    {
+                        result.OK = true;
+                        result.Message = $"Lệnh sản xuất {currentName} không ở trạng thái draft (hiện tại: {currentState}).";
+                        result.Content = new CreateManufacturingOrderResult
+                        {
+                            MoId = moId,
+                            MoName = currentName,
+                            State = currentState,
+                            AlreadyExisted = true,
+                            ErpWoNumber = erpWoNumber
+                        };
+                        WriteSyncLog(LogService.LogType.Warning, $"Confirm bỏ qua | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} | Viindoo MO: {currentName} (ID: {moId}, State: {currentState})");
+                        return result;
+                    }
+
+                    var confirmed = await odooAPIService.ConfirmManufacturingOrderAsync(moId, companyId, dbConfig.UserID, dbConfig.SessionID);
+                    result.OK = true;
+                    result.Message = $"Xác nhận lệnh sản xuất thành công: {confirmed.moName} ({confirmed.state})";
+                    result.Content = new CreateManufacturingOrderResult
+                    {
+                        MoId = confirmed.moId,
+                        MoName = confirmed.moName,
+                        State = confirmed.state,
+                        AlreadyExisted = false,
+                        ErpWoNumber = erpWoNumber
+                    };
+                    WriteSyncLog(
+                        LogService.LogType.Info,
+                        $"Confirm MO thành công | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} | Viindoo MO: {confirmed.moName} (ID: {confirmed.moId}, State: {confirmed.state})"
+                    );
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    if (attempt == 0 && !string.IsNullOrWhiteSpace(ex.Message) && ex.Message.Contains("Odoo Session Expired"))
+                    {
+                        continue;
+                    }
+
+                    result.OK = false;
+                    result.Message = ex.Message;
+                    WriteSyncLog(
+                        LogService.LogType.Error,
+                        $"Confirm lỗi ngoại lệ | Time: {syncTime} | User: {createdBy} | ERP WO: {erpWoNumber} | MO ID: {dataRequest.MoId?.ToString() ?? "N/A"} | Error: {ex.Message}"
+                    );
+                    return result;
+                }
+            }
+
+            result.OK = false;
+            result.Message = "Không thể xác nhận lệnh sản xuất sau khi đăng nhập lại Viindoo.";
+            return result;
+        }
+
+        /// <summary>
+        /// Lấy trạng thái MO trên Viindoo cho nhiều ERP WO cùng lúc (để hiển thị lên WO Sync Workbench).
+        /// </summary>
+        [Route("GetManufacturingOrderStates")]
+        [HttpPost]
+        public async Task<BODataProcessResult> GetManufacturingOrderStates([FromBody] GetManufacturingOrderStatesRequest dataRequest)
+        {
+            var result = new BODataProcessResult();
+            var list = dataRequest?.ErpWoNumbers?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct()
+                .ToList() ?? new List<string>();
+
+            if (list.Count == 0)
+            {
+                result.OK = true;
+                result.Message = "Không có mã ERP WO để kiểm tra.";
+                result.Content = new List<CreateManufacturingOrderResult>();
+                return result;
+            }
+
+            int companyId = (dataRequest != null && dataRequest.CompanyId > 0) ? dataRequest.CompanyId : 1;
+
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    if (attempt > 0 || string.IsNullOrWhiteSpace(dbConfig.SessionID) || dbConfig.UserID == 0)
+                    {
+                        var loginResult = await odooAPIService.LoginAsync();
+                        if (!loginResult.OK)
+                        {
+                            return loginResult;
+                        }
+                        dbConfig.SessionID = loginResult.DataType;
+                        dbConfig.UserID = loginResult.UserID;
+                    }
+
+                    var mos = await odooAPIService.GetManufacturingOrdersByErpWosAsync(list, companyId, dbConfig.UserID, dbConfig.SessionID);
+                    // Giữ bản ghi đầu tiên (id asc, tương ứng MO gốc hoặc -001) cho mỗi erpWoNumber
+                    var map = new Dictionary<string, CreateManufacturingOrderResult>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var mo in mos)
+                    {
+                        string erpWo = mo["x_erp_wo_number"]?.ToString() ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(erpWo) || map.ContainsKey(erpWo))
+                            continue;
+
+                        map[erpWo] = new CreateManufacturingOrderResult
+                        {
+                            MoId = mo["id"]?.Value<int>() ?? 0,
+                            MoName = mo["name"]?.ToString() ?? string.Empty,
+                            State = mo["state"]?.ToString() ?? string.Empty,
+                            AlreadyExisted = true,
+                            ErpWoNumber = erpWo,
+                            ErpWoInternalId = mo["x_erp_wo_internal_id"]?.Type == JTokenType.Boolean
+                                ? null
+                                : mo["x_erp_wo_internal_id"]?.ToString(),
+                            BomId = ParseOdooField(mo["bom_id"])
+                        };
+                    }
+
+                    result.OK = true;
+                    result.Message = $"Tìm thấy {map.Count}/{list.Count} lệnh sản xuất trên Viindoo.";
+                    result.Content = map.Values.ToList();
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    if (attempt == 0 && !string.IsNullOrWhiteSpace(ex.Message) && ex.Message.Contains("Odoo Session Expired"))
+                    {
+                        continue;
+                    }
+
+                    result.OK = false;
+                    result.Message = ex.Message;
+                    return result;
+                }
+            }
+
+            result.OK = false;
+            result.Message = "Không thể lấy trạng thái lệnh sản xuất sau khi đăng nhập lại Viindoo.";
+            return result;
+        }
+
+        // Helper chuẩn hóa chuỗi ngày sang định dạng Odoo UTC "yyyy-MM-dd HH:mm:ss"
+        private static bool TryNormalizeOdooDateTime(string? rawDate, out string? odooDateTime, out string? errorMessage)
+        {
+            odooDateTime = null;
+            errorMessage = null;
+
+            if (string.IsNullOrWhiteSpace(rawDate))
+                return true;
+
+            if (DateTimeOffset.TryParse(rawDate.Trim(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeLocal, out var dto))
+            {
+                odooDateTime = dto.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss");
+                return true;
+            }
+
+            errorMessage = $"Không đọc được giá trị ngày '{rawDate}'.";
+            return false;
+        }
+
         // Helper xử lý ID (Many2one / Int)
         private static int? ParseOdooField(Newtonsoft.Json.Linq.JToken token)
         {
@@ -3532,5 +3949,44 @@ namespace ViidooDBServiceAPI.Controllers
             return (DateTime?)token;
         }
         #endregion
+    }
+
+    public class CreateManufacturingOrderRequest
+    {
+        public string ErpWoNumber { get; set; } = string.Empty;
+        public string? ErpWoInternalId { get; set; }
+        public string ItemCode { get; set; } = string.Empty;
+        public decimal Quantity { get; set; }
+        public string? ScheduledDate { get; set; }
+        public string? DeadlineDate { get; set; }
+        public string? PoNumber { get; set; }
+        public string? Source { get; set; }
+        public int CompanyId { get; set; } = 1;
+        public string? CreatedBy { get; set; }
+    }
+
+    public class CreateManufacturingOrderResult
+    {
+        public int MoId { get; set; }
+        public string MoName { get; set; } = string.Empty;
+        public string State { get; set; } = string.Empty;
+        public bool AlreadyExisted { get; set; }
+        public string ErpWoNumber { get; set; } = string.Empty;
+        public string? ErpWoInternalId { get; set; }
+        public int? BomId { get; set; }
+    }
+
+    public class ConfirmManufacturingOrderRequest
+    {
+        public int? MoId { get; set; }
+        public string? ErpWoNumber { get; set; }
+        public int CompanyId { get; set; } = 1;
+        public string? CreatedBy { get; set; }
+    }
+
+    public class GetManufacturingOrderStatesRequest
+    {
+        public List<string> ErpWoNumbers { get; set; } = new List<string>();
+        public int CompanyId { get; set; } = 1;
     }
 }

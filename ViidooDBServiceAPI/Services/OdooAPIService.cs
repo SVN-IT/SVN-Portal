@@ -4632,5 +4632,536 @@ namespace ViidooDBServiceAPI.Services
             }
         }
         #endregion
+
+        #region Tạo lệnh sản xuất (MO) từ NetSuite WO
+
+        /// <summary>
+        /// Tìm lệnh sản xuất (mrp.production) theo x_erp_wo_number để chống tạo trùng.
+        /// </summary>
+        public async Task<JObject?> FindManufacturingOrderByErpWoAsync(string erpWoNumber, int companyId, int uid, string sessionId)
+        {
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Cookie", $"session_id={sessionId}");
+                var payload = new
+                {
+                    id = 210,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.production",
+                        method = "search_read",
+                        args = new object[] { },
+                        kwargs = new
+                        {
+                            domain = new object[]
+                            {
+                                new object[] { "x_erp_wo_number", "=", erpWoNumber },
+                                new object[] { "company_id", "=", companyId }
+                            },
+                            fields = new string[] { "id", "name", "state", "x_erp_wo_number", "x_erp_wo_internal_id", "bom_id" },
+                            order = "id asc",
+                            limit = 1,
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var content = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(payload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var response = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.production/search_read", content);
+                var responseString = await response.Content.ReadAsStringAsync();
+
+                var json = JObject.Parse(responseString);
+                if (json["error"] != null)
+                {
+                    throw new Exception($"FindManufacturingOrderByErpWoAsync - {json["error"]["code"]} - {json["error"]["message"]} - {json["error"]["data"]}");
+                }
+
+                var resultArray = json["result"] as JArray;
+                if (resultArray == null || resultArray.Count == 0)
+                    return null;
+
+                return resultArray[0] as JObject;
+            }
+        }
+
+        /// <summary>
+        /// Tìm biến thể sản phẩm (product.product) theo mã SKU (default_code).
+        /// </summary>
+        public async Task<(int productId, int productTmplId, int uomId, string displayName)?> FindProductVariantByCodeAsync(string itemCode, int companyId, int uid, string sessionId)
+        {
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Cookie", $"session_id={sessionId}");
+                var payload = new
+                {
+                    id = 211,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "product.product",
+                        method = "search_read",
+                        args = new object[] { },
+                        kwargs = new
+                        {
+                            domain = new object[]
+                            {
+                                new object[] { "default_code", "=", itemCode },
+                                new object[] { "active", "=", true }
+                            },
+                            fields = new string[] { "id", "product_tmpl_id", "uom_id", "display_name" },
+                            limit = 1,
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var content = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(payload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var response = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/product.product/search_read", content);
+                var responseString = await response.Content.ReadAsStringAsync();
+
+                var json = JObject.Parse(responseString);
+                if (json["error"] != null)
+                {
+                    throw new Exception($"FindProductVariantByCodeAsync - {json["error"]["code"]} - {json["error"]["message"]} - {json["error"]["data"]}");
+                }
+
+                var resultArray = json["result"] as JArray;
+                if (resultArray == null || resultArray.Count == 0)
+                    return null;
+
+                var item = (JObject)resultArray[0];
+                int productId = item["id"]?.Value<int>() ?? 0;
+                int productTmplId = item["product_tmpl_id"] is JArray tmplArr && tmplArr.Count > 0 ? tmplArr[0].Value<int>() : 0;
+                int uomId = item["uom_id"] is JArray uomArr && uomArr.Count > 0 ? uomArr[0].Value<int>() : 0;
+                string displayName = item["display_name"]?.ToString() ?? itemCode;
+
+                if (productId == 0 || uomId == 0)
+                    return null;
+
+                return (productId, productTmplId, uomId, displayName);
+            }
+        }
+
+        /// <summary>
+        /// Tìm BOM đang hoạt động (mrp.bom, type = normal) cho sản phẩm.
+        /// </summary>
+        public async Task<int?> FindActiveBomIdAsync(int productId, int productTmplId, int companyId, int uid, string sessionId)
+        {
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Cookie", $"session_id={sessionId}");
+                var payload = new
+                {
+                    id = 212,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.bom",
+                        method = "search_read",
+                        args = new object[] { },
+                        kwargs = new
+                        {
+                            domain = new object[]
+                            {
+                                "&",
+                                "&",
+                                new object[] { "active", "=", true },
+                                new object[] { "type", "=", "normal" },
+                                "&",
+                                new object[] { "company_id", "in", new object[] { companyId, false } },
+                                "|",
+                                new object[] { "product_id", "=", productId },
+                                new object[] { "product_tmpl_id", "=", productTmplId }
+                            },
+                            fields = new string[] { "id", "product_id", "sequence" },
+                            order = "sequence asc, id desc",
+                            limit = 10,
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var content = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(payload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var response = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.bom/search_read", content);
+                var responseString = await response.Content.ReadAsStringAsync();
+
+                var json = JObject.Parse(responseString);
+                if (json["error"] != null)
+                {
+                    throw new Exception($"FindActiveBomIdAsync - {json["error"]["code"]} - {json["error"]["message"]} - {json["error"]["data"]}");
+                }
+
+                var resultArray = json["result"] as JArray;
+                if (resultArray == null || resultArray.Count == 0)
+                    return null;
+
+                // Ưu tiên BOM khớp chính xác product_id, sau đó mới đến BOM cấp template (product_id = false)
+                foreach (var token in resultArray)
+                {
+                    if (token is JObject bom && bom["product_id"] is JArray pArr && pArr.Count > 0 && pArr[0].Value<int>() == productId)
+                        return bom["id"]?.Value<int>();
+                }
+                foreach (var token in resultArray)
+                {
+                    if (token is JObject bom && (bom["product_id"] == null || bom["product_id"].Type == JTokenType.Boolean))
+                        return bom["id"]?.Value<int>();
+                }
+
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Tạo mới mrp.production ở trạng thái Draft (không tự Confirm, để Viindoo tự lấy NVL theo BOM).
+        /// </summary>
+        public async Task<(int moId, string moName, string state, int? bomId)> CreateManufacturingOrderAsync(
+            string erpWoNumber,
+            string? erpWoInternalId,
+            int productId,
+            int uomId,
+            decimal quantity,
+            int? bomId,
+            string? datePlannedStart,
+            string? dateDeadline,
+            string? poNumber,
+            string? origin,
+            int companyId,
+            int uid,
+            string sessionId)
+        {
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Cookie", $"session_id={sessionId}");
+
+                var vals = new Dictionary<string, object>
+                {
+                    ["product_id"] = productId,
+                    ["product_qty"] = quantity,
+                    ["product_uom_id"] = uomId,
+                    ["company_id"] = companyId,
+                    ["x_erp_wo_number"] = erpWoNumber
+                };
+
+                if (!string.IsNullOrWhiteSpace(erpWoInternalId))
+                    vals["x_erp_wo_internal_id"] = erpWoInternalId;
+                if (bomId.HasValue && bomId.Value > 0)
+                    vals["bom_id"] = bomId.Value;
+                if (!string.IsNullOrWhiteSpace(datePlannedStart))
+                    vals["date_planned_start"] = datePlannedStart;
+                if (!string.IsNullOrWhiteSpace(dateDeadline))
+                    vals["date_deadline"] = dateDeadline;
+                if (!string.IsNullOrWhiteSpace(poNumber))
+                    vals["x_informationpallet"] = poNumber;
+                if (!string.IsNullOrWhiteSpace(origin))
+                    vals["origin"] = origin;
+
+                var createPayload = new
+                {
+                    id = 213,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.production",
+                        method = "create",
+                        args = new object[] { vals },
+                        kwargs = new
+                        {
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var createContent = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(createPayload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var createResponse = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.production/create", createContent);
+                var createResponseString = await createResponse.Content.ReadAsStringAsync();
+
+                var createJson = JObject.Parse(createResponseString);
+                if (createJson["error"] != null)
+                {
+                    throw new Exception($"CreateManufacturingOrderAsync (create) - {createJson["error"]["code"]} - {createJson["error"]["message"]} - {createJson["error"]["data"]}");
+                }
+
+                int moId = createJson["result"]?.Value<int>() ?? 0;
+                if (moId <= 0)
+                {
+                    throw new Exception($"CreateManufacturingOrderAsync - Không nhận được ID lệnh sản xuất mới từ Viindoo: {createResponseString}");
+                }
+
+                // Đọc lại thông tin lệnh vừa tạo để lấy mã MO tự sinh (VD: NM/MO/06982)
+                var readPayload = new
+                {
+                    id = 214,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.production",
+                        method = "read",
+                        args = new object[] { new int[] { moId }, new string[] { "id", "name", "state", "bom_id" } },
+                        kwargs = new
+                        {
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var readContent = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(readPayload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var readResponse = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.production/read", readContent);
+                var readResponseString = await readResponse.Content.ReadAsStringAsync();
+
+                var readJson = JObject.Parse(readResponseString);
+                if (readJson["error"] != null)
+                {
+                    return (moId, string.Empty, "draft", bomId);
+                }
+
+                var readArr = readJson["result"] as JArray;
+                if (readArr == null || readArr.Count == 0)
+                {
+                    return (moId, string.Empty, "draft", bomId);
+                }
+
+                var moObj = (JObject)readArr[0];
+                string moName = moObj["name"]?.ToString() ?? string.Empty;
+                string state = moObj["state"]?.ToString() ?? "draft";
+                int? createdBomId = moObj["bom_id"] is JArray bArr && bArr.Count > 0 ? bArr[0].Value<int>() : bomId;
+
+                return (moId, moName, state, createdBomId);
+            }
+        }
+
+        /// <summary>
+        /// Xác nhận lệnh sản xuất (draft -> confirmed) trên Viindoo qua mrp.production/action_confirm.
+        /// </summary>
+        public async Task<(int moId, string moName, string state)> ConfirmManufacturingOrderAsync(int moId, int companyId, int uid, string sessionId)
+        {
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Cookie", $"session_id={sessionId}");
+
+                var confirmPayload = new
+                {
+                    id = 215,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.production",
+                        method = "action_confirm",
+                        args = new object[] { new int[] { moId } },
+                        kwargs = new
+                        {
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var confirmContent = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(confirmPayload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var confirmResponse = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.production/action_confirm", confirmContent);
+                var confirmResponseString = await confirmResponse.Content.ReadAsStringAsync();
+
+                var confirmJson = JObject.Parse(confirmResponseString);
+                if (confirmJson["error"] != null)
+                {
+                    throw new Exception($"ConfirmManufacturingOrderAsync - {confirmJson["error"]["code"]} - {confirmJson["error"]["message"]} - {confirmJson["error"]["data"]}");
+                }
+
+                // Đọc lại trạng thái thực tế sau khi xác nhận
+                var readPayload = new
+                {
+                    id = 216,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.production",
+                        method = "read",
+                        args = new object[] { new int[] { moId }, new string[] { "id", "name", "state" } },
+                        kwargs = new
+                        {
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var readContent = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(readPayload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var readResponse = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.production/read", readContent);
+                var readResponseString = await readResponse.Content.ReadAsStringAsync();
+
+                var readJson = JObject.Parse(readResponseString);
+                if (readJson["error"] != null)
+                {
+                    return (moId, string.Empty, "confirmed");
+                }
+
+                var readArr = readJson["result"] as JArray;
+                if (readArr == null || readArr.Count == 0)
+                {
+                    return (moId, string.Empty, "confirmed");
+                }
+
+                var moObj = (JObject)readArr[0];
+                return (
+                    moId,
+                    moObj["name"]?.ToString() ?? string.Empty,
+                    moObj["state"]?.ToString() ?? "confirmed"
+                );
+            }
+        }
+
+        /// <summary>
+        /// Lấy trạng thái MO trên Viindoo hàng loạt theo danh sách x_erp_wo_number.
+        /// </summary>
+        public async Task<List<JObject>> GetManufacturingOrdersByErpWosAsync(List<string> erpWoNumbers, int companyId, int uid, string sessionId)
+        {
+            var results = new List<JObject>();
+            if (erpWoNumbers == null || erpWoNumbers.Count == 0)
+                return results;
+
+            using (var client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("Cookie", $"session_id={sessionId}");
+
+                var payload = new
+                {
+                    id = 217,
+                    jsonrpc = "2.0",
+                    method = "call",
+                    @params = new
+                    {
+                        model = "mrp.production",
+                        method = "search_read",
+                        args = new object[] { },
+                        kwargs = new
+                        {
+                            domain = new object[]
+                            {
+                                new object[] { "x_erp_wo_number", "in", erpWoNumbers },
+                                new object[] { "company_id", "=", companyId }
+                            },
+                            fields = new string[] { "id", "name", "state", "x_erp_wo_number", "x_erp_wo_internal_id", "bom_id" },
+                            order = "id asc",
+                            limit = 1000,
+                            context = new
+                            {
+                                lang = "vi_VN",
+                                tz = "Asia/Ho_Chi_Minh",
+                                uid = uid,
+                                allowed_company_ids = new int[] { companyId },
+                                default_company_id = companyId
+                            }
+                        }
+                    }
+                };
+
+                var content = new StringContent(
+                    Newtonsoft.Json.JsonConvert.SerializeObject(payload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+                var response = await client.PostAsync($"{dbConfig.ServerUrl}/web/dataset/call_kw/mrp.production/search_read", content);
+                var responseString = await response.Content.ReadAsStringAsync();
+
+                var json = JObject.Parse(responseString);
+                if (json["error"] != null)
+                {
+                    throw new Exception($"GetManufacturingOrdersByErpWosAsync - {json["error"]["code"]} - {json["error"]["message"]} - {json["error"]["data"]}");
+                }
+
+                var resultArray = json["result"] as JArray;
+                if (resultArray == null)
+                    return results;
+
+                foreach (var token in resultArray)
+                {
+                    if (token is JObject obj)
+                        results.Add(obj);
+                }
+                return results;
+            }
+        }
+        #endregion
     }
 }
