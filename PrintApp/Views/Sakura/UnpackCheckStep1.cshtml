@@ -1,0 +1,475 @@
+@{
+    ViewData["Title"] = "Step 1 - Unbox Pallet — Sakura";
+    ViewData["UnpackStep"] = 1;
+}
+
+@await Html.PartialAsync("_UnpackCheckStyles")
+@await Html.PartialAsync("_LangSwitcher")
+@await Html.PartialAsync("_UserBadge")
+@await Html.PartialAsync("_UnpackCheckNav")
+
+<div class="uc-page">
+
+    <header class="uc-header">
+        <h1 data-i18n="unpackCheck.tab3">Step 1 - Unbox Pallet</h1>
+        <div class="uc-badge">SAKURA</div>
+    </header>
+
+    <div class="uc-layout">
+     <div class="uc-left">
+
+      <div class="t-section" id="t3PalPrinterConfigSection">
+          <div class="printer-config-header">
+              <div class="printer-config-title-row">
+                  <span class="label-text" data-i18n="unpackCheck.palletPrinterSection">Pallet Printer Configuration</span>
+                  <span class="hr-line"></span>
+                  <button type="button" class="snl-collapse-btn" id="t3PalBtnTogglePrinterConfig" data-i18n-title="snlabel.printerConfigToggleTitle" title="Show/hide printer configuration" aria-expanded="false">
+                      <span id="t3PalPrinterConfigChevron">▾</span>
+                  </button>
+              </div>
+              <div class="node-indicator">
+                  <div class="node-dot" id="t3PalNodeDot"></div>
+                  <span id="t3PalNodeTxt" data-i18n="snlabel.serviceChecking">Service …</span>
+              </div>
+          </div>
+          <div id="t3PalPrinterConfigBody" style="display:none;margin-top:18px">
+              <div class="mode-toggle" id="t3PalModeToggle">
+                  <label id="t3PalLblTcp" class="active"><span class="mode-icon">🌐</span><span>TCP / IP</span></label>
+                  <label id="t3PalLblUsb"><span class="mode-icon">🔌</span><span>USB</span></label>
+              </div>
+              <div id="t3PalTcpBlock">
+                  <div class="t-grid t-grid-2 printer-grid">
+                      <div class="t-field"><label data-i18n="snlabel.printerIp">Printer IP</label><input type="text" id="t3PalletPrinterIp" placeholder="192.168.1.100" /></div>
+                      <div class="t-field"><label data-i18n="snlabel.port">Port</label><input type="number" id="t3PalletPrinterPort" value="9100" /></div>
+                  </div>
+              </div>
+              <div id="t3PalUsbBlock" style="display:none">
+                  <div class="usb-row">
+                      <div class="t-field"><label data-i18n="snlabel.usbPrinter">USB Printer</label><select id="t3PalUsbSelect" disabled><option value="" data-i18n="snlabel.usbScanHint">— Click 🔄 to scan —</option></select></div>
+                      <button class="btn-icon" id="t3PalBtnRefreshUsb" type="button" data-i18n-title="snlabel.refreshUsbTitle" title="Rescan printers"><span data-i18n="snlabel.refreshUsb">🔄 Refresh</span></button>
+                  </div>
+                  <div class="usb-status" id="t3PalUsbStatus"></div>
+              </div>
+              <div class="t-grid t-grid-2" style="margin-top:16px">
+                  <div class="t-field"><label data-i18n="snlabel.copies">Copies</label><input type="number" id="t3PalletCopies" value="1" min="1" max="10" /></div>
+              </div>
+              <div class="t-actions" style="margin-top:14px">
+                  <button class="t-btn t-btn-ghost" id="t3BtnSavePalletPrinter" data-i18n="snlabel.save">Save</button>
+                  <span class="snl-inline-saved" id="t3PalletPrinterSavedHint" data-i18n="snlabel.savedHint">✓ Saved</span>
+                  <span class="snl-inline-error" id="t3PalletPrinterSaveError"></span>
+              </div>
+          </div>
+      </div>
+
+      <div class="t-section">
+          <div class="t-section-title" data-i18n="unpackCheck.tab3">Step 1 - Unbox Pallet</div>
+          <div class="t-section-hint" data-i18n="unpackCheck.palletUnboxHint">Unbox Pallet</div>
+
+          <div id="t3PalletLocked" class="t3-pallet-locked" style="display:none">
+              <span data-i18n="unpackCheck.palletNumberLabel">Pallet</span>
+              <span class="pill" id="t3PalletLockedValue"></span>
+              <button type="button" class="clear-btn" id="t3BtnClearPallet" data-i18n="unpackCheck.palletClearBtn">✕ Change</button>
+          </div>
+
+          <div class="uc-scan-field" id="t3PalletField">
+              <div class="t-field">
+                  <label data-i18n="unpackCheck.palletNumberLabel">Pallet Number</label>
+                  <input type="text" id="t3PalletNumber" autocomplete="off" autofocus data-i18n-placeholder="unpackCheck.palletNumberPlaceholder" placeholder="Scan Pallet Number…" />
+              </div>
+          </div>
+
+          <div class="uc-scan-field">
+              <div class="t-field">
+                  <label data-i18n="unpackCheck.cartonNumberLabel">Carton Number</label>
+                  <input type="text" id="t3CartonNumber" autocomplete="off" data-i18n-placeholder="unpackCheck.cartonNumberPlaceholder" placeholder="Scan Carton Number…" disabled />
+              </div>
+          </div>
+
+          <div class="t3-feedback" id="t3Feedback"></div>
+          <div class="t3-replace-warning" id="t3ReplaceWarning"></div>
+          <button type="button" class="uc-action-btn blue" id="t3BtnReprintPallet" data-i18n="unpackCheck.reprintPalletBtn" style="margin-top:8px">🖨 Reprint Pallet Label</button>
+      </div>
+
+     </div>
+     <div class="uc-right">
+      <div class="t-section">
+          <div class="t-section-title" style="display:flex;align-items:center;gap:8px">
+              <span data-i18n="unpackCheck.palletUnboxSection">Pallet Unbox</span>
+              <span id="t3ProgressPill" style="display:none;font-size:12px;font-weight:600;color:var(--gray-500)"></span>
+          </div>
+          <div id="t3CartonList" class="t3-carton-list" style="margin-top:14px">
+              <div class="t3-empty" data-i18n="unpackCheck.palletEmpty">No cartons scanned yet.</div>
+          </div>
+      </div>
+     </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:10px">
+        <a href="@Url.Content("~/sakura")" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">← Sakura Home</a>
+        <a href="@Url.Content("~/sakura/unpackcheck/history")" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">History →</a>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/i18next@23.10.1/i18next.min.js"></script>
+    <script src="~/js/sakura-i18n.js" asp-append-version="true"></script>
+    <script src="~/js/sakura-sound.js" asp-append-version="true"></script>
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+    const NODE_SERVICE = 'http://localhost:8021';
+
+    function t(key, fallback) { return window.SakuraI18n ? window.SakuraI18n.t(key) : (fallback || key); }
+    function fmt(key, fallback, params) {
+        let s = t(key, fallback);
+        Object.keys(params || {}).forEach(k => { s = s.split('{' + k + '}').join(params[k]); });
+        return s;
+    }
+    function escHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    // ── Drawer open/close ──
+    const $toggle = document.getElementById('btnCucDrawerToggle');
+    const $drawer = document.getElementById('cucDrawer');
+    const $overlay = document.getElementById('cucDrawerOverlay');
+    const $close = document.getElementById('btnCucDrawerClose');
+    function openDrawer() { $drawer.classList.add('open'); $overlay.classList.add('open'); $toggle.setAttribute('aria-expanded', 'true'); }
+    function closeDrawer() { $drawer.classList.remove('open'); $overlay.classList.remove('open'); $toggle.setAttribute('aria-expanded', 'false'); }
+    $toggle.addEventListener('click', () => $drawer.classList.contains('open') ? closeDrawer() : openDrawer());
+    $close.addEventListener('click', closeDrawer);
+    $overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+    // ── localStorage keys ──
+    const LS_PAL = {
+        ip: 'sakura_unpackcheck_pallet_ip',
+        port: 'sakura_unpackcheck_pallet_port',
+        copies: 'sakura_unpackcheck_pallet_copies',
+        saved: 'sakura_unpackcheck_pallet_printer_saved',
+        mode: 'sakura_unpackcheck_pallet_print_mode',
+        usbName: 'sakura_unpackcheck_pallet_usb_name'
+    };
+
+    let palPrintMode = 'tcp';
+    let bridgeOnline = false;
+
+    // ── Printer config collapse ──
+    document.getElementById('t3PalBtnTogglePrinterConfig').addEventListener('click', () => {
+        const body = document.getElementById('t3PalPrinterConfigBody');
+        const btn = document.getElementById('t3PalBtnTogglePrinterConfig');
+        const open = body.style.display === 'none';
+        body.style.display = open ? '' : 'none';
+        btn.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+    });
+
+    function setPalPrintMode(mode) {
+        palPrintMode = mode;
+        document.getElementById('t3PalLblTcp').classList.toggle('active', mode === 'tcp');
+        document.getElementById('t3PalLblUsb').classList.toggle('active', mode === 'usb');
+        document.getElementById('t3PalTcpBlock').style.display = mode === 'tcp' ? '' : 'none';
+        document.getElementById('t3PalUsbBlock').style.display = mode === 'usb' ? '' : 'none';
+        localStorage.setItem(LS_PAL.mode, mode);
+        if (mode === 'usb' && document.getElementById('t3PalUsbSelect').options.length <= 1) loadPalUsbPrinters();
+    }
+    document.getElementById('t3PalLblTcp').addEventListener('click', () => setPalPrintMode('tcp'));
+    document.getElementById('t3PalLblUsb').addEventListener('click', () => setPalPrintMode('usb'));
+
+    async function loadPalUsbPrinters() {
+        const $sel = document.getElementById('t3PalUsbSelect');
+        const $sta = document.getElementById('t3PalUsbStatus');
+        $sel.innerHTML = `<option value="">${t('snlabel.usbScanning', '⏳ Scanning…')}</option>`;
+        $sel.disabled = true; $sta.textContent = ''; $sta.className = 'usb-status';
+        try {
+            const r = await fetch(`${NODE_SERVICE}/usb-printers`, { signal: AbortSignal.timeout(6000) });
+            const data = await r.json();
+            if (!data.printers || data.printers.length === 0) {
+                $sel.innerHTML = `<option value="">${t('snlabel.usbNoPrinterFound', '— No printer found —')}</option>`;
+                $sta.textContent = t('snlabel.usbNoPrinterDetected', 'No USB printer detected.'); $sta.className = 'usb-status bad'; return;
+            }
+            const savedName = localStorage.getItem(LS_PAL.usbName);
+            $sel.innerHTML = `<option value="">${t('snlabel.usbSelectPrinter', '— Select printer —')}</option>` +
+                data.printers.map(pr => `<option value="${escHtml(pr)}">${escHtml(pr)}</option>`).join('');
+            $sel.disabled = false;
+            $sta.textContent = fmt('snlabel.usbFoundCount', '✓ Found {n} printer(s).', { n: data.printers.length }); $sta.className = 'usb-status ok';
+            if (savedName && data.printers.includes(savedName)) $sel.value = savedName;
+        } catch {
+            $sel.innerHTML = `<option value="">${t('snlabel.usbLoadError', '— Load error —')}</option>`;
+            $sta.textContent = t('snlabel.usbCannotConnect', 'Cannot connect to localhost:8021.'); $sta.className = 'usb-status bad';
+        }
+    }
+    document.getElementById('t3PalBtnRefreshUsb').addEventListener('click', () => {
+        document.getElementById('t3PalletPrinterSavedHint').classList.remove('show');
+        loadPalUsbPrinters();
+    });
+
+    function loadPalletPrinterConfig() {
+        const v = k => localStorage.getItem(k);
+        if (v(LS_PAL.ip)) document.getElementById('t3PalletPrinterIp').value = v(LS_PAL.ip);
+        if (v(LS_PAL.port)) document.getElementById('t3PalletPrinterPort').value = v(LS_PAL.port);
+        if (v(LS_PAL.copies)) document.getElementById('t3PalletCopies').value = v(LS_PAL.copies);
+        if (v(LS_PAL.saved) === '1') document.getElementById('t3PalletPrinterSavedHint').classList.add('show');
+        const savedMode = v(LS_PAL.mode);
+        if (savedMode && savedMode !== 'tcp') setPalPrintMode(savedMode);
+    }
+
+    document.getElementById('t3BtnSavePalletPrinter').addEventListener('click', () => {
+        const isUsb = palPrintMode === 'usb';
+        const $err = document.getElementById('t3PalletPrinterSaveError');
+        const $ok = document.getElementById('t3PalletPrinterSavedHint');
+        function showSaveError(msg) {
+            $err.textContent = msg; $err.classList.add('show'); $ok.classList.remove('show');
+            clearTimeout(showSaveError._t);
+            showSaveError._t = setTimeout(() => $err.classList.remove('show'), 3000);
+        }
+        if (!isUsb && !document.getElementById('t3PalletPrinterIp').value.trim()) {
+            showSaveError(t('snlabel.printerIpRequired', '⚠ Enter Printer IP first')); return;
+        }
+        if (isUsb && !document.getElementById('t3PalUsbSelect').value) {
+            showSaveError(t('snlabel.usbPrinterRequired', '⚠ Select a USB printer first')); return;
+        }
+        localStorage.setItem(LS_PAL.ip, document.getElementById('t3PalletPrinterIp').value.trim());
+        localStorage.setItem(LS_PAL.port, document.getElementById('t3PalletPrinterPort').value.trim());
+        localStorage.setItem(LS_PAL.copies, document.getElementById('t3PalletCopies').value.trim());
+        localStorage.setItem(LS_PAL.mode, palPrintMode);
+        localStorage.setItem(LS_PAL.usbName, document.getElementById('t3PalUsbSelect').value || '');
+        localStorage.setItem(LS_PAL.saved, '1');
+        $err.classList.remove('show'); $ok.classList.add('show');
+    });
+
+    // ── Bridge health check ──
+    async function checkNode() {
+        try {
+            const r = await fetch(`${NODE_SERVICE}/health`, { signal: AbortSignal.timeout(2500) });
+            if (r.ok) {
+                bridgeOnline = true;
+                document.getElementById('t3PalNodeDot').className = 'node-dot alive';
+                document.getElementById('t3PalNodeTxt').textContent = t('snlabel.bridgeOnline', 'Service — Online');
+                return;
+            }
+        } catch { /* offline */ }
+        bridgeOnline = false;
+        document.getElementById('t3PalNodeDot').className = 'node-dot dead';
+        document.getElementById('t3PalNodeTxt').textContent = t('snlabel.bridgeOffline', 'Service — Offline');
+    }
+    checkNode();
+    setInterval(checkNode, 8000);
+
+    // ── Send ZPL to pallet bridge ──
+    async function sendToPalletBridge(zpl, copies) {
+        for (let i = 0; i < copies; i++) {
+            if (palPrintMode === 'usb') {
+                const printerName = document.getElementById('t3PalUsbSelect').value;
+                const res = await fetch(`${NODE_SERVICE}/print-usb`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ zpl, printerName })
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || data.success === false) throw new Error((data && data.error) || t('snlabel.bridgeSendFailed', 'Failed to send print job to Local Bridge.'));
+            } else {
+                const ip = document.getElementById('t3PalletPrinterIp').value.trim();
+                const port = parseInt(document.getElementById('t3PalletPrinterPort').value) || 9100;
+                const res = await fetch(`${NODE_SERVICE}/print`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ zpl, printerIp: ip, printerPort: port })
+                });
+                if (!res.ok) throw new Error(t('snlabel.bridgeSendFailed', 'Failed to send print job to Local Bridge.'));
+            }
+        }
+    }
+
+    // ── DOM refs ──
+    const $palletField       = document.getElementById('t3PalletField');
+    const $palletInput       = document.getElementById('t3PalletNumber');
+    const $palletLocked      = document.getElementById('t3PalletLocked');
+    const $palletLockedValue = document.getElementById('t3PalletLockedValue');
+    const $btnClearPallet    = document.getElementById('t3BtnClearPallet');
+    const $cartonInput       = document.getElementById('t3CartonNumber');
+    const $feedback          = document.getElementById('t3Feedback');
+    const $cartonList        = document.getElementById('t3CartonList');
+    const $progressPill      = document.getElementById('t3ProgressPill');
+    const $replaceWarning    = document.getElementById('t3ReplaceWarning');
+    const $btnReprintPallet  = document.getElementById('t3BtnReprintPallet');
+    const $palCopies         = document.getElementById('t3PalletCopies');
+
+    let currentPallet = '';
+    let t3Busy = false;
+
+    function showFeedback(type, msg) {
+        $feedback.textContent = msg;
+        $feedback.className = 't3-feedback ' + type;
+        clearTimeout(showFeedback._timer);
+        if (type === 'ok') showFeedback._timer = setTimeout(() => { $feedback.className = 't3-feedback'; }, 2500);
+    }
+
+    async function updateReplaceWarning() {
+        if (!currentPallet) { $replaceWarning.classList.remove('show'); return; }
+        try {
+            const res = await fetch(`${BASE}/api/sakura/unpackcheck/pallet-replace-count?palletNumber=${encodeURIComponent(currentPallet)}`);
+            const body = await res.json().catch(() => null);
+            const count = (body && body.ok && body.data != null) ? body.data : 0;
+            if (count > 0) {
+                $replaceWarning.textContent = fmt('unpackCheck.palletReplaceWarning', '{n} carton(s) replaced — pallet label should be reprinted', { n: count });
+                $replaceWarning.classList.add('show');
+            } else {
+                $replaceWarning.classList.remove('show');
+            }
+        } catch { /* ignore */ }
+    }
+
+    $btnReprintPallet.addEventListener('click', async () => {
+        if (!currentPallet) { showFeedback('err', t('unpackCheck.palletNotLocked', 'Please scan a Pallet Number first.')); return; }
+        if (palPrintMode !== 'usb' && !document.getElementById('t3PalletPrinterIp').value.trim()) {
+            showFeedback('err', t('unpackCheck.palletPrinterNotReady', 'Pallet printer IP not configured — check Print Configuration below.')); return;
+        }
+        t3Busy = true;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/cartonsn/reprint/pallet`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ palletNumber: currentPallet })
+            });
+            const body = await res.json().catch(() => null);
+            if (!res.ok || !body || body.ok === false) {
+                showFeedback('err', '✗ ' + ((body && body.error) || t('unpackCheck.requestFailed', 'Request failed.')));
+            } else {
+                const copies = parseInt($palCopies.value) || 1;
+                await sendToPalletBridge(body.data.zpl, copies);
+                showFeedback('ok', '✓ ' + t('unpackCheck.palletReprintedMsg', 'Pallet label reprinted.'));
+                $replaceWarning.classList.remove('show');
+            }
+        } catch (err) {
+            showFeedback('err', '✗ ' + (err.message || t('unpackCheck.requestFailed', 'Request failed.')));
+        }
+        t3Busy = false;
+    });
+
+    function lockPallet(palletNumber) {
+        currentPallet = palletNumber;
+        $palletLockedValue.textContent = palletNumber;
+        $palletLocked.style.display = '';
+        $palletField.style.display = 'none';
+        $cartonInput.disabled = false;
+        $cartonInput.value = '';
+        $cartonInput.focus();
+        updateReplaceWarning();
+    }
+
+    function clearPallet() {
+        currentPallet = '';
+        $palletLocked.style.display = 'none';
+        $palletField.style.display = '';
+        $palletInput.value = '';
+        $cartonInput.disabled = true;
+        $cartonInput.value = '';
+        $feedback.className = 't3-feedback';
+        $replaceWarning.classList.remove('show');
+        renderCartons([]);
+        $palletInput.focus();
+    }
+
+    function renderCartons(cartons) {
+        if (!cartons.length) {
+            $cartonList.innerHTML = `<div class="t3-empty">${escHtml(t('unpackCheck.palletEmpty', 'No cartons scanned yet.'))}</div>`;
+            $progressPill.style.display = 'none';
+            return;
+        }
+        const checked = cartons.filter(c => c.isChecked).length;
+        $progressPill.textContent = fmt('unpackCheck.palletUnboxProgress', '{checked}/{total} checked', { checked, total: cartons.length });
+        $progressPill.style.display = '';
+        $cartonList.innerHTML = cartons.map(c => {
+            const statusKey = c.isChecked ? 'unpackCheck.palletCheckedBadge' : 'unpackCheck.palletPendingBadge';
+            const statusFallback = c.isChecked ? '✓ Checked' : 'Pending';
+            const statusCls = c.isChecked ? 'checked' : 'pending';
+            const meta = [c.workOrder, c.color].filter(Boolean).join(' · ');
+            return `<div class="t3-carton-item${c.isChecked ? ' is-checked' : ''}">
+                <div style="flex:1;min-width:0">
+                    <div class="ctn-num">${escHtml(c.cartonNumber)}</div>
+                    ${meta ? `<div class="ctn-meta">${escHtml(meta)}</div>` : ''}
+                </div>
+                <span class="t3-status-badge ${statusCls}">${escHtml(t(statusKey, statusFallback))}</span>
+                <button class="t3-remove-btn" data-remove-carton="${escHtml(c.cartonNumber)}" title="${escHtml(t('unpackCheck.palletRemoveBtn', 'Remove'))}">✕</button>
+            </div>`;
+        }).join('');
+    }
+
+    async function loadSession(palletNumber) {
+        try {
+            const res = await fetch(`${BASE}/api/sakura/unpackcheck/pallet-unbox?palletNumber=${encodeURIComponent(palletNumber)}`);
+            const body = await res.json().catch(() => null);
+            renderCartons(res.ok && body && body.ok ? (body.data.cartons || []) : []);
+        } catch { renderCartons([]); }
+    }
+
+    $palletInput.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const val = $palletInput.value.trim();
+        if (!val || t3Busy) return;
+        t3Busy = true;
+        await loadSession(val);
+        lockPallet(val);
+        t3Busy = false;
+    });
+
+    $cartonInput.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const carton = $cartonInput.value.trim();
+        if (!carton || !currentPallet || t3Busy) return;
+        t3Busy = true;
+        $cartonInput.disabled = true;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/unpackcheck/pallet-unbox`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ palletNumber: currentPallet, cartonNumber: carton })
+            });
+            const body = await res.json().catch(() => null);
+            if (!res.ok || !body || body.ok === false) {
+                const msg = (body && body.error) || t('unpackCheck.requestFailed', 'Request failed.');
+                showFeedback('err', '✗ ' + (window.SakuraI18n ? window.SakuraI18n.translateApiError(body, msg) : msg));
+            } else {
+                renderCartons(body.data.cartons || []);
+                if (body.isNew) showFeedback('ok', '✓ ' + fmt('unpackCheck.palletUnboxRecorded', "Carton '{carton}' recorded.", { carton }));
+                else showFeedback('warn', fmt('unpackCheck.palletCartonAlreadyRecorded', "Carton '{carton}' already recorded.", { carton }));
+            }
+        } catch (err) {
+            showFeedback('err', '✗ ' + (err.message || t('unpackCheck.requestFailed', 'Request failed.')));
+        }
+        $cartonInput.value = '';
+        $cartonInput.disabled = false;
+        $cartonInput.focus();
+        t3Busy = false;
+    });
+
+    $btnClearPallet.addEventListener('click', clearPallet);
+
+    $cartonList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-remove-carton]');
+        if (!btn || !currentPallet || t3Busy) return;
+        const carton = btn.dataset.removeCarton;
+        t3Busy = true;
+        btn.disabled = true;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/unpackcheck/pallet-unbox`, {
+                method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ palletNumber: currentPallet, cartonNumber: carton })
+            });
+            const body = await res.json().catch(() => null);
+            if (!res.ok || !body || body.ok === false) {
+                const msg = (body && body.error) || t('unpackCheck.requestFailed', 'Request failed.');
+                showFeedback('err', '✗ ' + (window.SakuraI18n ? window.SakuraI18n.translateApiError(body, msg) : msg));
+            } else {
+                renderCartons(body.data.cartons || []);
+                showFeedback('ok', '✓ ' + fmt('unpackCheck.palletCartonRemoved', "Carton '{carton}' removed.", { carton }));
+            }
+        } catch (err) {
+            showFeedback('err', '✗ ' + (err.message || t('unpackCheck.requestFailed', 'Request failed.')));
+        }
+        t3Busy = false;
+    });
+
+    // ── Init ──
+    loadPalletPrinterConfig();
+})();
+</script>
+}

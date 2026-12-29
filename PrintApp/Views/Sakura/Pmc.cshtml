@@ -1,0 +1,1692 @@
+@{
+    ViewData["Title"] = "PMC";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow:wght@600;700;800&display=swap');
+
+    :root {
+        --red:        #C8102E;
+        --red-dark:   #9B0B22;
+        --red-mid:    #E63950;
+        --red-light:  #FFE5E9;
+        --red-xlight: #FFF5F6;
+        --white:      #FFFFFF;
+        --gray-50:    #F9FAFB;
+        --gray-100:   #F3F4F6;
+        --gray-200:   #E5E7EB;
+        --gray-400:   #9CA3AF;
+        --gray-500:   #6B7280;
+        --gray-600:   #4B5563;
+        --gray-700:   #374151;
+        --gray-900:   #111827;
+        --success:    #059669;
+        --danger:     #DC2626;
+        --shadow-sm:  0 1px 3px rgba(200,16,46,0.08);
+        --shadow-md:  0 4px 20px rgba(200,16,46,0.12);
+        --shadow-lg:  0 8px 40px rgba(200,16,46,0.18);
+        --font-body:  'Inter', sans-serif;
+        --font-head:  'Barlow', sans-serif;
+    }
+
+    body {
+        background: var(--gray-50) !important;
+        background-image:
+            radial-gradient(ellipse at 10% 30%, rgba(200,16,46,0.05) 0%, transparent 55%),
+            radial-gradient(ellipse at 90% 70%, rgba(230,57,80,0.04) 0%, transparent 50%) !important;
+        color: var(--gray-900) !important;
+        font-family: var(--font-body) !important;
+    }
+    body::before { content: none !important; }
+
+    .snl-page { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; padding-top: 68px; }
+
+    .t-section {
+        background: var(--white); border: 1px solid rgba(200,16,46,0.07); border-radius: 16px;
+        padding: 24px 26px 20px; margin-bottom: 18px; box-shadow: var(--shadow-md); position: relative;
+    }
+    .t-section-label {
+        font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px;
+        text-transform: uppercase; color: var(--gray-700); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .t-section-label::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+
+    .t-grid { display: grid; gap: 16px 20px; }
+    .t-grid-2 { grid-template-columns: 1fr 1fr; }
+
+    .t-field label {
+        display: block; font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
+        text-transform: uppercase; color: var(--gray-700); margin-bottom: 6px;
+    }
+    .t-field input, .t-field select, .t-field textarea {
+        width: 100%; background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 10px;
+        min-height: 46px; padding: 10px 14px; font-family: var(--font-body); font-weight: 500; font-size: 14px;
+        color: var(--gray-900); outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .t-field textarea { resize: vertical; min-height: 62px; line-height: 1.4; }
+    .t-field input:hover, .t-field select:hover, .t-field textarea:hover { border-color: var(--red-mid); }
+    .t-field input:focus, .t-field select:focus, .t-field textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,16,46,0.1); }
+    .t-field select {
+        appearance: none; cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 14px center; padding-right: 34px;
+    }
+
+    .t-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .t-btn {
+        font-family: var(--font-body); font-size: 0.8rem; font-weight: 600;
+        border: none; cursor: pointer; min-height: 46px; padding: 11px 18px; border-radius: 10px;
+        transition: all 0.2s ease; display: flex; align-items: center; gap: 7px;
+    }
+    .t-btn-primary { background: linear-gradient(135deg, var(--red-dark), var(--red-mid)); color: var(--white); box-shadow: 0 4px 14px rgba(200,16,46,0.35); }
+    .t-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,16,46,0.4); }
+    .t-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .t-btn-ghost { background: none; color: var(--gray-500); border: 1.5px solid var(--gray-200); padding: 6px 12px; min-height: 34px; font-size: 0.75rem; }
+    .t-btn-ghost:hover { border-color: var(--red); color: var(--red); background: var(--red-xlight); }
+
+    .t-status {
+        font-family: var(--font-body); font-size: 0.85rem; padding: 12px 16px; border-radius: 12px;
+        display: none; align-items: flex-start; gap: 10px; margin-top: 14px; line-height: 1.5; box-shadow: var(--shadow-sm);
+    }
+    .t-status.show { display: flex; }
+    .t-status.ok  { background: #ECFDF5; border-left: 3px solid var(--success); color: #065F46; }
+    .t-status.err { background: var(--red-xlight); border-left: 3px solid var(--danger); color: #7F1D1D; }
+
+    .t-table-wrap { overflow-x: auto; margin-top: 4px; }
+    .t-table { width: 100%; min-width: 900px; border-collapse: collapse; font-family: var(--font-body); font-size: 0.83rem; }
+    .t-table th {
+        text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--gray-200);
+        letter-spacing: 0.5px; text-transform: uppercase; font-size: 0.68rem; font-weight: 700; color: var(--gray-500); white-space: nowrap;
+    }
+    .t-table td { padding: 8px 10px; border-bottom: 1px dashed var(--gray-200); vertical-align: middle; white-space: nowrap; }
+    .t-table td.wrap { white-space: normal; max-width: 320px; color: var(--gray-700); }
+    .t-table tr:hover td { background: var(--gray-50); }
+    .t-table tr.missing td { background: #FFFBEB; }
+    @@keyframes pmcFlashHighlight {
+        0%, 15% { background: #FDE68A; }
+        100% { background: transparent; }
+    }
+    .t-table tr.flash-highlight td { animation: pmcFlashHighlight 1.8s ease-out; }
+
+    /* ── Menu chọn mục (Information Delivery / Create Shipment) — nút ☰ cố định góc trái màn hình,
+         bấm vào trượt ra 1 drawer từ bên trái (thay cho dropdown xổ xuống trước đây). */
+    .pmc-drawer-toggle {
+        position: fixed; top: 18px; left: 22px; z-index: 90;
+        width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; color: var(--gray-700); background: var(--white);
+        border: 1.5px solid var(--gray-200); border-radius: 12px; cursor: pointer; box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .pmc-drawer-toggle:hover { border-color: var(--red-mid); color: var(--red-dark); }
+
+    .pmc-drawer-overlay {
+        display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.35); z-index: 95;
+    }
+    .pmc-drawer-overlay.open { display: block; }
+
+    .pmc-drawer {
+        position: fixed; top: 0; left: 0; height: 100%; width: 280px; max-width: 82vw; z-index: 96;
+        background: var(--white); box-shadow: var(--shadow-lg);
+        transform: translateX(-100%); transition: transform 0.25s ease;
+        display: flex; flex-direction: column;
+    }
+    .pmc-drawer.open { transform: translateX(0); }
+    .pmc-drawer-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 16px 14px; border-bottom: 1px solid var(--gray-200);
+    }
+    .pmc-drawer-title { font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; color: var(--gray-900); }
+    .pmc-drawer-close {
+        width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+        font-size: 1rem; color: var(--gray-400); background: none; border: none; border-radius: 8px; cursor: pointer;
+    }
+    .pmc-drawer-close:hover { background: var(--red-xlight); color: var(--red-dark); }
+    .pmc-drawer-body { padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+
+    .pmc-menu-item {
+        text-align: left; font-family: var(--font-body); font-size: 0.85rem; font-weight: 600;
+        color: var(--gray-700); background: none; border: none; cursor: pointer;
+        padding: 12px 14px; border-radius: 8px;
+    }
+    .pmc-menu-item:hover { background: var(--red-xlight); color: var(--red-dark); }
+    .pmc-menu-item.active { background: var(--red-xlight); color: var(--red-dark); font-weight: 700; }
+
+    /* ── Order Lines (Chi tiết đơn bán) — input gọn trong từng ô của bảng. */
+    .so-number { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: var(--red-dark); }
+    .so-number-label { font-size: 0.7rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+
+    /* ── Statusbar (Draft/Confirmed/Loading/Shipped) — kiểu breadcrumb như Odoo, CHỈ hiển thị
+         trực quan, chưa gắn logic chuyển trạng thái thật (xem ghi chú ở JS). */
+    .so-statusbar { display: flex; align-items: center; height: fit-content; }
+    .so-status-step {
+        font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        color: var(--gray-400); background: var(--gray-100); padding: 6px 16px 6px 20px;
+        position: relative; margin-left: -10px;
+    }
+    .so-status-step:first-child { margin-left: 0; border-radius: 20px 0 0 20px; padding-left: 14px; }
+    .so-status-step:last-child { border-radius: 0 20px 20px 0; }
+    .so-status-step::after {
+        content: ''; position: absolute; right: -9px; top: 0; width: 18px; height: 100%;
+        background: inherit; clip-path: polygon(0 0, 60% 0, 100% 50%, 60% 100%, 0 100%); z-index: 1;
+    }
+    .so-status-step:last-child::after { display: none; }
+    .so-status-step.active { color: var(--white); background: var(--red); }
+    .so-status-cancelled {
+        display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        color: var(--white); background: var(--danger); padding: 6px 16px; border-radius: 20px;
+    }
+
+    /* ── Notebook tab con (Order Lines / Notes) — gạch chân nhỏ, khác với tab cấp
+         trang (pmc-toptabs) để phân cấp thị giác, giống notebook trong form Odoo. */
+    .so-subtabs { display: flex; gap: 18px; border-bottom: 1px solid var(--gray-200); margin-bottom: 16px; }
+    .so-subtab-btn {
+        font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.3px;
+        color: var(--gray-500); background: none; border: none; cursor: pointer;
+        padding: 8px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent;
+    }
+    .so-subtab-btn:hover { color: var(--red-dark); }
+    .so-subtab-btn.active { color: var(--red-dark); border-bottom-color: var(--red); }
+
+    .so-lines-table input { width: 100%; border: 1px solid transparent; border-radius: 6px; padding: 6px 8px; font-family: var(--font-body); font-size: 0.85rem; background: transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .so-lines-table input:hover { border-color: var(--gray-200); }
+    .so-lines-table input:focus { outline: none; border-color: var(--red); background: var(--white); box-shadow: 0 0 0 2px rgba(200,16,46,0.1); }
+    .so-lines-table td { white-space: normal; }
+    .so-line-remove {
+        background: none; border: none; color: var(--gray-400); cursor: pointer; font-size: 1rem; line-height: 1;
+        padding: 4px 6px; border-radius: 6px;
+    }
+    .so-line-remove:hover { color: var(--danger); background: var(--red-xlight); }
+
+    /* Order Lines: cột kéo dài được (drag-resize) — dữ liệu dài (VD tên Product) không còn bị che,
+       kéo header sang phải để lộ ra hết. table-layout:fixed để mỗi <th> giữ đúng width khi kéo,
+       .t-table-wrap (overflow-x:auto) lo phần cuộn ngang nếu bảng rộng hơn khung nhìn. */
+    .so-lines-table { table-layout: fixed; width: auto; min-width: 100%; }
+    .so-lines-table th { position: relative; overflow: hidden; text-overflow: ellipsis; }
+    .so-col-resize-handle {
+        position: absolute; top: 0; right: -4px; width: 8px; height: 100%; cursor: col-resize; z-index: 2;
+    }
+    .so-col-resize-handle:hover, .so-col-resize-handle.active { background: rgba(200,16,46,0.25); }
+
+    /* Product autocomplete trong Order Lines — position:fixed (không phải absolute) để KHÔNG bị
+       .t-table-wrap (overflow-x:auto) cắt mất phần dropdown xổ xuống dưới hàng cuối bảng; vị trí
+       set bằng JS theo getBoundingClientRect() của ô Product đang focus. */
+    .so-line-product-dropdown {
+        display: none; position: fixed; z-index: 50;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 10px;
+        box-shadow: var(--shadow-lg); max-height: 260px; overflow-y: auto; padding: 6px;
+    }
+    .so-line-product-dropdown.open { display: block; }
+
+    /* ── Customer autocomplete — bấm vào ô là hiện danh sách (search rỗng), gõ dần lọc dần (debounce
+         gọi lại /api/sakura/pmc/customers), giống hành vi Many2one Customer trên Odoo. */
+    .so-customer-dropdown {
+        display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 10px;
+        box-shadow: var(--shadow-lg); max-height: 260px; overflow-y: auto; padding: 6px;
+    }
+    .so-customer-dropdown.open { display: block; }
+    .so-customer-item {
+        display: block; width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+        padding: 8px 10px; border-radius: 8px; font-family: var(--font-body);
+    }
+    .so-customer-item:hover, .so-customer-item.hl { background: var(--red-xlight); }
+    .so-customer-item .name { font-size: 0.85rem; font-weight: 700; color: var(--gray-900); }
+    .so-customer-item .addr { font-size: 0.72rem; color: var(--gray-500); margin-top: 2px; white-space: normal; }
+    .so-customer-empty { padding: 10px; font-size: 0.8rem; color: var(--gray-400); }
+
+    /* ── Create Shipment: view kiểu Odoo list (mặc định) / Form (bấm New) / Detail (bấm vào 1 dòng)
+       — chỉ 1 trong 3 hiển thị tại 1 thời điểm, xem showShipmentView() trong JS. */
+    #shipmentListBody tr { cursor: pointer; }
+    .pmc-status-badge {
+        display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        padding: 5px 12px; border-radius: 20px; color: var(--white); background: var(--gray-400); white-space: nowrap;
+    }
+    .pmc-status-badge.draft { background: var(--gray-400); }
+    .pmc-status-badge.confirmed { background: #2563EB; }
+    .pmc-status-badge.loading { background: #D97706; }
+    .pmc-status-badge.shipped { background: var(--success); }
+    .pmc-status-badge.cancelled { background: var(--danger); }
+
+    .pmc-detail-field { margin-bottom: 4px; }
+    .pmc-detail-label {
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+        color: var(--gray-500); margin-bottom: 4px;
+    }
+    .pmc-detail-value { font-size: 0.9rem; color: var(--gray-900); white-space: pre-line; }
+
+    /* Modal xác nhận xoá (bulk delete ở List view) — overlay + card canh giữa, cùng phong cách
+       modal export ở CartonSnHistory.cshtml. */
+    .pmc-confirm-overlay {
+        position: fixed; inset: 0; background: rgba(17,24,39,0.45); z-index: 200;
+        display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pmc-confirm-modal {
+        background: var(--white); border-radius: 16px; box-shadow: var(--shadow-lg);
+        width: 100%; max-width: 420px; padding: 24px;
+    }
+    .pmc-confirm-title { font-family: var(--font-head); font-weight: 800; font-size: 1.1rem; color: var(--gray-900); }
+    .pmc-confirm-body { font-size: 0.88rem; color: var(--gray-600); margin-top: 10px; line-height: 1.5; }
+
+    /* Gợi ý địa chỉ thật của Customer — chỉ hiện SAU khi đã chọn 1 Customer từ dropdown (không hiện
+       khi ô Customer đang trống hoặc đang gõ tay chưa khớp). Invoice/Delivery Address ở trên hiển thị
+       TÊN Customer, còn địa chỉ đầy đủ nằm ở đây. */
+    .so-customer-addr-hint { display: none; font-size: 0.88rem; font-weight: 600; color: var(--gray-600); line-height: 1.4; margin-top: 6px; white-space: pre-line; }
+    .so-customer-addr-hint.show { display: block; }
+
+    .sk-lang-switch {
+        position: fixed; top: 18px; right: 22px; z-index: 100; display: flex; gap: 8px;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 20px; padding: 5px 6px; box-shadow: var(--shadow-sm);
+    }
+    .sk-lang-flag {
+        width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 1.5px solid transparent;
+        padding: 0; cursor: pointer; background: none; display: flex; align-items: center; justify-content: center;
+        opacity: 0.5; transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .sk-lang-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sk-lang-flag:hover { opacity: 0.85; transform: translateY(-1px); }
+    .sk-lang-flag.active { opacity: 1; border-color: var(--red); box-shadow: 0 0 0 2px rgba(200,16,46,0.12); }
+
+    @@media (max-width: 900px) {
+        #shipmentFilterGrid { grid-template-columns: 1fr 1fr !important; }
+    }
+    @@media (max-width: 720px) {
+        body { padding: 24px 12px 60px; }
+        .snl-page { padding-top: 60px; }
+        .t-grid-2 { grid-template-columns: 1fr; }
+        #filterGrid { grid-template-columns: 1fr !important; }
+        #shipmentFilterGrid { grid-template-columns: 1fr !important; }
+        .t-section { padding: 16px 14px 14px; border-radius: 12px; }
+        .so-statusbar { flex-wrap: wrap; gap: 4px; }
+        .so-status-step { font-size: 0.62rem; padding: 5px 12px 5px 16px; }
+        .so-status-step:first-child { padding-left: 12px; }
+    }
+    @@media (max-width: 560px) {
+        .pmc-drawer-toggle { top: 10px; left: 10px; width: 38px; height: 38px; font-size: 0.95rem; }
+        .pmc-drawer { width: 86vw; }
+        .sk-lang-switch { top: 12px; right: 12px; padding: 4px 5px; gap: 6px; }
+        .sk-lang-flag { width: 22px; height: 22px; }
+        .so-number { font-size: 1.3rem; }
+        .t-table { font-size: 0.78rem; }
+        .pmc-confirm-modal { padding: 18px; }
+    }
+</style>
+
+@await Html.PartialAsync("_UserBadge")
+
+<div class="snl-page" id="pmcPage">
+
+    <!-- ── Menu chọn mục (Information Delivery / Create Shipment) — nút ☰ cố định góc trái màn hình,
+         bấm vào trượt ra 1 drawer từ bên trái (không phải dropdown xổ xuống như trước), chọn xong tự
+         đóng lại; bấm ✕ hoặc bấm ra ngoài (overlay) cũng đóng lại. -->
+    <button type="button" class="pmc-drawer-toggle" id="btnPmcDrawerToggle" aria-expanded="false" aria-haspopup="true" aria-controls="pmcDrawer" title="Menu">☰</button>
+    <div class="pmc-drawer-overlay" id="pmcDrawerOverlay"></div>
+    <div class="pmc-drawer" id="pmcDrawer" role="menu">
+        <div class="pmc-drawer-header">
+            <span class="pmc-drawer-title" id="pmcMenuLabel" data-i18n="pmc.deliveryMenuTitle">Information Work Order Delivery</span>
+            <button type="button" class="pmc-drawer-close" id="btnPmcDrawerClose" aria-label="Close">✕</button>
+        </div>
+        <div class="pmc-drawer-body">
+            <button type="button" class="pmc-menu-item active" data-toptab="delivery" role="menuitem" data-i18n="pmc.deliveryMenuBtn">Information Work Order Delivery</button>
+            <button type="button" class="pmc-menu-item" data-toptab="shipment" role="menuitem" style="display:none" data-i18n="pmc.shipmentMenuBtn">Create Shipment</button>
+        </div>
+    </div>
+
+    <div class="pmc-toppanel" data-toppanel="delivery">
+
+    <div class="t-section">
+        <div class="t-section-label" data-i18n="pmc.deliveryLookupTitle">Look up a Work Order</div>
+        <div class="t-grid t-grid-2" style="align-items:end">
+            <div class="t-field" style="margin-bottom:0">
+                <label data-i18n="pmc.deliveryWoLabel">Work Order</label>
+                <input type="text" id="lookupWo" autocomplete="off" data-i18n-placeholder="pmc.deliveryLookupPlaceholder" placeholder="Type a Work Order not shown below… (partial code ok, e.g. 04467)" />
+            </div>
+            <div class="t-actions" style="margin-top:0">
+                <button type="button" class="t-btn t-btn-primary" id="btnLookupWo" data-i18n="pmc.deliveryLookupBtn">🔎 Look up</button>
+            </div>
+        </div>
+        <div id="lookupStatus" class="t-status"></div>
+    </div>
+
+    <div class="t-section">
+        <div class="t-section-label">
+            <span data-i18n="pmc.gridTitle">Work Orders</span> (<span id="gridCount">0</span>)
+            <button type="button" class="t-btn-ghost" id="btnClearLookupFilter" style="margin-left:auto;display:none" data-i18n="pmc.deliveryShowAllBtn">✕ Show all</button>
+            <button type="button" class="t-btn-ghost" id="btnRefreshGrid" data-i18n="pmc.gridRefreshBtn">↻ Refresh</button>
+        </div>
+
+        <!-- Bộ lọc theo date_planned_start trên Odoo (xem ViidooService.ListRecentWorkOrdersFromOdooAsync).
+             Mặc định "This month" để đỡ tải nguyên hết lịch sử. -->
+        <div class="t-grid" style="grid-template-columns:180px 1fr 1fr;align-items:end;margin-bottom:16px" id="filterGrid">
+            <div class="t-field" style="margin-bottom:0">
+                <label data-i18n="pmc.filterDateRangeLabel">Date range</label>
+                <select id="datePreset">
+                    <option value="month" data-i18n="pmc.dateRangeMonth">This month</option>
+                    <option value="week" data-i18n="pmc.dateRangeWeek">This week</option>
+                    <option value="custom" data-i18n="pmc.dateRangeCustom">Custom range…</option>
+                    <option value="all" data-i18n="pmc.dateRangeAll">All (no date filter)</option>
+                </select>
+            </div>
+            <div class="t-field" id="dateFromField" style="margin-bottom:0;display:none">
+                <label data-i18n="pmc.filterDateFromLabel">From date</label>
+                <input type="date" id="dateFrom" />
+            </div>
+            <div class="t-field" id="dateToField" style="margin-bottom:0;display:none">
+                <label data-i18n="pmc.filterDateToLabel">To date</label>
+                <input type="date" id="dateTo" />
+            </div>
+        </div>
+
+        <div class="t-table-wrap">
+            <table class="t-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="pmc.deliveryColWorkOrder">Work Order</th>
+                        <th data-i18n="pmc.deliveryColProduct">Product</th>
+                        <th data-i18n="pmc.deliveryColQty">Qty</th>
+                        <th data-i18n="pmc.deliveryColPoNumber">PO Number</th>
+                        <th data-i18n="pmc.deliveryColInboundRef">Inbound Ref.</th>
+                        <th data-i18n="pmc.deliveryColWarehouseRef">Warehouse Ref.</th>
+                        <th data-i18n="pmc.deliveryColDelivery">Delivery</th>
+                    </tr>
+                </thead>
+                <tbody id="gridBody"></tbody>
+            </table>
+        </div>
+        <div id="gridStatus" class="t-status"></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:18px">
+        <a href="@Url.Content("~/sakura")" data-i18n="snlabel.backHome" style="font-family:var(--mono);font-size:11px;color:var(--ghost);
+            letter-spacing:1px;text-decoration:none;border-bottom:1px solid var(--rule);">
+            ← Sakura Home
+        </a>
+    </div>
+
+    </div><!-- /pmc-toppanel[delivery] -->
+
+    <div class="pmc-toppanel" data-toppanel="shipment" style="display:none">
+
+    <!-- ── List view (mặc định khi vào tab Create Shipment) — kiểu Odoo list: Order Number/Created
+         Date/Customer/Status, filter + phân trang. Bấm "+ New" -> Form; bấm 1 dòng -> Detail. -->
+    <div id="shipmentListView">
+        <div class="t-section">
+            <div class="t-section-label">
+                <span data-i18n="pmc.shipmentListTitle">Shipments</span>
+            </div>
+            <div class="t-actions" style="justify-content:space-between;margin-top:0;margin-bottom:16px">
+                <button type="button" class="t-btn t-btn-primary" id="btnNewShipment" style="min-height:34px;padding:8px 16px;font-size:0.78rem">
+                    <span data-i18n="pmc.newBtn">+ New</span>
+                </button>
+
+                <!-- Bulk actions — chỉ hiện khi có ≥1 dòng đang tích (xem checkbox cột đầu bảng bên
+                     dưới). "Xuất" để dành làm sau (chỉ báo preview), "Xoá" xoá thẳng qua modal xác
+                     nhận (xem #shipmentDeleteConfirmModal). -->
+                <div id="shipmentBulkBar" style="display:none;align-items:center;gap:10px">
+                    <span id="shipmentSelectedCount" style="font-size:0.8rem;color:var(--gray-500)"></span>
+                    <div style="position:relative" id="shipmentActionsWrap">
+                        <button type="button" class="t-btn-ghost" id="btnShipmentActions">
+                            <span data-i18n="pmc.actionsBtn">⚙ Actions</span> ▾
+                        </button>
+                        <div class="so-customer-dropdown" id="shipmentActionsDropdown" style="left:auto;right:0;min-width:170px;padding:6px">
+                            <button type="button" class="pmc-menu-item" id="btnShipmentExport" data-i18n="pmc.actionExport">📤 Export</button>
+                            <button type="button" class="pmc-menu-item" id="btnShipmentDelete" style="color:var(--danger)" data-i18n="pmc.actionDelete">🗑 Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-grid" style="grid-template-columns:1.6fr 160px 170px 1fr 1fr;align-items:end;margin-bottom:16px;gap:12px 16px" id="shipmentFilterGrid">
+                <div class="t-field" style="margin-bottom:0">
+                    <input type="text" id="shipmentSearch" autocomplete="off" data-i18n-placeholder="pmc.filterSearchPlaceholder" placeholder="Search Order Number, Customer, PO, Product, Notes…" />
+                </div>
+                <div class="t-field" style="margin-bottom:0">
+                    <select id="shipmentStatusFilter">
+                        <option value="" data-i18n="pmc.filterStatusAll">All Status</option>
+                        <option value="draft" data-i18n="pmc.statusDraft">Draft</option>
+                        <option value="confirmed" data-i18n="pmc.statusConfirmed">Confirmed</option>
+                        <option value="loading" data-i18n="pmc.statusLoading">Loading</option>
+                        <option value="shipped" data-i18n="pmc.statusShipped">Shipped</option>
+                        <option value="cancelled" data-i18n="pmc.statusCancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="t-field" style="margin-bottom:0">
+                    <select id="shipmentDatePreset">
+                        <option value="all" data-i18n="pmc.dateRangeAll">All (no date filter)</option>
+                        <option value="month" data-i18n="pmc.dateRangeMonth">This month</option>
+                        <option value="week" data-i18n="pmc.dateRangeWeek">This week</option>
+                        <option value="custom" data-i18n="pmc.dateRangeCustom">Custom range…</option>
+                    </select>
+                </div>
+                <div class="t-field" id="shipmentDateFromField" style="margin-bottom:0;display:none">
+                    <input type="date" id="shipmentDateFrom" />
+                </div>
+                <div class="t-field" id="shipmentDateToField" style="margin-bottom:0;display:none">
+                    <input type="date" id="shipmentDateTo" />
+                </div>
+            </div>
+
+            <div class="t-table-wrap">
+                <table class="t-table">
+                    <thead>
+                        <tr>
+                            <th style="width:36px"><input type="checkbox" id="shipmentSelectAll" /></th>
+                            <th data-i18n="pmc.colOrderNumber">Order Number</th>
+                            <th data-i18n="pmc.colCreatedDate">Created Date</th>
+                            <th data-i18n="pmc.colCustomer">Customer</th>
+                            <th data-i18n="pmc.colStatus">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shipmentListBody"></tbody>
+                </table>
+            </div>
+
+            <div class="t-actions" style="justify-content:flex-end;margin-top:12px">
+                <button type="button" class="t-btn-ghost" id="btnShipmentPrevPage" data-i18n="pmc.prevPage">← Prev</button>
+                <span id="shipmentPageLabel" style="font-size:0.8rem;color:var(--gray-500)"></span>
+                <button type="button" class="t-btn-ghost" id="btnShipmentNextPage" data-i18n="pmc.nextPage">Next →</button>
+            </div>
+            <div id="shipmentListStatus" class="t-status"></div>
+        </div>
+    </div><!-- /shipmentListView -->
+
+    <!-- ── Modal xác nhận xoá (bulk, sau khi bấm "🗑 Delete" ở Actions) — hard delete, KHÔNG có
+         Undo, nên luôn bắt xác nhận trước khi gọi API. -->
+    <div class="pmc-confirm-overlay" id="shipmentDeleteConfirmOverlay" style="display:none">
+        <div class="pmc-confirm-modal">
+            <div class="pmc-confirm-title" data-i18n="pmc.deleteConfirmTitle">Delete shipments?</div>
+            <div class="pmc-confirm-body" id="shipmentDeleteConfirmBody"></div>
+            <div class="t-actions" style="justify-content:flex-end;margin-top:18px">
+                <button type="button" class="t-btn-ghost" id="btnShipmentDeleteCancel" data-i18n="pmc.deleteConfirmCancel">Cancel</button>
+                <button type="button" class="t-btn t-btn-primary" id="btnShipmentDeleteConfirm" style="background:var(--danger);box-shadow:none" data-i18n="pmc.deleteConfirmOk">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Detail view (bấm vào 1 dòng ở List) — read-only, hiện đủ field đã lưu lúc Confirm, kể cả
+         Order Date (field bị ẩn khỏi Form nhập nhưng vẫn hiển thị lại ở đây). -->
+    <div id="shipmentDetailView" style="display:none">
+        <div class="t-section">
+            <div class="t-actions" style="justify-content:space-between;margin-top:0">
+                <button type="button" class="t-btn-ghost" id="btnShipmentDetailBack" data-i18n="pmc.detailBack">← Back to list</button>
+                <div style="display:flex;align-items:center;gap:10px">
+                    <span class="pmc-status-badge" id="shipmentDetailStatusBadge"></span>
+                    <button type="button" class="t-btn-ghost" id="btnShipmentDetailEdit" data-i18n="pmc.detailEditBtn">✏️ Edit</button>
+                    <button type="button" class="t-btn-ghost" id="btnShipmentDetailCancel" style="color:var(--danger);border-color:var(--danger)" data-i18n="pmc.detailCancelBtn">✕ Cancel</button>
+                </div>
+            </div>
+            <div id="shipmentDetailStatus" class="t-status"></div>
+            <div style="margin-top:14px">
+                <div class="so-number-label" data-i18n="pmc.detailOrderNumberLabel">Order Number</div>
+                <div class="so-number" id="shipmentDetailOrderNumber">—</div>
+            </div>
+
+            <div class="t-grid t-grid-2" style="margin-top:20px;align-items:start">
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailCustomerLabel">Customer</div>
+                    <div class="pmc-detail-value" id="shipmentDetailCustomer">—</div>
+                    <div class="so-customer-addr-hint" id="shipmentDetailCustomerAddr" style="margin-top:4px"></div>
+                </div>
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailOrderDateLabel">Order Date</div>
+                    <div class="pmc-detail-value" id="shipmentDetailOrderDate">—</div>
+                </div>
+
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailInvoiceAddressLabel">Invoice Address</div>
+                    <div class="pmc-detail-value" id="shipmentDetailInvoiceAddress">—</div>
+                </div>
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailExpirationDateLabel">Expiration Date</div>
+                    <div class="pmc-detail-value" id="shipmentDetailExpirationDate">—</div>
+                </div>
+
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailDeliveryAddressLabel">Delivery Address</div>
+                    <div class="pmc-detail-value" id="shipmentDetailDeliveryAddress">—</div>
+                </div>
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailPaymentTermsLabel">Payment Terms</div>
+                    <div class="pmc-detail-value" id="shipmentDetailPaymentTerms">—</div>
+                </div>
+
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailPoErpLabel">PO from ERP</div>
+                    <div class="pmc-detail-value" id="shipmentDetailPoErp">—</div>
+                </div>
+                <div class="pmc-detail-field">
+                    <div class="pmc-detail-label" data-i18n="pmc.detailDeadlineErpLabel">Deadline from ERP</div>
+                    <div class="pmc-detail-value" id="shipmentDetailDeadlineErp">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="t-section">
+            <div class="t-section-label" data-i18n="pmc.detailLinesTitle">Order Lines</div>
+            <div class="t-table-wrap">
+                <table class="t-table" style="min-width:0">
+                    <thead>
+                        <tr>
+                            <th data-i18n="pmc.detailColProduct">Product</th>
+                            <th data-i18n="pmc.detailColDescription">Description</th>
+                            <th style="width:12%" data-i18n="pmc.detailColQuantity">Quantity</th>
+                            <th style="width:12%" data-i18n="pmc.detailColUnit">Unit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shipmentDetailLinesBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pmc-detail-field" style="margin-top:16px">
+                <div class="pmc-detail-label" data-i18n="pmc.detailNotesLabel">Notes</div>
+                <div class="pmc-detail-value" id="shipmentDetailNotes">—</div>
+            </div>
+
+            <div style="margin-top:14px;font-size:0.75rem;color:var(--gray-400)" id="shipmentDetailMeta"></div>
+        </div>
+    </div><!-- /shipmentDetailView -->
+
+    <!-- ── Form view (bấm "+ New" ở List) — nguyên form nhập liệu cũ, Confirm giờ lưu thật xuống
+         SM_Sakura_Shipment rồi quay lại List. -->
+    <div id="shipmentFormView" style="display:none">
+
+    <div class="t-section">
+        <div class="t-actions" style="justify-content:space-between;margin-top:0">
+            <div>
+                <div class="so-number-label" data-i18n="pmc.soOrderNumberLabel">Order Number</div>
+                <div class="so-number" id="soNumber">New</div>
+            </div>
+            <div class="so-statusbar" id="soStatusbar">
+                <span class="so-status-step active" data-status="draft" data-i18n="pmc.statusDraft">Draft</span>
+                <span class="so-status-step" data-status="confirmed" data-i18n="pmc.statusConfirmed">Confirmed</span>
+                <span class="so-status-step" data-status="loading" data-i18n="pmc.statusLoading">Loading</span>
+                <span class="so-status-step" data-status="shipped" data-i18n="pmc.statusShipped">Shipped</span>
+            </div>
+        </div>
+
+        <!-- 1 grid 2 cột DUY NHẤT (không lồng 2 grid con như trước) — mỗi cặp field trái/phải nằm
+             chung 1 hàng nên CSS Grid tự canh chiều cao 2 ô bằng nhau, kể cả khi 1 bên là textarea
+             cao hơn hoặc gợi ý địa chỉ Customer xổ ra làm hàng đó cao lên. -->
+        <div class="t-grid t-grid-2" style="margin-top:20px;align-items:start">
+            <div class="t-field so-customer-wrap" id="soCustomerWrap" style="position:relative">
+                <label data-i18n="pmc.detailCustomerLabel">Customer</label>
+                <input type="text" id="soCustomer" autocomplete="off" data-i18n-placeholder="pmc.soCustomerPlaceholder" placeholder="Type or click to pick a customer…" />
+                <input type="hidden" id="soCustomerId" />
+                <div class="so-customer-addr-hint" id="soCustomerAddrHint"></div>
+                <div class="so-customer-dropdown" id="soCustomerDropdown"></div>
+            </div>
+            <!-- Order Date: ẩn khỏi UI theo yêu cầu — dùng visibility:hidden (không phải display:none)
+                 để vẫn giữ đúng ô/hàng của nó trong grid, tránh làm lệch hàng các field phía sau.
+                 Giá trị luôn tự set = thời điểm bấm Confirm (ngày+giờ+phút+giây đầy đủ, xem
+                 $btnConfirmSo handler), không cho vận hành viên sửa tay nữa. -->
+            <div class="t-field" id="soOrderDateField" style="visibility:hidden">
+                <label data-i18n="pmc.detailOrderDateLabel">Order Date</label>
+                <input type="hidden" id="soOrderDate" />
+            </div>
+
+            <div class="t-field">
+                <label data-i18n="pmc.detailInvoiceAddressLabel">Invoice Address</label>
+                <textarea id="soInvoiceAddress" rows="2" data-i18n-placeholder="pmc.soInvoiceAddressPlaceholder" placeholder="Billing address…"></textarea>
+            </div>
+            <div class="t-field">
+                <label data-i18n="pmc.detailExpirationDateLabel">Expiration Date</label>
+                <input type="date" id="soExpirationDate" />
+            </div>
+
+            <div class="t-field">
+                <label data-i18n="pmc.detailDeliveryAddressLabel">Delivery Address</label>
+                <textarea id="soDeliveryAddress" rows="2" data-i18n-placeholder="pmc.soDeliveryAddressPlaceholder" placeholder="Shipping address…"></textarea>
+            </div>
+            <div class="t-field">
+                <label data-i18n="pmc.detailPaymentTermsLabel">Payment Terms</label>
+                <select id="soPaymentTerms">
+                    <option value="immediate" data-i18n="pmc.paymentImmediate">Immediate Payment</option>
+                    <option value="15days" data-i18n="pmc.payment15days">15 Days</option>
+                    <option value="30days" selected data-i18n="pmc.payment30days">30 Days</option>
+                    <option value="45days" data-i18n="pmc.payment45days">45 Days</option>
+                    <option value="60days" data-i18n="pmc.payment60days">60 Days</option>
+                </select>
+            </div>
+
+            <div class="t-field">
+                <label data-i18n="pmc.detailPoErpLabel">PO from ERP</label>
+                <input type="text" id="soPoErp" autocomplete="off" data-i18n-placeholder="pmc.soPoErpPlaceholder" placeholder="Customer PO / ERP reference…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="pmc.detailDeadlineErpLabel">Deadline from ERP</label>
+                <input type="date" id="soDeadlineErp" />
+            </div>
+        </div>
+    </div>
+
+    <div class="t-section">
+        <div class="so-subtabs">
+            <button type="button" class="so-subtab-btn active" data-subtab="lines" data-i18n="pmc.detailLinesTitle">Order Lines</button>
+            <button type="button" class="so-subtab-btn" data-subtab="notes" data-i18n="pmc.soNotesTab">Notes</button>
+        </div>
+
+        <div class="so-subtab-panel active" data-subpanel="lines">
+            <div class="t-table-wrap">
+                <table class="t-table so-lines-table" style="min-width:0">
+                    <thead>
+                        <tr>
+                            <th style="width:38%" data-i18n="pmc.detailColProduct">Product</th>
+                            <th style="width:38%" data-i18n="pmc.detailColDescription">Description</th>
+                            <th style="width:12%" data-i18n="pmc.detailColQuantity">Quantity</th>
+                            <th style="width:12%" data-i18n="pmc.detailColUnit">Unit</th>
+                            <th style="width:36px" data-no-resize="1"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="soLinesBody"></tbody>
+                </table>
+            </div>
+            <button type="button" class="t-btn-ghost" id="btnAddSoLine" style="margin-top:10px" data-i18n="pmc.soAddLineBtn">+ Add a line</button>
+        </div>
+
+        <div class="so-subtab-panel" data-subpanel="notes" style="display:none">
+            <div class="t-field" style="margin-bottom:0">
+                <label data-i18n="pmc.soTermsLabel">Terms &amp; Notes</label>
+                <textarea id="soNotes" rows="5" data-i18n-placeholder="pmc.soNotesPlaceholder" placeholder="Internal notes, terms & conditions…"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="t-actions">
+        <button type="button" class="t-btn t-btn-primary" id="btnConfirmSo" data-i18n="pmc.formConfirmBtn">✓ Confirm</button>
+        <button type="button" class="t-btn-ghost" id="btnResetSo" data-i18n="pmc.soResetBtn">↺ Reset</button>
+        <button type="button" class="t-btn-ghost" id="btnCancelSo" data-i18n="pmc.detailCancelBtn">✕ Cancel</button>
+    </div>
+    <div id="soStatus" class="t-status"></div>
+
+    </div><!-- /shipmentFormView -->
+
+    </div><!-- /pmc-toppanel[shipment] -->
+
+</div>
+
+@await Html.PartialAsync("_LangSwitcher")
+
+@section Scripts {
+<script src="~/js/sakura-i18n.js" asp-append-version="true"></script>
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+
+    function esc(str) {
+        return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function showStatus(el, msg, type) {
+        el.textContent = msg;
+        el.classList.remove('ok', 'err');
+        el.classList.add('t-status', 'show', type);
+    }
+    function translateErr(body, fallback) {
+        return (window.SakuraI18n ? window.SakuraI18n.translateApiError(body, fallback) : null) || (body && body.error) || fallback;
+    }
+
+    const $gridBody = document.getElementById('gridBody');
+    const $gridCount = document.getElementById('gridCount');
+    const $gridStatus = document.getElementById('gridStatus');
+    const $btnRefreshGrid = document.getElementById('btnRefreshGrid');
+    const $btnClearLookupFilter = document.getElementById('btnClearLookupFilter');
+
+    const $lookupWo = document.getElementById('lookupWo');
+    const $btnLookupWo = document.getElementById('btnLookupWo');
+    const $lookupStatus = document.getElementById('lookupStatus');
+
+    function fmtQty(q) { return (q === null || q === undefined) ? '—' : q; }
+
+    // Read-only — chỉ hiển thị lại nguyên dữ liệu đang có trên Odoo cho từng WO, không sửa/lưu gì
+    // ở đây (xem PmcService/ViidooService.SearchAsync).
+    function rowHtml(row) {
+        const missing = !row.poNumber || !row.inboundReference || !row.warehouseReference || !row.deliveryAddress;
+        return `<tr class="${missing ? 'missing' : ''}" data-wo="${esc(row.workOrder)}">
+            <td><strong>${esc(row.workOrder)}</strong></td>
+            <td class="wrap">${esc(row.productName || row.productCode || '—')}</td>
+            <td>${fmtQty(row.quantity)}</td>
+            <td>${row.poNumber ? esc(row.poNumber) : ''}</td>
+            <td>${row.inboundReference ? esc(row.inboundReference) : ''}</td>
+            <td>${row.warehouseReference ? esc(row.warehouseReference) : ''}</td>
+            <td class="wrap">${row.deliveryAddress ? esc(row.deliveryAddress) : ''}</td>
+        </tr>`;
+    }
+
+    let currentRows = [];
+
+    // ── Date range filter — lọc danh sách gợi ý tự động từ Odoo theo "date_planned_start" (xem
+    // ViidooService.ListRecentWorkOrdersFromOdooAsync). ─────────────────────────────────────────
+    const $datePreset = document.getElementById('datePreset');
+    const $dateFromField = document.getElementById('dateFromField');
+    const $dateToField = document.getElementById('dateToField');
+    const $dateFrom = document.getElementById('dateFrom');
+    const $dateTo = document.getElementById('dateTo');
+    const DATE_PRESET_KEY = 'sakura_pmc_date_preset';
+
+    function toDateInputValue(d) {
+        return d.toISOString().slice(0, 10);
+    }
+    function mondayOfWeek(d) {
+        const day = d.getDay(); // 0=Sun..6=Sat
+        const diff = (day === 0 ? -6 : 1 - day); // lùi về thứ 2 gần nhất
+        const monday = new Date(d);
+        monday.setDate(d.getDate() + diff);
+        return monday;
+    }
+
+    // Trả về {from, to} (yyyy-MM-dd, có thể null nếu preset = 'all') theo preset đang chọn — 'custom'
+    // đọc thẳng từ 2 ô ngày.
+    function resolveDateRange() {
+        const preset = $datePreset.value;
+        const now = new Date();
+        if (preset === 'month') {
+            const from = new Date(now.getFullYear(), now.getMonth(), 1);
+            return { from: toDateInputValue(from), to: null };
+        }
+        if (preset === 'week') {
+            const from = mondayOfWeek(now);
+            return { from: toDateInputValue(from), to: null };
+        }
+        if (preset === 'custom') {
+            return { from: $dateFrom.value || null, to: $dateTo.value || null };
+        }
+        return { from: null, to: null }; // 'all'
+    }
+
+    function applyDatePresetUi() {
+        const isCustom = $datePreset.value === 'custom';
+        $dateFromField.style.display = isCustom ? '' : 'none';
+        $dateToField.style.display = isCustom ? '' : 'none';
+    }
+    $datePreset.addEventListener('change', () => {
+        localStorage.setItem(DATE_PRESET_KEY, $datePreset.value);
+        applyDatePresetUi();
+        loadGrid();
+    });
+    $dateFrom.addEventListener('change', loadGrid);
+    $dateTo.addEventListener('change', loadGrid);
+
+    // Khôi phục preset đã chọn lần trước (mặc định "This month" nếu chưa từng chọn) — riêng cho
+    // từng trình duyệt, không cần lưu server.
+    $datePreset.value = localStorage.getItem(DATE_PRESET_KEY) || 'month';
+    applyDatePresetUi();
+
+    function renderGrid() {
+        $gridCount.textContent = currentRows.length;
+        $gridBody.innerHTML = currentRows.map(rowHtml).join('') ||
+            '<tr><td colspan="7" style="color:var(--gray-400)">No matching Work Orders found.</td></tr>';
+    }
+
+    async function loadGrid() {
+        $btnClearLookupFilter.style.display = 'none';
+        try {
+            const range = resolveDateRange();
+            const qs = new URLSearchParams();
+            if (range.from) qs.set('dateFrom', range.from);
+            if (range.to) qs.set('dateTo', range.to);
+
+            const res = await fetch(`${BASE}/api/sakura/pmc/list?${qs.toString()}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, 'Could not load the list.'));
+
+            currentRows = body.data || [];
+            renderGrid();
+        } catch (e) {
+            showStatus($gridStatus, `✗ ${e.message}`, 'err');
+        }
+    }
+
+    // Tra WO xong -> danh sách bên dưới CHỈ hiện đúng 1 dòng đó (thay hẳn currentRows, không gộp
+    // với danh sách đầy đủ) + nháy sáng cho dễ thấy. Nút "✕ Show all" hiện ra để quay lại xem đủ
+    // danh sách. Cho phép gõ MỘT PHẦN mã WO (VD "04467" khớp "NM/MO/04467" — xem
+    // PmcService.LookupWorkOrderAsync); row.workOrder trả về là mã ĐẦY ĐỦ thật trên Odoo.
+    async function doLookupWo() {
+        const wo = $lookupWo.value.trim();
+        if (!wo) return;
+        $btnLookupWo.disabled = true;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/pmc/lookup-workorder?workOrder=${encodeURIComponent(wo)}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, 'Work Order not found.'));
+
+            const row = body.data;
+            currentRows = [row];
+            renderGrid();
+            $btnClearLookupFilter.style.display = '';
+
+            showStatus($lookupStatus, `✓ Found '${row.workOrder}' — ${row.productCode || row.productName || 'product unknown'}${row.quantity != null ? ` (qty ${row.quantity})` : ''}.`, 'ok');
+
+            const $tr = $gridBody.querySelector(`tr[data-wo="${CSS.escape(row.workOrder)}"]`);
+            if ($tr) {
+                $tr.classList.add('flash-highlight');
+                setTimeout(() => $tr.classList.remove('flash-highlight'), 1800);
+            }
+        } catch (e) {
+            showStatus($lookupStatus, `✗ ${e.message}`, 'err');
+        } finally {
+            $btnLookupWo.disabled = false;
+        }
+    }
+    $btnLookupWo.addEventListener('click', doLookupWo);
+    $lookupWo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doLookupWo(); } });
+
+    $btnClearLookupFilter.addEventListener('click', () => {
+        $btnClearLookupFilter.style.display = 'none';
+        loadGrid();
+    });
+
+    $btnRefreshGrid.addEventListener('click', loadGrid);
+
+    loadGrid();
+
+    // ── Menu chọn mục: Information Delivery / Create Shipment — nút ☰ cố định góc trái, bấm vào
+    // trượt ra 1 drawer từ bên trái (thay cho dropdown xổ xuống trước đây). Chọn xong tự đóng lại;
+    // bấm ✕ hoặc bấm ra ngoài (overlay) cũng đóng. Chỉ đổi hiển thị, không tải lại gì cả (Information
+    // Delivery đã tự load ở trên rồi, kể cả lúc đang ẩn).
+    const $btnPmcDrawerToggle = document.getElementById('btnPmcDrawerToggle');
+    const $btnPmcDrawerClose = document.getElementById('btnPmcDrawerClose');
+    const $pmcDrawer = document.getElementById('pmcDrawer');
+    const $pmcDrawerOverlay = document.getElementById('pmcDrawerOverlay');
+    const $pmcMenuLabel = document.getElementById('pmcMenuLabel');
+
+    function openPmcDrawer() {
+        $pmcDrawer.classList.add('open');
+        $pmcDrawerOverlay.classList.add('open');
+        $btnPmcDrawerToggle.setAttribute('aria-expanded', 'true');
+    }
+    function closePmcDrawer() {
+        $pmcDrawer.classList.remove('open');
+        $pmcDrawerOverlay.classList.remove('open');
+        $btnPmcDrawerToggle.setAttribute('aria-expanded', 'false');
+    }
+    $btnPmcDrawerToggle.addEventListener('click', () => {
+        if ($pmcDrawer.classList.contains('open')) closePmcDrawer(); else openPmcDrawer();
+    });
+    $btnPmcDrawerClose.addEventListener('click', closePmcDrawer);
+    $pmcDrawerOverlay.addEventListener('click', closePmcDrawer);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePmcDrawer(); });
+
+    document.querySelectorAll('.pmc-menu-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.pmc-menu-item').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.pmc-toppanel').forEach(p => {
+                p.style.display = (p.dataset.toppanel === btn.dataset.toptab) ? '' : 'none';
+            });
+            $pmcMenuLabel.textContent = btn.textContent;
+            closePmcDrawer();
+        });
+    });
+
+    // ── Create Shipment — MỚI CHỈ LÀ GIAO DIỆN, chưa có API/DB đứng sau (số tự tăng + rule
+    // status còn chờ chốt). Confirm hiện tại chỉ validate sơ bộ trên trình duyệt rồi báo rõ đây
+    // là bản xem trước, KHÔNG lưu gì cả — tránh vận hành viên tưởng nhầm là đã lưu thật.
+    const $soLinesBody = document.getElementById('soLinesBody');
+    const $btnAddSoLine = document.getElementById('btnAddSoLine');
+    const $btnConfirmSo = document.getElementById('btnConfirmSo');
+    const $btnResetSo = document.getElementById('btnResetSo');
+    const $btnCancelSo = document.getElementById('btnCancelSo');
+    const $soStatusbar = document.getElementById('soStatusbar');
+    const $soStatus = document.getElementById('soStatus');
+    const $soCustomer = document.getElementById('soCustomer');
+    const $soCustomerId = document.getElementById('soCustomerId');
+    const $soCustomerDropdown = document.getElementById('soCustomerDropdown');
+    const $soCustomerAddrHint = document.getElementById('soCustomerAddrHint');
+    const $soInvoiceAddress = document.getElementById('soInvoiceAddress');
+    const $soDeliveryAddress = document.getElementById('soDeliveryAddress');
+    const $soPoErp = document.getElementById('soPoErp');
+    const $soOrderDate = document.getElementById('soOrderDate');
+    const $soExpirationDate = document.getElementById('soExpirationDate');
+    const $soPaymentTerms = document.getElementById('soPaymentTerms');
+    const $soDeadlineErp = document.getElementById('soDeadlineErp');
+    const $soNotes = document.getElementById('soNotes');
+
+    // ── Customer autocomplete (Odoo res.partner qua /api/sakura/pmc/customers) — bấm vào ô là
+    // hiện sẵn danh sách (search rỗng), gõ dần lọc dần (debounce), chọn 1 dòng thì tự điền Customer
+    // + Invoice/Delivery Address theo đúng địa chỉ của Customer đó (mặc định 2 địa chỉ này giống
+    // nhau, đúng hành vi Odoo khi Customer chưa có địa chỉ giao/hóa đơn riêng).
+    let soCustomerDebounce = null;
+    let soCustomerReqSeq = 0; // huỷ kết quả trả về trễ của request cũ khi đã có request mới hơn
+
+    function closeSoCustomerDropdown() {
+        $soCustomerDropdown.classList.remove('open');
+        $soCustomerDropdown.innerHTML = '';
+    }
+
+    async function loadSoCustomerOptions(search) {
+        const seq = ++soCustomerReqSeq;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/pmc/customers?search=${encodeURIComponent(search || '')}`);
+            const body = await res.json();
+            if (seq !== soCustomerReqSeq) return; // có request mới hơn rồi, bỏ kết quả này
+            if (!res.ok || !body.ok) { closeSoCustomerDropdown(); return; }
+
+            const rows = body.data || [];
+            if (rows.length === 0) {
+                $soCustomerDropdown.innerHTML = `<div class="so-customer-empty">No customer found.</div>`;
+                $soCustomerDropdown.classList.add('open');
+                return;
+            }
+            $soCustomerDropdown.innerHTML = rows.map(r => `
+                <button type="button" class="so-customer-item" data-id="${r.id}" data-name="${esc(r.displayName)}" data-addr="${esc(r.addressText)}">
+                    <div class="name">${esc(r.displayName)}</div>
+                    ${r.addressText ? `<div class="addr">${esc(r.addressText.replace(/\n/g, ', '))}</div>` : ''}
+                </button>`).join('');
+            $soCustomerDropdown.classList.add('open');
+        } catch (e) {
+            closeSoCustomerDropdown();
+        }
+    }
+
+    // Chỉ hiện gợi ý địa chỉ khi thật sự có Customer đang được chọn (customerId khớp) — ẩn đi ngay
+    // khi bỏ chọn/gõ lại tay (xem $soCustomer 'input' handler bên dưới).
+    function setSoCustomerAddrHint(addr) {
+        const text = (addr || '').trim();
+        $soCustomerAddrHint.textContent = text;
+        $soCustomerAddrHint.classList.toggle('show', !!text);
+    }
+
+    function pickSoCustomer(btn) {
+        $soCustomer.value = btn.dataset.name || '';
+        $soCustomerId.value = btn.dataset.id || '';
+        // Invoice/Delivery Address hiển thị TÊN Customer (không phải địa chỉ) — theo yêu cầu vận
+        // hành viên. Địa chỉ thật của Customer (get từ Odoo) hiện ở gợi ý ngay dưới ô Customer thay
+        // vì nhét vào 2 ô địa chỉ này; vận hành viên vẫn sửa tay lại 2 ô địa chỉ nếu cần khác tên.
+        $soInvoiceAddress.value = btn.dataset.name || '';
+        $soDeliveryAddress.value = btn.dataset.name || '';
+        setSoCustomerAddrHint(btn.dataset.addr || '');
+        closeSoCustomerDropdown();
+    }
+
+    $soCustomer.addEventListener('focus', () => loadSoCustomerOptions($soCustomer.value.trim()));
+    $soCustomer.addEventListener('input', () => {
+        $soCustomerId.value = ''; // gõ lại tay -> không còn chắc khớp đúng Customer đã chọn nữa
+        setSoCustomerAddrHint(''); // ẩn gợi ý địa chỉ theo, vì không còn chắc còn đúng Customer nữa
+        clearTimeout(soCustomerDebounce);
+        soCustomerDebounce = setTimeout(() => loadSoCustomerOptions($soCustomer.value.trim()), 250);
+    });
+    $soCustomerDropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('.so-customer-item');
+        if (btn) pickSoCustomer(btn);
+    });
+    document.addEventListener('click', (e) => {
+        if (!document.getElementById('soCustomerWrap').contains(e.target)) closeSoCustomerDropdown();
+    });
+
+    function addSoLine() {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="so-line-product-cell">
+                <input type="text" class="so-line-product" autocomplete="off" placeholder="${t('pmc.soLineProductPlaceholder', 'Type or click to pick a product…')}" />
+                <input type="hidden" class="so-line-product-id" />
+                <div class="so-line-product-dropdown"></div>
+            </td>
+            <td><input type="text" class="so-line-desc" placeholder="${t('pmc.soLineDescPlaceholder', 'Description…')}" /></td>
+            <td><input type="number" class="so-line-qty" min="0" step="1" placeholder="0" /></td>
+            <td><input type="text" class="so-line-unit" placeholder="${t('pmc.soLineUnitPlaceholder', 'pcs / box / pallet…')}" /></td>
+            <td><button type="button" class="so-line-remove" title="${t('pmc.soLineRemoveTitle', 'Remove line')}">✕</button></td>`;
+        $soLinesBody.appendChild(tr);
+    }
+
+    // ── Product autocomplete trong Order Lines (mỗi dòng 1 ô Product riêng, autocomplete y hệt ô
+    // Customer ở trên: bấm vào là hiện sẵn danh sách, gõ dần lọc dần qua /api/sakura/pmc/products —
+    // product.template trên Odoo). Chọn xong tự điền: Description = CÙNG display_name với Product
+    // ("[code] name", theo yêu cầu vận hành), Quantity mặc định = 1 (chỉ khi đang trống, vẫn sửa tay
+    // được), Unit = tên UoM lấy thẳng từ Odoo (VD "PCS").
+    let soLineProductDebounce = null;
+    let soLineProductReqSeq = 0;
+
+    function closeSoLineProductDropdown(dd) {
+        dd.classList.remove('open');
+        dd.innerHTML = '';
+    }
+    function closeAllSoLineProductDropdowns() {
+        $soLinesBody.querySelectorAll('.so-line-product-dropdown.open').forEach(closeSoLineProductDropdown);
+    }
+    function positionSoLineProductDropdown(input, dd) {
+        const rect = input.getBoundingClientRect();
+        dd.style.left = `${rect.left}px`;
+        dd.style.top = `${rect.bottom + 4}px`;
+        dd.style.width = `${rect.width}px`;
+    }
+
+    async function loadSoLineProductOptions(input, dd, search) {
+        const seq = ++soLineProductReqSeq;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/pmc/products?search=${encodeURIComponent(search || '')}`);
+            const body = await res.json();
+            if (seq !== soLineProductReqSeq) return; // có request mới hơn rồi, bỏ kết quả này
+            if (!res.ok || !body.ok) { closeSoLineProductDropdown(dd); return; }
+
+            const rows = body.data || [];
+            if (rows.length === 0) {
+                dd.innerHTML = `<div class="so-customer-empty">No product found.</div>`;
+            } else {
+                dd.innerHTML = rows.map(r => `
+                    <button type="button" class="so-customer-item" data-id="${r.id}" data-name="${esc(r.displayName)}" data-unit="${esc(r.uomName)}">
+                        <div class="name">${esc(r.displayName)}</div>
+                    </button>`).join('');
+            }
+            positionSoLineProductDropdown(input, dd);
+            dd.classList.add('open');
+        } catch (e) {
+            closeSoLineProductDropdown(dd);
+        }
+    }
+
+    function pickSoLineProduct(tr, btn) {
+        const name = btn.dataset.name || '';
+        tr.querySelector('.so-line-product').value = name;
+        tr.querySelector('.so-line-product-id').value = btn.dataset.id || '';
+        // Description hiện CÙNG display_name với Product (theo yêu cầu vận hành) — vẫn sửa tay được.
+        tr.querySelector('.so-line-desc').value = name;
+        tr.querySelector('.so-line-unit').value = btn.dataset.unit || '';
+        const $qty = tr.querySelector('.so-line-qty');
+        if (!$qty.value) $qty.value = '1';
+        closeSoLineProductDropdown(tr.querySelector('.so-line-product-dropdown'));
+    }
+
+    $soLinesBody.addEventListener('focusin', (e) => {
+        if (!e.target.matches('.so-line-product')) return;
+        const dd = e.target.closest('.so-line-product-cell').querySelector('.so-line-product-dropdown');
+        loadSoLineProductOptions(e.target, dd, e.target.value.trim());
+    });
+    $soLinesBody.addEventListener('input', (e) => {
+        if (e.target.matches('.so-line-product')) {
+            e.target.closest('tr').querySelector('.so-line-product-id').value = ''; // gõ lại tay -> không còn chắc khớp Product đã chọn
+            const dd = e.target.closest('.so-line-product-cell').querySelector('.so-line-product-dropdown');
+            clearTimeout(soLineProductDebounce);
+            const input = e.target;
+            soLineProductDebounce = setTimeout(() => loadSoLineProductOptions(input, dd, input.value.trim()), 250);
+        }
+    });
+    $soLinesBody.addEventListener('click', (e) => {
+        const productBtn = e.target.closest('.so-customer-item');
+        if (productBtn) { pickSoLineProduct(e.target.closest('tr'), productBtn); return; }
+
+        const removeBtn = e.target.closest('.so-line-remove');
+        if (removeBtn) {
+            // Luôn chừa lại ít nhất 1 dòng để nhập, khỏi trống trơn không bấm + được nữa.
+            if ($soLinesBody.rows.length > 1) removeBtn.closest('tr').remove();
+        }
+    });
+    // Đóng dropdown Product khi bấm ra ngoài, hoặc khi cuộn (vị trí fixed set 1 lần lúc mở, cuộn
+    // tiếp sẽ lệch khỏi ô Product nên đóng luôn cho gọn thay vì tính lại vị trí liên tục).
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.so-line-product-cell')) closeAllSoLineProductDropdowns();
+    });
+    document.getElementById('pmcPage').addEventListener('scroll', closeAllSoLineProductDropdowns, true);
+    window.addEventListener('scroll', closeAllSoLineProductDropdowns, true);
+    window.addEventListener('resize', closeAllSoLineProductDropdowns);
+
+    // ── Order Lines: kéo header để đổi độ rộng cột (drag-resize) — dữ liệu dài (VD tên Product) hết
+    // bị che, kéo sang phải để lộ ra hết. Chỉ cần gắn 1 lần vì <thead> không render lại khi thêm/xóa
+    // dòng (chỉ <tbody> đổi).
+    function initSoLinesColumnResize() {
+        document.querySelectorAll('.so-lines-table thead th').forEach(th => {
+            if (th.dataset.noResize || th.querySelector('.so-col-resize-handle')) return;
+            const handle = document.createElement('span');
+            handle.className = 'so-col-resize-handle';
+            th.appendChild(handle);
+            handle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                const startX = e.pageX;
+                const startWidth = th.offsetWidth;
+                handle.classList.add('active');
+                function onMove(ev) {
+                    th.style.width = `${Math.max(60, startWidth + (ev.pageX - startX))}px`;
+                }
+                function onUp() {
+                    handle.classList.remove('active');
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                }
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        });
+    }
+    initSoLinesColumnResize();
+
+    $btnAddSoLine.addEventListener('click', addSoLine);
+
+    // ── Notebook tab con (Order Lines / Notes) — riêng trong tab Create Shipment,
+    // không liên quan đến tab cấp trang (pmc-toptabs) ở trên.
+    document.querySelectorAll('.so-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.so-subtab-btn').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.so-subtab-panel').forEach(p => {
+                p.style.display = (p.dataset.subpanel === btn.dataset.subtab) ? '' : 'none';
+            });
+        });
+    });
+
+    function todayInputValue() { return new Date().toISOString().slice(0, 10); }
+
+    // Order Date không cho nhập tay nữa (field đã ẩn) — luôn set = thời điểm bấm Confirm, đủ
+    // ngày/tháng/năm/giờ/phút/giây. Định dạng lưu xuống DB sẽ chốt sau.
+    function nowFullTimestampValue() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    // Statusbar chỉ mang tính hiển thị (chưa gắn logic chuyển trạng thái thật — rule status còn
+    // chờ chốt, xem ghi chú Confirm bên dưới). 'cancelled' thay hẳn breadcrumb bằng 1 pill đỏ,
+    // giống cách Odoo hiện đơn đã hủy.
+    function setSoStatusbar(state) {
+        if (state === 'cancelled') {
+            $soStatusbar.innerHTML = '<span class="so-status-cancelled">Cancelled</span>';
+            return;
+        }
+        const steps = ['draft', 'confirmed', 'loading', 'shipped'];
+        const labels = { draft: 'Draft', confirmed: 'Confirmed', loading: 'Loading', shipped: 'Shipped' };
+        $soStatusbar.innerHTML = steps.map(s =>
+            `<span class="so-status-step${s === state ? ' active' : ''}" data-status="${s}">${labels[s]}</span>`
+        ).join('');
+    }
+
+    function resetSoForm() {
+        $soCustomer.value = '';
+        $soCustomerId.value = '';
+        setSoCustomerAddrHint('');
+        closeSoCustomerDropdown();
+        $soInvoiceAddress.value = '';
+        $soDeliveryAddress.value = '';
+        $soPoErp.value = '';
+        $soOrderDate.value = ''; // chỉ set khi bấm Confirm (xem $btnConfirmSo handler), không set trước
+        $soExpirationDate.value = '';
+        $soPaymentTerms.value = '30days';
+        $soDeadlineErp.value = '';
+        $soNotes.value = '';
+        $soLinesBody.innerHTML = '';
+        addSoLine();
+        setSoStatusbar('draft');
+        $soStatus.classList.remove('show', 'ok', 'err');
+    }
+    $btnResetSo.addEventListener('click', resetSoForm);
+
+    // ── Create Shipment: chuyển đổi List / Form / Detail — chỉ 1 view hiển thị tại 1 thời điểm. ──
+    const $shipmentListView = document.getElementById('shipmentListView');
+    const $shipmentFormView = document.getElementById('shipmentFormView');
+    const $shipmentDetailView = document.getElementById('shipmentDetailView');
+    const $btnNewShipment = document.getElementById('btnNewShipment');
+    const $shipmentListBody = document.getElementById('shipmentListBody');
+    const $shipmentListStatus = document.getElementById('shipmentListStatus');
+    const $shipmentSearch = document.getElementById('shipmentSearch');
+    const $shipmentStatusFilter = document.getElementById('shipmentStatusFilter');
+    const $shipmentDatePreset = document.getElementById('shipmentDatePreset');
+    const $shipmentDateFromField = document.getElementById('shipmentDateFromField');
+    const $shipmentDateToField = document.getElementById('shipmentDateToField');
+    const $shipmentDateFrom = document.getElementById('shipmentDateFrom');
+    const $shipmentDateTo = document.getElementById('shipmentDateTo');
+    const $btnShipmentPrevPage = document.getElementById('btnShipmentPrevPage');
+    const $btnShipmentNextPage = document.getElementById('btnShipmentNextPage');
+    const $shipmentPageLabel = document.getElementById('shipmentPageLabel');
+    const $btnShipmentDetailBack = document.getElementById('btnShipmentDetailBack');
+    const $btnShipmentDetailEdit = document.getElementById('btnShipmentDetailEdit');
+    const $btnShipmentDetailCancel = document.getElementById('btnShipmentDetailCancel');
+    const $shipmentDetailStatus = document.getElementById('shipmentDetailStatus');
+    const $shipmentSelectAll = document.getElementById('shipmentSelectAll');
+    const $shipmentBulkBar = document.getElementById('shipmentBulkBar');
+    const $shipmentSelectedCount = document.getElementById('shipmentSelectedCount');
+    const $shipmentActionsWrap = document.getElementById('shipmentActionsWrap');
+    const $btnShipmentActions = document.getElementById('btnShipmentActions');
+    const $shipmentActionsDropdown = document.getElementById('shipmentActionsDropdown');
+    const $btnShipmentExport = document.getElementById('btnShipmentExport');
+    const $btnShipmentDelete = document.getElementById('btnShipmentDelete');
+    const $shipmentDeleteConfirmOverlay = document.getElementById('shipmentDeleteConfirmOverlay');
+    const $shipmentDeleteConfirmBody = document.getElementById('shipmentDeleteConfirmBody');
+    const $btnShipmentDeleteCancel = document.getElementById('btnShipmentDeleteCancel');
+    const $btnShipmentDeleteConfirm = document.getElementById('btnShipmentDeleteConfirm');
+
+    function t(key, fallback) { return window.SakuraI18n ? window.SakuraI18n.t(key) : fallback; }
+
+    const SHIPMENT_PAGE_SIZE = 20;
+    let shipmentPage = 1;
+    let shipmentTotal = 0;
+    let shipmentReqSeq = 0;
+    let shipmentSearchDebounce = null;
+    let currentShipmentDetailId = null;
+    let currentShipmentDetailData = null;
+    let editingShipmentId = null; // != null khi Form đang ở chế độ Edit (PUT) thay vì tạo mới (POST)
+    let selectedShipmentIds = new Set();
+
+    function showShipmentView(view) {
+        $shipmentListView.style.display = view === 'list' ? '' : 'none';
+        $shipmentFormView.style.display = view === 'form' ? '' : 'none';
+        $shipmentDetailView.style.display = view === 'detail' ? '' : 'none';
+    }
+
+    const SHIPMENT_STATUS_KEY = { draft: 'pmc.statusDraft', confirmed: 'pmc.statusConfirmed', loading: 'pmc.statusLoading', shipped: 'pmc.statusShipped', cancelled: 'pmc.statusCancelled' };
+    function fmtShipmentStatusLabel(status) { return t(SHIPMENT_STATUS_KEY[status] || '', status || '—'); }
+
+    const SHIPMENT_PAYMENT_KEY = { immediate: 'pmc.paymentImmediate', '15days': 'pmc.payment15days', '30days': 'pmc.payment30days', '45days': 'pmc.payment45days', '60days': 'pmc.payment60days' };
+    function fmtPaymentTermsLabel(v) { return v ? t(SHIPMENT_PAYMENT_KEY[v] || '', v) : t('pmc.na', '—'); }
+
+    function fmtDateTimeDisplay(iso) {
+        if (!iso) return t('pmc.na', '—');
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function fmtDateDisplay(iso) {
+        if (!iso) return t('pmc.na', '—');
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    // Reuse cùng preset Date range (This month/This week/Custom/All) với bộ lọc Information Delivery
+    // ở trên — xem toDateInputValue()/mondayOfWeek() đã định nghĩa sẵn.
+    function shipmentDateRange() {
+        const preset = $shipmentDatePreset.value;
+        const now = new Date();
+        if (preset === 'month') {
+            const from = new Date(now.getFullYear(), now.getMonth(), 1);
+            return { from: toDateInputValue(from), to: null };
+        }
+        if (preset === 'week') {
+            const from = mondayOfWeek(now);
+            return { from: toDateInputValue(from), to: null };
+        }
+        if (preset === 'custom') {
+            return { from: $shipmentDateFrom.value || null, to: $shipmentDateTo.value || null };
+        }
+        return { from: null, to: null }; // 'all'
+    }
+    function applyShipmentDatePresetUi() {
+        const isCustom = $shipmentDatePreset.value === 'custom';
+        $shipmentDateFromField.style.display = isCustom ? '' : 'none';
+        $shipmentDateToField.style.display = isCustom ? '' : 'none';
+    }
+    applyShipmentDatePresetUi();
+
+    function shipmentRowHtml(row) {
+        return `<tr class="pmc-shipment-row" data-id="${row.id}">
+            <td class="pmc-row-check-cell"><input type="checkbox" class="shipment-row-check" data-id="${row.id}" /></td>
+            <td><strong>${esc(row.orderNumber)}</strong></td>
+            <td>${esc(fmtDateTimeDisplay(row.orderDate))}</td>
+            <td>${esc(row.customerName)}</td>
+            <td><span class="pmc-status-badge ${esc(row.status || '')}">${esc(fmtShipmentStatusLabel(row.status))}</span></td>
+        </tr>`;
+    }
+
+    // Bulk actions (checkbox cột đầu bảng) — chỉ hiện thanh Actions khi có ≥1 dòng đang tích. Selection
+    // KHÔNG giữ qua lần load lại (đổi trang/filter/sau khi xoá) — luôn reset về rỗng, đúng hành vi
+    // thường gặp ở list view kiểu Odoo.
+    function updateShipmentBulkBar() {
+        const n = selectedShipmentIds.size;
+        $shipmentBulkBar.style.display = n > 0 ? 'flex' : 'none';
+        $shipmentSelectedCount.textContent = t('pmc.selectedCount', '{n} selected').replace('{n}', String(n));
+        $shipmentActionsDropdown.classList.remove('open');
+    }
+
+    async function loadShipmentList() {
+        const seq = ++shipmentReqSeq;
+        selectedShipmentIds.clear();
+        $shipmentSelectAll.checked = false;
+        updateShipmentBulkBar();
+        try {
+            const range = shipmentDateRange();
+            const qs = new URLSearchParams();
+            if ($shipmentSearch.value.trim()) qs.set('search', $shipmentSearch.value.trim());
+            if ($shipmentStatusFilter.value) qs.set('status', $shipmentStatusFilter.value);
+            if (range.from) qs.set('dateFrom', range.from);
+            if (range.to) qs.set('dateTo', range.to);
+            qs.set('page', String(shipmentPage));
+            qs.set('pageSize', String(SHIPMENT_PAGE_SIZE));
+
+            const res = await fetch(`${BASE}/api/sakura/pmc/shipments?${qs.toString()}`);
+            const body = await res.json();
+            if (seq !== shipmentReqSeq) return; // có request mới hơn rồi, bỏ kết quả này
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, t('pmc.listLoadFailed', 'Could not load shipments.')));
+
+            const data = body.data || { rows: [], total: 0, page: 1, pageSize: SHIPMENT_PAGE_SIZE };
+            shipmentTotal = data.total || 0;
+            shipmentPage = data.page || 1;
+
+            $shipmentListBody.innerHTML = (data.rows || []).map(shipmentRowHtml).join('') ||
+                `<tr><td colspan="4" style="color:var(--gray-400)">${esc(t('pmc.listNoData', 'No shipments found.'))}</td></tr>`;
+
+            const totalPages = Math.max(1, Math.ceil(shipmentTotal / SHIPMENT_PAGE_SIZE));
+            $shipmentPageLabel.textContent = `${t('pmc.page', 'Page')} ${shipmentPage}/${totalPages} — ${shipmentTotal} ${t('pmc.records', 'records')}`;
+            $btnShipmentPrevPage.disabled = shipmentPage <= 1;
+            $btnShipmentNextPage.disabled = shipmentPage >= totalPages;
+            $shipmentListStatus.classList.remove('show', 'err');
+        } catch (e) {
+            showStatus($shipmentListStatus, `✗ ${e.message}`, 'err');
+        }
+    }
+
+    $shipmentSearch.addEventListener('input', () => {
+        clearTimeout(shipmentSearchDebounce);
+        shipmentSearchDebounce = setTimeout(() => { shipmentPage = 1; loadShipmentList(); }, 300);
+    });
+    $shipmentStatusFilter.addEventListener('change', () => { shipmentPage = 1; loadShipmentList(); });
+    $shipmentDatePreset.addEventListener('change', () => { applyShipmentDatePresetUi(); shipmentPage = 1; loadShipmentList(); });
+    $shipmentDateFrom.addEventListener('change', () => { shipmentPage = 1; loadShipmentList(); });
+    $shipmentDateTo.addEventListener('change', () => { shipmentPage = 1; loadShipmentList(); });
+    $btnShipmentPrevPage.addEventListener('click', () => { if (shipmentPage > 1) { shipmentPage--; loadShipmentList(); } });
+    $btnShipmentNextPage.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(shipmentTotal / SHIPMENT_PAGE_SIZE));
+        if (shipmentPage < totalPages) { shipmentPage++; loadShipmentList(); }
+    });
+    $shipmentListBody.addEventListener('click', (e) => {
+        if (e.target.closest('.pmc-row-check-cell')) return; // để checkbox tự xử lý riêng qua 'change'
+        const tr = e.target.closest('.pmc-shipment-row');
+        if (tr) openShipmentDetail(tr.dataset.id);
+    });
+    $shipmentListBody.addEventListener('change', (e) => {
+        if (!e.target.matches('.shipment-row-check')) return;
+        const id = parseInt(e.target.dataset.id, 10);
+        if (e.target.checked) selectedShipmentIds.add(id); else selectedShipmentIds.delete(id);
+
+        const allChecks = $shipmentListBody.querySelectorAll('.shipment-row-check');
+        $shipmentSelectAll.checked = allChecks.length > 0 && selectedShipmentIds.size === allChecks.length;
+        updateShipmentBulkBar();
+    });
+    $shipmentSelectAll.addEventListener('change', () => {
+        const checked = $shipmentSelectAll.checked;
+        $shipmentListBody.querySelectorAll('.shipment-row-check').forEach(cb => {
+            cb.checked = checked;
+            const id = parseInt(cb.dataset.id, 10);
+            if (checked) selectedShipmentIds.add(id); else selectedShipmentIds.delete(id);
+        });
+        updateShipmentBulkBar();
+    });
+
+    // ── Actions dropdown (Export/Delete) — chỉ hiện khi có ≥1 dòng tích, xem updateShipmentBulkBar(). ──
+    $btnShipmentActions.addEventListener('click', (e) => {
+        e.stopPropagation();
+        $shipmentActionsDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+        if (!$shipmentActionsWrap.contains(e.target)) $shipmentActionsDropdown.classList.remove('open');
+    });
+
+    $btnShipmentExport.addEventListener('click', () => {
+        $shipmentActionsDropdown.classList.remove('open');
+        showStatus($shipmentListStatus, `ℹ ${t('pmc.exportComingSoon', 'Export is coming soon.')}`, 'ok');
+    });
+
+    // Xoá bulk — luôn bắt xác nhận qua modal trước (hard delete, không có Undo).
+    $btnShipmentDelete.addEventListener('click', () => {
+        $shipmentActionsDropdown.classList.remove('open');
+        if (selectedShipmentIds.size === 0) return;
+        $shipmentDeleteConfirmBody.textContent = t('pmc.deleteConfirmBody', 'You are about to permanently delete {n} shipment(s), including their Order Lines. This cannot be undone.').replace('{n}', String(selectedShipmentIds.size));
+        $shipmentDeleteConfirmOverlay.style.display = 'flex';
+    });
+    $btnShipmentDeleteCancel.addEventListener('click', () => {
+        $shipmentDeleteConfirmOverlay.style.display = 'none';
+    });
+    $shipmentDeleteConfirmOverlay.addEventListener('click', (e) => {
+        if (e.target === $shipmentDeleteConfirmOverlay) $shipmentDeleteConfirmOverlay.style.display = 'none';
+    });
+    $btnShipmentDeleteConfirm.addEventListener('click', async () => {
+        const ids = Array.from(selectedShipmentIds);
+        if (ids.length === 0) { $shipmentDeleteConfirmOverlay.style.display = 'none'; return; }
+
+        $btnShipmentDeleteConfirm.disabled = true;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/pmc/shipments/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids })
+            });
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, t('pmc.deleteFailed', 'Could not delete the selected shipments.')));
+
+            $shipmentDeleteConfirmOverlay.style.display = 'none';
+            shipmentPage = 1;
+            await loadShipmentList();
+
+            const deletedCount = body.data.deleted || 0;
+            const blockedCount = body.data.blocked || 0;
+            let msg = t('pmc.deleteSuccess', 'Deleted {n} shipment(s).').replace('{n}', String(deletedCount));
+            if (blockedCount > 0) msg += ' ' + t('pmc.deleteBlockedNote', '{n} could not be deleted (already Loading/Shipped/Cancelled).').replace('{n}', String(blockedCount));
+            showStatus($shipmentListStatus, `${deletedCount > 0 ? '✓' : '✗'} ${msg}`, blockedCount > 0 && deletedCount === 0 ? 'err' : 'ok');
+        } catch (e) {
+            showStatus($shipmentListStatus, `✗ ${e.message}`, 'err');
+        } finally {
+            $btnShipmentDeleteConfirm.disabled = false;
+        }
+    });
+
+    $btnNewShipment.addEventListener('click', () => {
+        editingShipmentId = null;
+        resetSoForm();
+        setSoFormMode('create');
+        showShipmentView('form');
+    });
+
+    async function openShipmentDetail(id) {
+        try {
+            const res = await fetch(`${BASE}/api/sakura/pmc/shipments/${id}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, t('pmc.detailLoadFailed', 'Could not load this shipment.')));
+            renderShipmentDetail(body.data);
+            showShipmentView('detail');
+        } catch (e) {
+            showStatus($shipmentListStatus, `✗ ${e.message}`, 'err');
+        }
+    }
+
+    function renderShipmentDetail(d) {
+        currentShipmentDetailId = d.id;
+        currentShipmentDetailData = d;
+        document.getElementById('shipmentDetailOrderNumber').textContent = d.orderNumber;
+        const $badge = document.getElementById('shipmentDetailStatusBadge');
+        $badge.className = `pmc-status-badge ${d.status || ''}`;
+        $badge.textContent = fmtShipmentStatusLabel(d.status);
+        // Chỉ cho Cancel khi CHƯA cancelled và CHƯA shipped (xem PmcService.CancelShipmentAsync).
+        $btnShipmentDetailCancel.style.display = (d.status === 'cancelled' || d.status === 'shipped') ? 'none' : '';
+        // Chỉ cho Edit khi còn draft/confirmed — từ loading trở lên WH có thể đã quét pallet vào
+        // rồi, khoá cứng để không làm lệch DeliveredQty (xem PmcService.UpdateShipmentAsync).
+        $btnShipmentDetailEdit.style.display = (d.status === 'draft' || d.status === 'confirmed') ? '' : 'none';
+        $shipmentDetailStatus.classList.remove('show', 'ok', 'err');
+
+        document.getElementById('shipmentDetailCustomer').textContent = d.customerName || t('pmc.na', '—');
+        const $detailAddrHint = document.getElementById('shipmentDetailCustomerAddr');
+        $detailAddrHint.textContent = d.customerAddress || '';
+        $detailAddrHint.classList.toggle('show', !!d.customerAddress);
+        document.getElementById('shipmentDetailOrderDate').textContent = fmtDateTimeDisplay(d.orderDate);
+        document.getElementById('shipmentDetailInvoiceAddress').textContent = d.invoiceAddress || t('pmc.na', '—');
+        document.getElementById('shipmentDetailExpirationDate').textContent = fmtDateDisplay(d.expirationDate);
+        document.getElementById('shipmentDetailDeliveryAddress').textContent = d.deliveryAddress || t('pmc.na', '—');
+        document.getElementById('shipmentDetailPaymentTerms').textContent = fmtPaymentTermsLabel(d.paymentTerms);
+        document.getElementById('shipmentDetailPoErp').textContent = d.poErp || t('pmc.na', '—');
+        document.getElementById('shipmentDetailDeadlineErp').textContent = fmtDateDisplay(d.deadlineErp);
+        document.getElementById('shipmentDetailNotes').textContent = d.notes || t('pmc.na', '—');
+
+        const $linesBody = document.getElementById('shipmentDetailLinesBody');
+        $linesBody.innerHTML = (d.lines || []).map(l => `<tr>
+                <td>${esc(l.productName)}</td>
+                <td class="wrap">${esc(l.description || '')}</td>
+                <td>${esc(l.quantity)}</td>
+                <td>${esc(l.unit || '')}</td>
+            </tr>`).join('') || `<tr><td colspan="4" style="color:var(--gray-400)">—</td></tr>`;
+
+        // Created by luôn có (lúc PMC Confirm). Completed at/by CHỈ có khi WH đã bấm "✓ Mark
+        // Complete" thật (PmcWhService.MarkShippedAsync ghi ShippedAt/ShippedBy) — đây chính là thời
+        // điểm hoàn tất mà PMC cần xem lại.
+        const metaLines = [];
+        if (d.createdBy) metaLines.push(t('pmc.detailCreatedBy', 'Created by {user}').replace('{user}', d.createdBy));
+        if (d.shippedAt) {
+            metaLines.push(d.shippedBy
+                ? t('pmc.detailShippedByAt', 'Completed by {user} at {time}').replace('{user}', d.shippedBy).replace('{time}', fmtDateTimeDisplay(d.shippedAt))
+                : t('pmc.detailShippedAt', 'Completed at {time}').replace('{time}', fmtDateTimeDisplay(d.shippedAt)));
+        }
+        document.getElementById('shipmentDetailMeta').innerHTML = metaLines.map(esc).join('<br>');
+    }
+
+    // ── Edit (bấm "✏️ Edit" ở Detail, kiểu Odoo) — dùng LẠI nguyên Form nhập liệu, chỉ đổi nút
+    // Confirm thành Save + gọi PUT thay vì POST. Chỉ hiện nút Edit khi draft/confirmed (xem
+    // renderShipmentDetail) — server (PmcService.UpdateShipmentAsync) cũng tự chặn lại lần nữa nếu
+    // trạng thái đổi ngay trước lúc bấm Save (VD tab khác vừa cho WH bắt đầu quét).
+    function setSoFormMode(mode) {
+        $btnConfirmSo.textContent = mode === 'edit' ? t('pmc.formSaveBtn', '💾 Save') : t('pmc.formConfirmBtn', '✓ Confirm');
+    }
+
+    function fillSoFormForEdit(d) {
+        resetSoForm();
+        editingShipmentId = d.id;
+        setSoFormMode('edit');
+
+        $soCustomer.value = d.customerName || '';
+        $soCustomerId.value = d.customerId != null ? d.customerId : '';
+        setSoCustomerAddrHint(d.customerAddress || '');
+        $soInvoiceAddress.value = d.invoiceAddress || '';
+        $soDeliveryAddress.value = d.deliveryAddress || '';
+        $soPoErp.value = d.poErp || '';
+        $soExpirationDate.value = d.expirationDate ? d.expirationDate.slice(0, 10) : '';
+        $soPaymentTerms.value = d.paymentTerms || '30days';
+        $soDeadlineErp.value = d.deadlineErp ? d.deadlineErp.slice(0, 10) : '';
+        $soNotes.value = d.notes || '';
+
+        $soLinesBody.innerHTML = '';
+        (d.lines || []).forEach(l => {
+            addSoLine();
+            const tr = $soLinesBody.lastElementChild;
+            tr.querySelector('.so-line-product').value = l.productName || '';
+            tr.querySelector('.so-line-product-id').value = l.productId != null ? l.productId : '';
+            tr.querySelector('.so-line-desc').value = l.description || '';
+            tr.querySelector('.so-line-qty').value = l.quantity != null ? l.quantity : '';
+            tr.querySelector('.so-line-unit').value = l.unit || '';
+        });
+        if (!$soLinesBody.children.length) addSoLine();
+
+        setSoStatusbar(d.status || 'confirmed');
+        $soStatus.classList.remove('show', 'ok', 'err');
+    }
+
+    $btnShipmentDetailEdit.addEventListener('click', () => {
+        if (!currentShipmentDetailData) return;
+        fillSoFormForEdit(currentShipmentDetailData);
+        showShipmentView('form');
+    });
+
+    $btnShipmentDetailBack.addEventListener('click', () => {
+        showShipmentView('list');
+        loadShipmentList();
+    });
+
+    // Nút "✕ Cancel" ở Detail view — hủy 1 Shipment ĐÃ LƯU (khác hẳn $btnCancelSo ở Form, vốn chỉ
+    // bỏ form đang nhập chưa lưu). Đổi Status = "cancelled" thật xuống DB (PmcService.CancelShipmentAsync),
+    // render lại Detail ngay tại chỗ để thấy badge/nút cập nhật, không cần quay lại List.
+    $btnShipmentDetailCancel.addEventListener('click', async () => {
+        if (!currentShipmentDetailId) return;
+        if (!window.confirm(t('pmc.detailCancelConfirm', 'Are you sure you want to cancel this shipment?'))) return;
+
+        $btnShipmentDetailCancel.disabled = true;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/pmc/shipments/${currentShipmentDetailId}/cancel`, { method: 'POST' });
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, t('pmc.detailCancelFailed', 'Could not cancel this shipment.')));
+
+            renderShipmentDetail(body.data);
+            showStatus($shipmentDetailStatus, `✓ ${t('pmc.detailCancelSuccess', 'Shipment cancelled.')}`, 'ok');
+        } catch (e) {
+            showStatus($shipmentDetailStatus, `✗ ${e.message}`, 'err');
+        } finally {
+            $btnShipmentDetailCancel.disabled = false;
+        }
+    });
+
+    // Cancel KHÁC Reset — chưa lưu gì lúc này (Confirm/Save mới thật sự gọi API lưu), nên Cancel chỉ
+    // đơn giản là bỏ form đang nhập. Nếu đang Edit dở (editingShipmentId != null) thì quay lại đúng
+    // Detail của bản ghi đó (thay vì List) — khớp với chỗ vừa mới xem trước khi bấm Edit.
+    $btnCancelSo.addEventListener('click', () => {
+        if (editingShipmentId) {
+            const id = editingShipmentId;
+            editingShipmentId = null;
+            openShipmentDetail(id);
+            return;
+        }
+        showShipmentView('list');
+        loadShipmentList();
+    });
+
+    $btnConfirmSo.addEventListener('click', async () => {
+        if (!$soCustomer.value.trim()) {
+            showStatus($soStatus, '✗ Enter a Customer first.', 'err');
+            $soCustomer.focus();
+            return;
+        }
+        const lineRows = Array.from($soLinesBody.querySelectorAll('tr')).map(tr => ({
+            productId: tr.querySelector('.so-line-product-id').value ? parseInt(tr.querySelector('.so-line-product-id').value, 10) : null,
+            productName: tr.querySelector('.so-line-product').value.trim(),
+            description: tr.querySelector('.so-line-desc').value.trim(),
+            quantity: parseFloat(tr.querySelector('.so-line-qty').value) || 0,
+            unit: tr.querySelector('.so-line-unit').value.trim()
+        })).filter(l => l.productName && l.quantity > 0);
+
+        if (lineRows.length === 0) {
+            showStatus($soStatus, '✗ Add at least 1 order line with Product and Quantity.', 'err');
+            return;
+        }
+
+        // Bắt buộc Product phải chọn TỪ DROPDOWN gợi ý (có productId), không cho gõ tay tên tự do —
+        // nếu không, ProductCode sẽ không tách được (xem PmcService.ExtractProductCode) và WH sẽ
+        // KHÔNG BAO GIỜ quét khớp được dòng này, kẹt lại mà không rõ lý do. Backend cũng tự chặn lại
+        // (PmcService.BuildValidatedLines) — check ở đây chỉ để báo sớm, đỡ phải round-trip.
+        const unselectedLine = lineRows.find(l => !l.productId);
+        if (unselectedLine) {
+            showStatus($soStatus, `✗ Product "${unselectedLine.productName}" was not picked from the suggestions list — click a product from the dropdown instead of typing it manually.`, 'err');
+            return;
+        }
+
+        // Order Date hiển thị (field đã ẩn khỏi UI) = đúng thời điểm bấm Confirm — nhưng giá trị lưu
+        // THẬT xuống DB do SERVER tự set (xem PmcService.CreateShipmentAsync), field này KHÔNG được
+        // gửi lên trong payload bên dưới.
+        $soOrderDate.value = nowFullTimestampValue();
+
+        const payload = {
+            customerId: $soCustomerId.value ? parseInt($soCustomerId.value, 10) : null,
+            customerName: $soCustomer.value.trim(),
+            invoiceAddress: $soInvoiceAddress.value.trim(),
+            deliveryAddress: $soDeliveryAddress.value.trim(),
+            customerAddress: $soCustomerAddrHint.textContent.trim(),
+            poErp: $soPoErp.value.trim(),
+            expirationDate: $soExpirationDate.value || null,
+            paymentTerms: $soPaymentTerms.value,
+            deadlineErp: $soDeadlineErp.value || null,
+            notes: $soNotes.value.trim(),
+            lines: lineRows
+        };
+
+        const isEdit = !!editingShipmentId;
+        const url = isEdit ? `${BASE}/api/sakura/pmc/shipments/${editingShipmentId}` : `${BASE}/api/sakura/pmc/shipments`;
+        const method = isEdit ? 'PUT' : 'POST';
+
+        $btnConfirmSo.disabled = true;
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(translateErr(body, 'Could not save this Shipment.'));
+
+            editingShipmentId = null;
+
+            // Sau khi lưu thành công -> chuyển sang Detail view của CHÍNH bản ghi vừa tạo/sửa (giống
+            // hệt như bấm vào 1 dòng ở List), để thấy ngay mọi field đã lưu (kể cả Order Date) — thay
+            // vì quay lại List rồi phải tự bấm vào lại.
+            renderShipmentDetail(body.data);
+            showShipmentView('detail');
+            showStatus($shipmentDetailStatus, isEdit ? t('pmc.updateSuccess', '✓ Saved.') : `✓ Created ${body.data.orderNumber}.`, 'ok');
+        } catch (e) {
+            showStatus($soStatus, `✗ ${e.message}`, 'err');
+        } finally {
+            $btnConfirmSo.disabled = false;
+        }
+    });
+
+    resetSoForm();
+    setSoFormMode('create');
+    showShipmentView('list');
+    loadShipmentList();
+})();
+</script>
+}

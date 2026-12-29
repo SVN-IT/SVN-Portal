@@ -1,0 +1,1166 @@
+@{
+    ViewData["Title"] = "Print QR Code SN — Sakura";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow:wght@600;700;800&display=swap');
+
+    :root {
+        --red:        #C8102E;
+        --red-dark:   #9B0B22;
+        --red-mid:    #E63950;
+        --red-light:  #FFE5E9;
+        --red-xlight: #FFF5F6;
+        --white:      #FFFFFF;
+        --gray-50:    #F9FAFB;
+        --gray-100:   #F3F4F6;
+        --gray-200:   #E5E7EB;
+        --gray-400:   #9CA3AF;
+        --gray-500:   #6B7280;
+        --gray-600:   #4B5563;
+        --gray-700:   #374151;
+        --gray-900:   #111827;
+        --success:    #059669;
+        --danger:     #DC2626;
+        --sn-blue:    #2f5ea8;
+        --sn-pink:    #c15b83;
+        --sn-green:   var(--success);
+        --shadow-sm:  0 1px 3px rgba(200,16,46,0.08);
+        --shadow-md:  0 4px 20px rgba(200,16,46,0.12);
+        --shadow-lg:  0 8px 40px rgba(200,16,46,0.18);
+        --font-body:  'Inter', sans-serif;
+        --font-head:  'Barlow', sans-serif;
+    }
+
+    body { background: var(--gray-50) !important; background-image: radial-gradient(ellipse at 10% 30%, rgba(200,16,46,0.05) 0%, transparent 55%), radial-gradient(ellipse at 90% 70%, rgba(230,57,80,0.04) 0%, transparent 50%) !important; color: var(--gray-900) !important; font-family: var(--font-body) !important; font-size: 16px; }
+    body::before { content: none !important; }
+
+    .qr-page { max-width: 1500px; width: 96%; margin: 0 auto; position: relative; z-index: 1; }
+    .qr-layout { display: flex; gap: 32px; align-items: flex-start; }
+    .qr-left { flex: 1.1; min-width: 0; }
+    .qr-right { flex: 1; min-width: 0; position: sticky; top: 24px; }
+    @@media (max-width: 860px) { .qr-layout { flex-direction: column; } .qr-right { position: static; width: 100%; } }
+
+    .qr-toppanel { display: none; }
+    .qr-toppanel.active { display: block; }
+
+    /* ── Drawer ── */
+    .qr-drawer-toggle { position: fixed; top: 18px; left: 22px; z-index: 90; width: 48px; height: 48px; border-radius: 14px; background: var(--white); border: 1.5px solid var(--gray-200); box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
+    .qr-drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.35); z-index: 95; }
+    .qr-drawer-overlay.open { display: block; }
+    .qr-drawer { position: fixed; top: 0; left: 0; height: 100%; width: 320px; max-width: 84vw; z-index: 96; background: var(--white); box-shadow: var(--shadow-lg); transform: translateX(-100%); transition: transform 0.25s ease; }
+    .qr-drawer.open { transform: translateX(0); }
+    .qr-drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 18px 16px; border-bottom: 1px solid var(--gray-200); }
+    .qr-drawer-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--red-dark); }
+    .qr-drawer-close { width: 36px; height: 36px; border-radius: 10px; border: none; background: var(--gray-100); font-size: 18px; cursor: pointer; }
+    .qr-drawer-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; }
+    .qr-menu-item { display: flex; align-items: center; gap: 10px; text-align: left; font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--gray-700); background: none; border: none; cursor: pointer; padding: 16px 16px; border-radius: 12px; line-height: 1.3; }
+    .qr-menu-item .icon { font-size: 18px; flex-shrink: 0; }
+    .qr-menu-item.active { background: var(--red-xlight); color: var(--red-dark); font-weight: 700; }
+
+    /* ── Header ── */
+    .qr-header { display: block; position: relative; text-align: center; margin-bottom: 26px; padding-top: 4px; }
+    .qr-header h1 { font-family: var(--font-head); font-size: 40px; font-weight: 800; letter-spacing: -0.5px; color: var(--red-dark); line-height: 1.1; }
+    .qr-badge { position: absolute; top: 0; right: 0; background: var(--red-xlight); color: var(--red-dark); border: 1px solid var(--red-light); font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 7px 16px 7px 12px; border-radius: 20px; display: flex; align-items: center; gap: 6px; height: fit-content; }
+    .qr-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+    /* ── Shared section/field/button styles (same as UnpackCheck) ── */
+    .t-section { background: var(--white); border: 1px solid rgba(200,16,46,0.07); border-radius: 18px; padding: 26px 26px 22px; margin-bottom: 20px; box-shadow: var(--shadow-md); position: relative; }
+    .t-section-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+    .t-section-hint { font-family: var(--font-body); font-size: 13.5px; line-height: 1.5; color: var(--gray-500); margin-bottom: 16px; }
+    .t-grid { display: grid; gap: 18px 20px; }
+    .t-grid-2 { grid-template-columns: 1fr 1fr; }
+    .printer-grid { align-items: end; }
+    .t-field label { display: block; font-family: var(--font-body); font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-500); margin-bottom: 7px; }
+    .t-field input, .t-field select { width: 100%; background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 12px; min-height: 50px; padding: 12px 16px; font-family: var(--font-body); font-weight: 600; font-size: 16px; color: var(--gray-900); outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .t-field input:hover, .t-field select:hover { border-color: var(--red-mid); }
+    .t-field input:focus, .t-field select:focus { border-color: var(--red); box-shadow: 0 0 0 4px rgba(200,16,46,0.1); }
+    .t-field input:disabled, .t-field select:disabled { background: var(--gray-100); color: var(--gray-400); cursor: not-allowed; }
+    .t-field select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 38px; }
+    .t-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .t-btn { font-family: var(--font-body); font-size: 13.5px; font-weight: 700; border: none; cursor: pointer; min-height: 48px; padding: 12px 20px; border-radius: 12px; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; }
+    .t-btn-primary { background: linear-gradient(135deg, var(--red-dark), var(--red-mid)); color: var(--white); box-shadow: 0 4px 14px rgba(200,16,46,0.35); }
+    .t-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,16,46,0.4); }
+    .t-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .t-btn-ghost { background: var(--white); color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+    .t-btn-ghost:hover { border-color: var(--red); color: var(--red); background: var(--red-xlight); }
+    .t-btn-wide { width: 100%; justify-content: center; font-size: 15px; min-height: 54px; margin-top: 6px; }
+    .btn-icon { flex-shrink: 0; background: var(--white); border: 1.5px solid var(--gray-200); color: var(--gray-500); font-family: var(--font-body); font-weight: 700; font-size: 13px; min-height: 48px; padding: 10px 16px; border-radius: 12px; cursor: pointer; margin-bottom: 0; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-icon:hover { border-color: var(--red); color: var(--red); background: var(--red-xlight); }
+    .snl-inline-saved { font-size: 13px; font-weight: 700; color: var(--success); opacity: 0; transition: opacity 0.2s ease; }
+    .snl-inline-saved.show { opacity: 1; }
+
+    /* ── Printer config header ── */
+    .printer-config-header { display: flex; flex-direction: column; gap: 8px; }
+    .printer-config-title-row { display: flex; align-items: center; gap: 12px; }
+    .printer-config-header .label-text { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--gray-900); flex-shrink: 0; }
+    .printer-config-header .hr-line { flex: 1; height: 1px; background: var(--gray-200); min-width: 12px; }
+    .node-indicator { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--gray-500); }
+    .node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-400); flex-shrink: 0; }
+    .node-dot.alive { background: var(--success); box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+    .node-dot.dead  { background: var(--danger);  box-shadow: 0 0 0 3px rgba(220,38,38,0.15); }
+    .snl-collapse-btn { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; border: 1.5px solid var(--gray-200); background: var(--white); font-size: 14px; cursor: pointer; transition: transform 0.2s ease; }
+    .snl-collapse-btn.open { transform: rotate(180deg); border-color: var(--red); color: var(--red); }
+
+    .mode-toggle { display: flex; gap: 0; margin-bottom: 18px; border: 1.5px solid var(--gray-200); border-radius: 12px; overflow: hidden; }
+    .mode-toggle label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 10px; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--gray-500); cursor: pointer; transition: all 0.2s ease; }
+    .mode-toggle label.active { background: linear-gradient(135deg, var(--red-dark), var(--red-mid)); color: var(--white); }
+    .mode-toggle input { display: none; }
+    .mode-icon { font-size: 16px; }
+    .usb-row { display: flex; gap: 10px; align-items: end; }
+    .usb-row .t-field { flex: 1; margin-bottom: 0; }
+    .usb-status { font-size: 12px; margin-top: 6px; font-weight: 600; }
+    .usb-status.ok  { color: var(--success); }
+    .usb-status.bad { color: var(--danger); }
+
+    /* ── Status / result ── */
+    .t-status { font-family: var(--font-body); font-size: 14px; padding: 14px 18px; border-radius: 14px; display: none; align-items: flex-start; gap: 10px; margin-top: 16px; line-height: 1.5; box-shadow: var(--shadow-sm); font-weight: 600; }
+    .t-status.show { display: flex; }
+    .t-status.ok  { background: #ECFDF5; border-left: 4px solid var(--success); color: #065F46; }
+    .t-status.err { background: var(--red-xlight); border-left: 4px solid var(--danger); color: #7F1D1D; }
+
+    /* ── Circle result ── */
+    .qr-circle-wrap { display: flex; flex-direction: column; align-items: center; padding: 10px 0 6px; }
+    .qr-circle { width: 200px; height: 200px; border-radius: 50%; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 30px; font-weight: 800; color: var(--white); border: 6px solid transparent; box-shadow: var(--shadow-lg); transition: all 0.15s ease; }
+    .qr-circle.idle { background: var(--gray-200); color: var(--gray-500); border-color: var(--gray-400); }
+    .qr-circle.pass { background: var(--success); border-color: #047857; transform: scale(1.03); }
+    .qr-circle.fail { background: var(--danger);  border-color: #B91C1C; transform: scale(1.03); }
+
+    /* ── Process steps ── */
+    .qr-steps { display: flex; flex-direction: column; margin-top: 4px; }
+    .qr-step { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border-bottom: 1px dashed var(--gray-200); }
+    .qr-step:last-child { border-bottom: none; }
+    .qr-step-icon { min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-body); font-size: 13px; font-weight: 800; border: 2px solid var(--gray-200); background: var(--white); color: var(--gray-400); transition: all 0.2s ease; }
+    .qr-step-icon.done { background: var(--success); border-color: #047857; color: var(--white); }
+    .qr-step-icon.fail { background: var(--danger);  border-color: #B91C1C; color: var(--white); }
+    .qr-step-label { font-family: var(--font-body); font-size: 13.5px; font-weight: 600; color: var(--gray-700); flex: 1; }
+
+    /* ── Color badge ── */
+    .color-result { display: none; margin-bottom: 18px; }
+    .color-result.show { display: block; }
+    .color-label { font-family: var(--font-body); font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-500); margin-bottom: 8px; }
+    .color-badge { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; box-sizing: border-box; font-family: var(--font-head); font-size: 22px; font-weight: 800; padding: 14px 18px; border-radius: 14px; border: 2.5px solid var(--gray-200); background: var(--gray-100); color: var(--gray-700); box-shadow: var(--shadow-sm); }
+    .color-badge::before { content: ''; width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; background: var(--gray-400); }
+    .color-badge.blue  { color: var(--white); background: var(--sn-blue);  border-color: var(--sn-blue);  box-shadow: 0 4px 14px rgba(47,94,168,0.4); }
+    .color-badge.blue::before  { background: var(--white); }
+    .color-badge.pink  { color: var(--white); background: var(--sn-pink);  border-color: var(--sn-pink);  box-shadow: 0 4px 14px rgba(193,91,131,0.4); }
+    .color-badge.pink::before  { background: var(--white); }
+    .color-badge.green { color: var(--white); background: var(--sn-green); border-color: var(--sn-green); box-shadow: 0 4px 14px rgba(5,150,105,0.4); }
+    .color-badge.green::before { background: var(--white); }
+
+    /* ── Info row (qty, next serial) ── */
+    .qr-info-row { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .qr-info-pill { flex: 1; min-width: 120px; background: var(--gray-50); border: 1.5px solid var(--gray-200); border-radius: 12px; padding: 12px 16px; transition: border-color .15s, background .15s; }
+    .qr-info-pill.pill-active { border-color: var(--primary); background: #f0f5ff; }
+    .qr-info-pill .pill-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 4px; }
+    .qr-info-pill .pill-value { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--gray-900); }
+    .qr-info-pill .pill-value.mono { font-family: 'Courier New', monospace; font-size: 14px; }
+
+    /* ── Serial chip list ── */
+    .qr-serial-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; margin-top: 14px; max-height: 320px; overflow-y: auto; }
+    .qr-serial-chip { font-family: 'Courier New', monospace; font-size: 11.5px; font-weight: 700; text-align: center; padding: 10px 6px; border-radius: 10px; border: 1.5px solid #A7F3D0; background: #ECFDF5; color: #065F46; word-break: break-all; }
+    .qr-serial-chip .chip-full { font-size: 11.5px; font-weight: 700; color: #065F46; }
+    .qr-serial-chip .chip-middle { font-size: 10.5px; font-weight: 600; color: var(--gray-500); margin-top: 3px; }
+    /* ── Next serial — hiện cả Full SN + Middle SN ── */
+    .pill-value .sn-full { display: block; }
+    .pill-value .sn-middle { display: block; font-size: 11px; font-weight: 600; color: var(--gray-400); margin-top: 2px; }
+
+    /* ── Language switcher ── */
+    .sk-lang-switch { position: fixed; top: 18px; right: 22px; z-index: 100; display: flex; gap: 8px; background: var(--white); border: 1px solid var(--gray-200); border-radius: 20px; padding: 5px 6px; box-shadow: var(--shadow-sm); }
+    .sk-lang-flag { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 1.5px solid transparent; padding: 0; cursor: pointer; background: none; display: flex; align-items: center; justify-content: center; opacity: 0.5; transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+    .sk-lang-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sk-lang-flag:hover { opacity: 0.85; transform: translateY(-1px); }
+    .sk-lang-flag.active { opacity: 1; border-color: var(--red); box-shadow: 0 0 0 2px rgba(200,16,46,0.12); }
+
+    @@media (max-width: 560px) {
+        .qr-page { max-width: 100%; }
+        .qr-header h1 { font-size: 28px; }
+        .qr-badge { position: static; margin: 10px auto 0; }
+        .t-section { padding: 18px 16px 16px; }
+        .t-grid-2 { grid-template-columns: 1fr; }
+        .qr-circle { width: 160px; height: 160px; font-size: 24px; }
+    }
+</style>
+
+@await Html.PartialAsync("_LangSwitcher")
+@await Html.PartialAsync("_UserBadge")
+
+<button type="button" class="qr-drawer-toggle" id="btnQrDrawerToggle" aria-expanded="false" title="Menu">☰</button>
+<div class="qr-drawer-overlay" id="qrDrawerOverlay"></div>
+<div class="qr-drawer" id="qrDrawer" role="menu">
+    <div class="qr-drawer-header">
+        <span class="qr-drawer-title" data-i18n="qrSn.title">Print QR Code SN</span>
+        <button type="button" class="qr-drawer-close" id="btnQrDrawerClose">✕</button>
+    </div>
+    <div class="qr-drawer-body">
+        <button type="button" class="qr-menu-item active" data-qrtab="auto" role="menuitem"><span class="icon">🤖</span> <span data-i18n="qrSn.tabAuto">Print QR SN</span></button>
+        <button type="button" class="qr-menu-item" data-qrtab="manual" role="menuitem"><span class="icon">✏️</span> <span data-i18n="qrSn.tabManual">Print Manual</span></button>
+        <button type="button" class="qr-menu-item" data-qrtab="reprint" role="menuitem"><span class="icon">🔄</span> <span data-i18n="qrSn.tabReprint">Reprint</span></button>
+    </div>
+</div>
+
+<div class="qr-page">
+    <header class="qr-header">
+        <h1 id="qrCurrentTabLabel" data-i18n="qrSn.tabAuto">Print QR SN</h1>
+        <div class="qr-badge">SAKURA · QR SN</div>
+    </header>
+
+    <!-- ══ Printer Configuration (shared) ══ -->
+    <div class="t-section" id="qrPrinterConfigSection">
+        <div class="printer-config-header">
+            <div class="printer-config-title-row">
+                <span class="label-text" data-i18n="snlabel.printerConfig">Print Configuration</span>
+                <span class="hr-line"></span>
+                <button type="button" class="snl-collapse-btn" id="qrBtnTogglePrinterConfig" title="Show/hide printer configuration" aria-expanded="false">▾</button>
+            </div>
+            <div class="node-indicator">
+                <div class="node-dot" id="qrNodeDot"></div>
+                <span id="qrNodeTxt" data-i18n="snlabel.serviceChecking">Service …</span>
+            </div>
+        </div>
+        <div class="mode-toggle" style="margin-top:12px">
+            <label id="qrLblBack" class="active" data-i18n="qrSn.backSnLabel">Back SN</label>
+            <label id="qrLblMiddle" data-i18n="qrSn.middleSnLabel">Middle SN</label>
+        </div>
+        <div id="qrPrinterConfigBody" style="display:none;margin-top:18px">
+            <div class="mode-toggle">
+                <label id="qrLblTcp" class="active"><span class="mode-icon">🌐</span><span>TCP / IP</span></label>
+                <label id="qrLblUsb"><span class="mode-icon">🔌</span><span>USB</span></label>
+            </div>
+            <div id="qrTcpBlock">
+                <div class="t-grid t-grid-2 printer-grid">
+                    <div class="t-field"><label data-i18n="snlabel.printerIp">Printer IP</label><input type="text" id="qrPrinterIp" placeholder="192.168.1.100" /></div>
+                    <div class="t-field"><label data-i18n="snlabel.port">Port</label><input type="number" id="qrPrinterPort" value="9100" /></div>
+                </div>
+            </div>
+            <div id="qrUsbBlock" style="display:none">
+                <div class="usb-row">
+                    <div class="t-field"><label data-i18n="snlabel.usbPrinter">USB Printer</label><select id="qrUsbSelect" disabled><option value="" data-i18n="snlabel.usbScanHint">— Click 🔄 to scan —</option></select></div>
+                    <button class="btn-icon" id="qrBtnRefreshUsb" type="button" title="Rescan printers"><span data-i18n="snlabel.refreshUsb">🔄 Refresh</span></button>
+                </div>
+                <div class="usb-status" id="qrUsbStatus"></div>
+            </div>
+            <div class="t-grid t-grid-2" style="margin-top:16px">
+                <div class="t-field"><label data-i18n="snlabel.copies">Copies</label><input type="number" id="qrCopies" value="1" min="1" max="10" /></div>
+            </div>
+            <div class="t-actions" style="margin-top:14px">
+                <button class="t-btn t-btn-ghost" id="qrBtnSavePrinter" data-i18n="snlabel.save">Save</button>
+                <span class="snl-inline-saved" id="qrPrinterSavedHint" data-i18n="snlabel.savedHint">✓ Saved</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Tab: Auto ══ -->
+    <div class="qr-toppanel active" data-qrpanel="auto">
+        <div class="qr-layout">
+            <div class="qr-left">
+                <div class="t-section">
+                    <div class="t-section-title" data-i18n="qrSn.tabAuto">Print QR SN</div>
+                    <div class="t-section-hint" style="margin-bottom:18px" data-i18n="qrSn.autoHint">Information</div>
+
+                    <div class="t-field" style="margin-bottom:18px">
+                        <label data-i18n="qrSn.woLabel">Work Order</label>
+                        <input type="text" id="autoWoInput" autocomplete="off" autofocus data-i18n-placeholder="qrSn.woPlaceholder" placeholder="Scan or enter Work Order…" />
+                    </div>
+
+                    <div class="color-result" id="autoColorResult">
+                        <div class="color-label" data-i18n="qrSn.colorLabel">Color</div>
+                        <div class="color-badge" id="autoColorBadge">—</div>
+                    </div>
+
+                    <div class="qr-info-row" id="autoInfoRow" style="display:none">
+                        <div class="qr-info-pill" id="autoPillBack">
+                            <div class="pill-label" data-i18n="qrSn.backRemainingLabel">Back còn lại</div>
+                            <div class="pill-value" id="autoBackRemaining">—</div>
+                        </div>
+                        <div class="qr-info-pill" id="autoPillMiddle">
+                            <div class="pill-label" data-i18n="qrSn.middleRemainingLabel">Middle còn lại</div>
+                            <div class="pill-value" id="autoMiddleRemaining">—</div>
+                        </div>
+                        <div class="qr-info-pill">
+                            <div class="pill-label" data-i18n="qrSn.nextSerialLabel">Next Serial</div>
+                            <div class="pill-value mono" id="autoNextSerial">
+                                <span class="sn-full" id="autoNextSnFull">—</span>
+                                <span class="sn-middle" id="autoNextSnMiddle"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:18px">
+                        <div class="t-grid t-grid-2">
+                            <div class="t-field">
+                                <label data-i18n="qrSn.quantityLabel">Quantity</label>
+                                <input type="number" id="autoQtyInput" value="1" min="1" />
+                            </div>
+                            <div class="t-field" id="autoLineField">
+                                <label data-i18n="qrSn.lineLabel">Production Line</label>
+                                <select id="autoLineSelect">
+                                    <option value="0">0 — Golden line</option>
+                                    <option value="1">1 — Golden line</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="t-btn t-btn-primary t-btn-wide" id="autoBtnPrint" disabled data-i18n="qrSn.printBtn">🖨 Print</button>
+                </div>
+            </div>
+            <div class="qr-right">
+                <div class="t-section" style="text-align:center">
+                    <div class="t-section-title" data-i18n="qrSn.result">Result</div>
+                    <div class="qr-circle-wrap"><div class="qr-circle idle" id="autoCircle"><span id="autoCircleText">—</span></div></div>
+                    <div class="t-status" id="autoResultStatus"></div>
+                </div>
+                <div class="t-section">
+                    <div class="t-section-title" data-i18n="qrSn.processSection">Process</div>
+                    <div class="qr-steps">
+                        <div class="qr-step" id="autoStep1Row"><div class="qr-step-icon" id="autoStep1Icon">1</div><div class="qr-step-label" data-i18n="qrSn.step1Lookup">Lookup Work Order</div></div>
+                        <div class="qr-step" id="autoStep2Row"><div class="qr-step-icon" id="autoStep2Icon">2</div><div class="qr-step-label" data-i18n="qrSn.step2Generate">Generate Serials</div></div>
+                        <div class="qr-step" id="autoStep3Row"><div class="qr-step-icon" id="autoStep3Icon">3</div><div class="qr-step-label" data-i18n="qrSn.step3Print">Print</div></div>
+                    </div>
+                    <div id="autoSerialList" style="display:none">
+                        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-top:14px" data-i18n="qrSn.serialsGenerated">Serials Generated</div>
+                        <div class="qr-serial-grid" id="autoSerialGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Tab: Manual ══ -->
+    <div class="qr-toppanel" data-qrpanel="manual">
+        <div class="qr-layout">
+            <div class="qr-left">
+                <div class="t-section">
+                    <div class="t-section-title" data-i18n="qrSn.tabManual">Manual</div>
+                    <div class="t-grid t-grid-2" style="margin-bottom:18px">
+                        <div class="t-field">
+                            <label data-i18n="qrSn.variantLabel">Color / Variant</label>
+                            <select id="manualVariantSelect">
+                                <option value="">— Loading… —</option>
+                            </select>
+                        </div>
+                        <div class="t-field">
+                            <label data-i18n="qrSn.lineLabel">Production Line</label>
+                            <select id="manualLineSelect">
+                                <option value="">— Loading… —</option>
+                            </select>
+                        </div>
+                        <input type="text" id="manualDate" style="display:none" readonly />
+                        <div class="t-field" style="grid-column:1/-1">
+                            <label data-i18n="qrSn.quantityLabel">Quantity</label>
+                            <input type="number" id="manualQty" value="1" min="1" max="500" />
+                        </div>
+                    </div>
+
+                    <div class="qr-info-row" style="margin-bottom:18px">
+                        <div class="qr-info-pill">
+                            <div class="pill-label" data-i18n="qrSn.nextSerialLabel">Next Serial</div>
+                            <div class="pill-value mono" id="manualNextSerial">
+                                <span class="sn-full" id="manualNextSnFull">—</span>
+                                <span class="sn-middle" id="manualNextSnMiddle"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="t-btn t-btn-primary t-btn-wide" id="manualBtnPrint" data-i18n="qrSn.printBtn">🖨 Print</button>
+                </div>
+            </div>
+            <div class="qr-right">
+                <div class="t-section" style="text-align:center">
+                    <div class="t-section-title" data-i18n="qrSn.result">Result</div>
+                    <div class="qr-circle-wrap"><div class="qr-circle idle" id="manualCircle"><span id="manualCircleText">—</span></div></div>
+                    <div class="t-status" id="manualResultStatus"></div>
+                </div>
+                <div class="t-section">
+                    <div class="t-section-title" data-i18n="qrSn.processSection">Process</div>
+                    <div class="qr-steps">
+                        <div class="qr-step" id="manualStep1Row"><div class="qr-step-icon" id="manualStep1Icon">1</div><div class="qr-step-label" data-i18n="qrSn.step1Manual">Select Parameters</div></div>
+                        <div class="qr-step" id="manualStep2Row"><div class="qr-step-icon" id="manualStep2Icon">2</div><div class="qr-step-label" data-i18n="qrSn.step2Generate">Generate Serials</div></div>
+                        <div class="qr-step" id="manualStep3Row"><div class="qr-step-icon" id="manualStep3Icon">3</div><div class="qr-step-label" data-i18n="qrSn.step3Print">Print</div></div>
+                    </div>
+                    <div id="manualSerialList" style="display:none">
+                        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-top:14px" data-i18n="qrSn.serialsGenerated">Serials Generated</div>
+                        <div class="qr-serial-grid" id="manualSerialGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Tab: Reprint ══ -->
+    <div class="qr-toppanel" data-qrpanel="reprint">
+        <div class="qr-layout">
+            <div class="qr-left">
+                <div class="t-section">
+                    <div class="t-section-title" data-i18n="qrSn.tabReprint">Reprint</div>
+                    <div class="t-field" style="margin-bottom:18px">
+                        <label data-i18n="qrSn.snLabel">Serial Number</label>
+                        <input type="text" id="reprintSnInput" autocomplete="off" data-i18n-placeholder="qrSn.snPlaceholder" placeholder="Scan Serial Number…" />
+                    </div>
+                    <button type="button" class="t-btn t-btn-primary t-btn-wide" id="reprintBtnPrint" data-i18n="qrSn.reprintBtn">🔄 Reprint</button>
+                </div>
+            </div>
+            <div class="qr-right">
+                <div class="t-section" style="text-align:center">
+                    <div class="t-section-title" data-i18n="qrSn.result">Result</div>
+                    <div class="qr-circle-wrap"><div class="qr-circle idle" id="reprintCircle"><span id="reprintCircleText">—</span></div></div>
+                    <div class="t-status" id="reprintResultStatus"></div>
+                </div>
+                <div class="t-section" id="reprintInfoSection" style="display:none">
+                    <div class="t-section-title" data-i18n="qrSn.serialInfoTitle">Serial Info</div>
+                    <div class="color-result show" id="reprintColorResult">
+                        <div class="color-label" data-i18n="qrSn.colorLabel">Color</div>
+                        <div class="color-badge" id="reprintColorBadge">—</div>
+                    </div>
+                    <div class="qr-serial-chip" id="reprintSnChip" style="margin-top:10px"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:8px">
+        <a href="@Url.Content("~/sakura")" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);" data-i18n="qrSn.backHome">← Sakura Home</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/i18next@23.10.1/i18next.min.js"></script>
+    <script src="~/js/sakura-i18n.js" asp-append-version="true"></script>
+    <script src="~/js/sakura-sound.js" asp-append-version="true"></script>
+    <script src="~/js/sakura-variant-config.js" asp-append-version="true"></script>
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+    const NODE_SERVICE = 'http://localhost:8021';
+
+    function t(key, fallback) { return window.SakuraI18n ? window.SakuraI18n.t(key) : (fallback || key); }
+    function fmt(key, fallback, params) {
+        let s = t(key, fallback);
+        Object.keys(params || {}).forEach(k => { s = s.split('{' + k + '}').join(params[k]); });
+        return s;
+    }
+    function escHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function apiErrMsg(err, fallback) {
+        if (window.SakuraI18n && err && err.errorCode)
+            return window.SakuraI18n.translateApiError({ error: err.message, errorCode: err.errorCode, errorParams: err.errorParams }, fallback);
+        return (err && err.message) || fallback;
+    }
+
+    // ── Drawer ──────────────────────────────────────────────────────────────
+    const $drawerToggle = document.getElementById('btnQrDrawerToggle');
+    const $drawer       = document.getElementById('qrDrawer');
+    const $overlay      = document.getElementById('qrDrawerOverlay');
+    const $drawerClose  = document.getElementById('btnQrDrawerClose');
+    const $tabLabel     = document.getElementById('qrCurrentTabLabel');
+
+    const TAB_META = {
+        auto:    { key: 'qrSn.tabAuto',    fb: 'Print QR SN' },
+        manual:  { key: 'qrSn.tabManual',  fb: 'Print Manual' },
+        reprint: { key: 'qrSn.tabReprint', fb: 'Reprint' }
+    };
+    let activeTab = 'auto';
+
+    function openDrawer()  { $drawer.classList.add('open');  $overlay.classList.add('open');  $drawerToggle.setAttribute('aria-expanded','true'); }
+    function closeDrawer() { $drawer.classList.remove('open'); $overlay.classList.remove('open'); $drawerToggle.setAttribute('aria-expanded','false'); }
+    $drawerToggle.addEventListener('click', () => $drawer.classList.contains('open') ? closeDrawer() : openDrawer());
+    $drawerClose.addEventListener('click', closeDrawer);
+    $overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+    document.querySelectorAll('.qr-menu-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeTab = btn.dataset.qrtab;
+            document.querySelectorAll('.qr-menu-item').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.qr-toppanel').forEach(p => p.classList.toggle('active', p.dataset.qrpanel === activeTab));
+            const meta = TAB_META[activeTab];
+            $tabLabel.textContent = t(meta.key, meta.fb);
+            $tabLabel.setAttribute('data-i18n', meta.key);
+            closeDrawer();
+        });
+    });
+
+    // ── Printer Config ───────────────────────────────────────────────────────
+    const LS = {
+        ip: 'sakura_qrsn_ip', port: 'sakura_qrsn_port', copies: 'sakura_qrsn_copies',
+        mode: 'sakura_qrsn_print_mode', usbName: 'sakura_qrsn_usb_name', saved: 'sakura_qrsn_printer_saved'
+    };
+    let printMode = 'tcp';
+    let bridgeOnline = false;
+
+    document.getElementById('qrBtnTogglePrinterConfig').addEventListener('click', () => {
+        const body = document.getElementById('qrPrinterConfigBody');
+        const btn  = document.getElementById('qrBtnTogglePrinterConfig');
+        const open = body.style.display === 'none';
+        body.style.display = open ? '' : 'none';
+        btn.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+    });
+
+    function setPrintMode(mode) {
+        printMode = mode;
+        document.getElementById('qrLblTcp').classList.toggle('active', mode === 'tcp');
+        document.getElementById('qrLblUsb').classList.toggle('active', mode === 'usb');
+        document.getElementById('qrTcpBlock').style.display = mode === 'tcp' ? '' : 'none';
+        document.getElementById('qrUsbBlock').style.display = mode === 'usb' ? '' : 'none';
+        localStorage.setItem(LS.mode, mode);
+        if (mode === 'usb' && document.getElementById('qrUsbSelect').options.length <= 1) loadUsbPrinters();
+    }
+    document.getElementById('qrLblTcp').addEventListener('click', () => setPrintMode('tcp'));
+    document.getElementById('qrLblUsb').addEventListener('click', () => setPrintMode('usb'));
+
+    async function loadUsbPrinters() {
+        const $sel = document.getElementById('qrUsbSelect');
+        const $sta = document.getElementById('qrUsbStatus');
+        $sel.innerHTML = `<option value="">${t('snlabel.usbScanning','⏳ Scanning…')}</option>`;
+        $sel.disabled = true; $sta.textContent = ''; $sta.className = 'usb-status';
+        try {
+            const r = await fetch(`${NODE_SERVICE}/usb-printers`, { signal: AbortSignal.timeout(6000) });
+            const data = await r.json();
+            if (!data.printers || data.printers.length === 0) {
+                $sel.innerHTML = `<option value="">${t('snlabel.usbNoPrinterFound','— No printer found —')}</option>`;
+                $sta.textContent = t('snlabel.usbNoPrinterDetected','No USB printer detected.'); $sta.className = 'usb-status bad'; return;
+            }
+            const savedName = localStorage.getItem(LS.usbName);
+            $sel.innerHTML = `<option value="">${t('snlabel.usbSelectPrinter','— Select printer —')}</option>` +
+                data.printers.map(pr => `<option value="${escHtml(pr)}">${escHtml(pr)}</option>`).join('');
+            $sel.disabled = false;
+            $sta.textContent = fmt('snlabel.usbFoundCount','✓ Found {n} printer(s).', { n: data.printers.length }); $sta.className = 'usb-status ok';
+            if (savedName && data.printers.includes(savedName)) $sel.value = savedName;
+        } catch {
+            $sel.innerHTML = `<option value="">${t('snlabel.usbLoadError','— Load error —')}</option>`;
+            $sta.textContent = t('snlabel.usbCannotConnect','Cannot connect to localhost:8021.'); $sta.className = 'usb-status bad';
+        }
+    }
+    document.getElementById('qrBtnRefreshUsb').addEventListener('click', () => {
+        document.getElementById('qrPrinterSavedHint').classList.remove('show');
+        loadUsbPrinters();
+    });
+
+    function loadPrinterConfig() {
+        const v = k => localStorage.getItem(k);
+        if (v(LS.ip))    document.getElementById('qrPrinterIp').value   = v(LS.ip);
+        if (v(LS.port))  document.getElementById('qrPrinterPort').value  = v(LS.port);
+        if (v(LS.copies)) document.getElementById('qrCopies').value      = v(LS.copies);
+        if (v(LS.saved) === '1') document.getElementById('qrPrinterSavedHint').classList.add('show');
+        const savedMode = v(LS.mode);
+        if (savedMode && savedMode !== 'tcp') setPrintMode(savedMode);
+    }
+    document.getElementById('qrBtnSavePrinter').addEventListener('click', () => {
+        const isUsb = printMode === 'usb';
+        if (!isUsb && !document.getElementById('qrPrinterIp').value.trim()) return;
+        if (isUsb && !document.getElementById('qrUsbSelect').value) return;
+        localStorage.setItem(LS.ip,      document.getElementById('qrPrinterIp').value.trim());
+        localStorage.setItem(LS.port,    document.getElementById('qrPrinterPort').value.trim());
+        localStorage.setItem(LS.copies,  document.getElementById('qrCopies').value.trim());
+        localStorage.setItem(LS.mode,    printMode);
+        localStorage.setItem(LS.usbName, document.getElementById('qrUsbSelect').value || '');
+        localStorage.setItem(LS.saved,   '1');
+        document.getElementById('qrPrinterSavedHint').classList.add('show');
+    });
+
+    async function checkNode() {
+        try {
+            const r = await fetch(`${NODE_SERVICE}/health`, { signal: AbortSignal.timeout(2500) });
+            if (r.ok) {
+                bridgeOnline = true;
+                document.getElementById('qrNodeDot').className = 'node-dot alive';
+                document.getElementById('qrNodeTxt').textContent = t('snlabel.bridgeOnline','Service — Online');
+                return;
+            }
+        } catch { /* offline */ }
+        bridgeOnline = false;
+        document.getElementById('qrNodeDot').className = 'node-dot dead';
+        document.getElementById('qrNodeTxt').textContent = t('snlabel.bridgeOffline','Service — Offline');
+    }
+    checkNode();
+    setInterval(checkNode, 8000);
+
+    async function confirmBatch(serials, type = 'sn') {
+        if (!serials || serials.length === 0) return;
+        try {
+            await fetch(`${BASE}/api/sakura/qrsn/confirm-batch`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ serials, type })
+            });
+        } catch { /* best-effort — không block UI nếu confirm fail */ }
+    }
+
+    // zplInput: string (1 ZPL) hoặc string[] (nhiều ZPL — mỗi phần tử gửi riêng để tránh vượt body limit bridge)
+    async function sendToBridge(zplInput, copies) {
+        const ip   = document.getElementById('qrPrinterIp').value.trim();
+        const port = parseInt(document.getElementById('qrPrinterPort').value) || 9100;
+        const name = document.getElementById('qrUsbSelect').value;
+        const n = parseInt(document.getElementById('qrCopies').value) || 1;
+        const items = Array.isArray(zplInput) ? zplInput : [zplInput];
+        for (const zpl of items) {
+            for (let i = 0; i < copies * n; i++) {
+                let endpoint, body;
+                if (printMode === 'usb') {
+                    endpoint = `${NODE_SERVICE}/print-usb`;
+                    body = JSON.stringify({ zpl, printerName: name });
+                } else {
+                    endpoint = `${NODE_SERVICE}/print`;
+                    body = JSON.stringify({ zpl, printerIp: ip, printerPort: port });
+                }
+                const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+                if (!res.ok) {
+                    let detail = '';
+                    try { const j = await res.json(); detail = j.error || j.message || JSON.stringify(j); } catch { detail = await res.text().catch(() => ''); }
+                    throw new Error(`Bridge error ${res.status}: ${detail || res.statusText}`);
+                }
+            }
+        }
+    }
+
+    // ── Circle / step helpers ────────────────────────────────────────────────
+    function setCircle(prefix, state, text) {
+        const $c = document.getElementById(prefix + 'Circle');
+        const $t = document.getElementById(prefix + 'CircleText');
+        $c.className = 'qr-circle ' + state;
+        if ($t) $t.textContent = text || (state === 'pass' ? '✓' : state === 'fail' ? '✕' : '—');
+    }
+    function setStep(prefix, num, state) {
+        const $icon = document.getElementById(prefix + 'Step' + num + 'Icon');
+        const $row  = document.getElementById(prefix + 'Step' + num + 'Row');
+        if (!$icon || !$row) return;
+        $icon.classList.remove('done','fail');
+        if (state === 'done') { $icon.classList.add('done'); $icon.textContent = '✓'; }
+        else if (state === 'fail') { $icon.classList.add('fail'); $icon.textContent = '✕'; }
+        else { $icon.textContent = num; }
+    }
+    function resetSteps(prefix, count) { for (let i = 1; i <= count; i++) setStep(prefix, i, 'pending'); }
+    function showStatus(prefix, ok, msg) {
+        const $s = document.getElementById(prefix + 'ResultStatus');
+        $s.className = 't-status show ' + (ok ? 'ok' : 'err');
+        $s.textContent = msg;
+    }
+    function hideStatus(prefix) {
+        const $s = document.getElementById(prefix + 'ResultStatus');
+        $s.className = 't-status';
+        $s.textContent = '';
+    }
+
+    // ── Color badge helper ───────────────────────────────────────────────────
+    let _colorClsMap = {};
+    let _colorHexMap = {};
+    async function loadColorMeta() {
+        if (window.SakuraVariantConfig) {
+            const meta = await window.SakuraVariantConfig.getMetaByColorName(BASE);
+            Object.keys(meta).forEach(nl => { _colorClsMap[nl] = meta[nl].cls; _colorHexMap[nl] = meta[nl].hex; });
+        }
+    }
+    function colorClass(colorName) {
+        const c = (colorName || '').toLowerCase();
+        for (const n in _colorClsMap) { if (c.includes(n)) return _colorClsMap[n]; }
+        return '';
+    }
+    function setColorBadge(badgeId, wrapId, colorName) {
+        const $b = document.getElementById(badgeId);
+        const $w = document.getElementById(wrapId);
+        if (!$b) return;
+        if (!colorName) { if ($w) $w.classList.remove('show'); return; }
+        if ($w) $w.classList.add('show');
+        const cls = colorClass(colorName);
+        $b.className = 'color-badge ' + cls;
+        $b.textContent = colorName;
+        const hex = cls === 'blue' || cls === 'pink' || cls === 'green' ? null : _colorHexMap[Object.keys(_colorClsMap).find(n => colorName.toLowerCase().includes(n)) || ''];
+        if (hex) { $b.style.background = hex; $b.style.borderColor = hex; $b.style.color = '#fff'; }
+        else { $b.style.background = ''; $b.style.borderColor = ''; $b.style.color = ''; }
+    }
+    loadColorMeta();
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // Tab: Auto
+    // ══════════════════════════════════════════════════════════════════════════
+    let autoWoData = null; // { workOrder, color, variant, totalQuantity, backRemainingQuantity, middleRemainingQuantity, ... }
+    let _autoLockedDate = '';
+
+    const $autoWoInput    = document.getElementById('autoWoInput');
+    const $autoInfoRow    = document.getElementById('autoInfoRow');
+    const $autoQtyInput   = document.getElementById('autoQtyInput');
+    const $autoLineField  = document.getElementById('autoLineField');
+    const $autoLineSelect = document.getElementById('autoLineSelect');
+    const $autoBtnPrint   = document.getElementById('autoBtnPrint');
+    const $autoSerialList = document.getElementById('autoSerialList');
+    const $autoSerialGrid = document.getElementById('autoSerialGrid');
+
+    // ── Global label mode (Back / Middle) — dùng chung cho Auto, Manual, Reprint ──
+    let globalLabelMode = 'full';
+    function setGlobalLabelMode(mode) {
+        globalLabelMode = mode;
+        document.getElementById('qrLblBack').classList.toggle('active',   mode === 'full');
+        document.getElementById('qrLblMiddle').classList.toggle('active', mode === 'middle');
+        // Cập nhật Auto tab nếu WO đã lookup
+        if (autoWoData) {
+            updateAutoRemainingDisplay();
+            $autoQtyInput.value = getAutoRemaining();
+        }
+    }
+    document.getElementById('qrLblBack').addEventListener('click', () => {
+        setGlobalLabelMode('full');
+        refreshManualNextSerial();
+        if (autoWoData) fetchAutoNextSerial(autoWoData.variant, $autoLineSelect.value);
+    });
+    document.getElementById('qrLblMiddle').addEventListener('click', () => {
+        setGlobalLabelMode('middle');
+        refreshManualNextSerial();
+        if (autoWoData) fetchAutoNextSerial(autoWoData.variant, $autoLineSelect.value);
+    });
+
+    function getAutoRemaining() {
+        if (!autoWoData) return 0;
+        if (globalLabelMode === 'middle') return autoWoData.middleRemainingQuantity || 0;
+        return autoWoData.backRemainingQuantity || 0;
+    }
+
+    function updateAutoRemainingDisplay() {
+        const backRem   = autoWoData ? (autoWoData.backRemainingQuantity   || 0) : 0;
+        const middleRem = autoWoData ? (autoWoData.middleRemainingQuantity || 0) : 0;
+        document.getElementById('autoBackRemaining').textContent   = autoWoData ? backRem   : '—';
+        document.getElementById('autoMiddleRemaining').textContent = autoWoData ? middleRem : '—';
+        document.getElementById('autoPillBack').classList.toggle('pill-active',   globalLabelMode !== 'middle');
+        document.getElementById('autoPillMiddle').classList.toggle('pill-active', globalLabelMode === 'middle');
+        const rem = getAutoRemaining();
+        $autoQtyInput.max   = rem;
+        if (parseInt($autoQtyInput.value) > rem) $autoQtyInput.value = rem;
+        $autoBtnPrint.disabled = !autoWoData || rem <= 0;
+    }
+
+    function setNextSnDisplay(fullId, middleId, nextSerial, labelMode = 'full') {
+        const full   = document.getElementById(fullId);
+        const middle = document.getElementById(middleId);
+        if (!full) return;
+        if (labelMode === 'middle') {
+            full.textContent   = nextSerial && nextSerial !== '—' ? nextSerial.substring(4) : '—';
+        } else {
+            full.textContent   = nextSerial || '—';
+        }
+        if (middle) middle.textContent = '';
+    }
+
+    // Lấy locked-date dựa theo variant+line (như manual tab) — không dùng WO's lockedDate
+    async function fetchAutoLockedDate(variant, line) {
+        try {
+            const r = await fetch(`${BASE}/api/sakura/qrsn/locked-date?variant=${encodeURIComponent(variant)}&line=${encodeURIComponent(line)}`);
+            const body = await r.json().catch(() => null);
+            _autoLockedDate = (body && body.ok) ? body.data.date : '';
+        } catch { _autoLockedDate = ''; }
+    }
+
+    async function fetchAutoNextSerial(variant, line) {
+        const date = _autoLockedDate;
+        if (!date) { setNextSnDisplay('autoNextSnFull', 'autoNextSnMiddle', '—', globalLabelMode); return; }
+        try {
+            const r = await fetch(`${BASE}/api/sakura/qrsn/next-serial?date=${encodeURIComponent(date)}&variant=${encodeURIComponent(variant)}&line=${encodeURIComponent(line)}&labelMode=${encodeURIComponent(globalLabelMode)}`);
+            const body = await r.json().catch(() => null);
+            setNextSnDisplay('autoNextSnFull', 'autoNextSnMiddle', (body && body.ok) ? body.data.nextSerial : '—', globalLabelMode);
+        } catch { setNextSnDisplay('autoNextSnFull', 'autoNextSnMiddle', '—', globalLabelMode); }
+    }
+
+    function autoReset() {
+        autoWoData = null;
+        _autoLockedDate = '';
+        document.getElementById('autoColorResult').classList.remove('show');
+        $autoInfoRow.style.display = 'none';
+        $autoBtnPrint.disabled = true;
+        $autoSerialList.style.display = 'none';
+        $autoSerialGrid.innerHTML = '';
+        setCircle('auto', 'idle', '—');
+        hideStatus('auto');
+        resetSteps('auto', 3);
+    }
+
+    $autoLineSelect.addEventListener('change', async () => {
+        if (!autoWoData) return;
+        await fetchAutoLockedDate(autoWoData.variant, $autoLineSelect.value);
+        await fetchAutoNextSerial(autoWoData.variant, $autoLineSelect.value);
+    });
+
+    $autoWoInput.addEventListener('keydown', async e => {
+        if (e.key !== 'Enter') return;
+        let wo = $autoWoInput.value.trim();
+        if (!wo) return;
+        if (!wo.toUpperCase().startsWith('NM/MO/')) wo = 'NM/MO/' + wo;
+        $autoWoInput.value = wo;
+        autoReset();
+        hideStatus('auto');
+        setStep('auto', 1, 'pending');
+        try {
+            const r = await fetch(`${BASE}/api/sakura/qrsn/workorder-lookup?workOrder=${encodeURIComponent(wo)}`);
+            const body = await r.json().catch(() => null);
+            if (!r.ok || !body || body.ok === false) {
+                setStep('auto', 1, 'fail');
+                setCircle('auto', 'fail', '✕');
+                showStatus('auto', false, apiErrMsg(body, 'Lookup failed.'));
+                return;
+            }
+            autoWoData = body.data;
+            setStep('auto', 1, 'done');
+            setColorBadge('autoColorBadge', 'autoColorResult', autoWoData.color);
+            $autoInfoRow.style.display = '';
+            applyDefaultLine($autoLineSelect, autoWoData.variant);
+            updateAutoRemainingDisplay();
+            $autoQtyInput.value = getAutoRemaining();
+            // Lấy locked-date theo variant+line (không dùng WO's lockedProductionDate)
+            await fetchAutoLockedDate(autoWoData.variant, $autoLineSelect.value);
+            await fetchAutoNextSerial(autoWoData.variant, $autoLineSelect.value);
+        } catch (err) {
+            setStep('auto', 1, 'fail');
+            setCircle('auto', 'fail', '✕');
+            showStatus('auto', false, err.message || 'Lookup error.');
+        }
+    });
+
+    // Helper: strip ~JA preamble, chỉ giữ instance đầu tiên
+    function stripExtraPreambles(z, keepFirst) {
+        let first = keepFirst;
+        return z.replace(/~JA(~JACT~~CD,~CC\^~CT~[\r\n]*)?/g, m => {
+            if (first) { first = false; return m; }
+            return '';
+        });
+    }
+
+    // Helper: gửi zplArray đến bridge, trả về bridgeErr hoặc null
+    async function sendZplBatch(zplArray) {
+        const zplsNoJa = zplArray.map((z, i) => stripExtraPreambles(z, i === 0));
+        const CHUNK_LIMIT = 90000;
+        const chunks = [];
+        let buf = '', bufBytes = 0;
+        for (const z of zplsNoJa) {
+            const bytes = new TextEncoder().encode(z).length;
+            if (buf && bufBytes + bytes > CHUNK_LIMIT) { chunks.push(buf); buf = z; bufBytes = bytes; }
+            else { buf += z; bufBytes += bytes; }
+        }
+        if (buf) chunks.push(buf);
+        for (const chunk of chunks) await sendToBridge(chunk, 1);
+    }
+
+    $autoBtnPrint.addEventListener('click', async () => {
+        if (!autoWoData) return;
+        const maxQty = getAutoRemaining();
+        const autoQty = Math.max(1, Math.min(parseInt($autoQtyInput.value) || 1, maxQty));
+        $autoQtyInput.value = autoQty;
+        $autoBtnPrint.disabled = true;
+        hideStatus('auto');
+        setStep('auto', 2, 'pending');
+        setCircle('auto', 'idle', '…');
+
+        const confirmType = globalLabelMode === 'middle' ? 'snmiddle' : 'sn';
+
+        try {
+            const date = _autoLockedDate;
+            const line = $autoLineSelect.value;
+
+            const printRes = await fetch(`${BASE}/api/sakura/qrsn/print`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date, variant: autoWoData.variant, line,
+                    quantity: autoQty,
+                    workOrder: autoWoData.workOrder,
+                    source: 'Auto',
+                    workOrderTotalQuantity: autoWoData.totalQuantity,
+                    labelMode: globalLabelMode
+                })
+            });
+            const printBody = await printRes.json().catch(() => null);
+            if (!printRes.ok || !printBody || printBody.ok === false) {
+                setStep('auto', 2, 'fail');
+                setCircle('auto', 'fail', '✕');
+                showStatus('auto', false, apiErrMsg(printBody, 'Generate failed.'));
+                $autoBtnPrint.disabled = false;
+                return;
+            }
+            setStep('auto', 2, 'done');
+
+            const serials = printBody.data.serials;
+            // Chip display: back/both → full + middle; middle mode → only middle SN shown
+            $autoSerialGrid.innerHTML = serials.map(s => {
+                if (globalLabelMode === 'middle') {
+                    return `<div class="qr-serial-chip"><div class="chip-full">${escHtml(s.serialNumber)}</div></div>`;
+                }
+                const full = escHtml(s.serialNumber);
+                const mid  = escHtml(s.serialNumber.substring(4));
+                return `<div class="qr-serial-chip"><div class="chip-full">${full}</div><div class="chip-middle">${mid}</div></div>`;
+            }).join('');
+            $autoSerialList.style.display = '';
+
+            setStep('auto', 3, 'pending');
+            const zplArray = printBody.data.zplArray;
+            const zplsNoJa = zplArray.map((z, i) => stripExtraPreambles(z, i === 0));
+            const CHUNK_LIMIT = 90000;
+            const chunks = []; // [{zpl, fullSerial}[]]
+            let bufZpl = '', bufBytes = 0, bufFullSns = [];
+            for (let i = 0; i < zplsNoJa.length; i++) {
+                const z = zplsNoJa[i];
+                const bytes = new TextEncoder().encode(z).length;
+                if (bufZpl && bufBytes + bytes > CHUNK_LIMIT) {
+                    chunks.push({ zpl: bufZpl, sns: bufFullSns });
+                    bufZpl = z; bufBytes = bytes; bufFullSns = [serials[i].fullSerial];
+                } else {
+                    bufZpl += z; bufBytes += bytes; bufFullSns = [...bufFullSns, serials[i].fullSerial];
+                }
+            }
+            if (bufZpl) chunks.push({ zpl: bufZpl, sns: bufFullSns });
+
+            const confirmedSerials = [];
+            let bridgeErr = null;
+            for (const chunk of chunks) {
+                try {
+                    await sendToBridge(chunk.zpl, 1);
+                    confirmedSerials.push(...chunk.sns);
+                    await confirmBatch(chunk.sns, confirmType);
+                } catch (err) {
+                    bridgeErr = err;
+                    break;
+                }
+            }
+            if (!bridgeErr) {
+                setStep('auto', 3, 'done');
+                setCircle('auto', 'pass', '✓');
+                showStatus('auto', true, fmt('qrSn.printSuccess', 'Printed {n} label(s) successfully.', { n: serials.length }));
+                // Refresh WO data để cập nhật remaining cho cả 2 loại
+                const savedWo = autoWoData.workOrder;
+                const savedVariant = autoWoData.variant;
+                autoWoData = null;
+                try {
+                    const r2 = await fetch(`${BASE}/api/sakura/qrsn/workorder-lookup?workOrder=${encodeURIComponent(savedWo)}`);
+                    const b2 = await r2.json().catch(() => null);
+                    if (r2.ok && b2 && b2.ok) {
+                        autoWoData = b2.data;
+                    }
+                } catch { /* giữ autoWoData = null */ }
+                updateAutoRemainingDisplay();
+                if (autoWoData) $autoQtyInput.value = getAutoRemaining();
+                await fetchAutoLockedDate(savedVariant, line);
+                await fetchAutoNextSerial(savedVariant, line);
+            } else {
+                setStep('auto', 3, 'fail');
+                setCircle('auto', 'fail', '✕');
+                const printed = confirmedSerials.length;
+                const total = zplArray.length;
+                showStatus('auto', false, `In được ${printed}/${total} tem. ${bridgeErr.message || 'Print failed.'}`);
+                $autoBtnPrint.disabled = false;
+            }
+        } catch (err) {
+            setStep('auto', 2, 'fail');
+            setCircle('auto', 'fail', '✕');
+            showStatus('auto', false, err.message || 'Error.');
+            $autoBtnPrint.disabled = false;
+        }
+    });
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // Tab: Manual
+    // ══════════════════════════════════════════════════════════════════════════
+    const $manualVariantSelect = document.getElementById('manualVariantSelect');
+    const $manualLineSelect    = document.getElementById('manualLineSelect');
+    const $manualDate          = document.getElementById('manualDate');
+    const $manualQty           = document.getElementById('manualQty');
+    const $manualBtnPrint      = document.getElementById('manualBtnPrint');
+    const $manualSerialList    = document.getElementById('manualSerialList');
+    const $manualSerialGrid    = document.getElementById('manualSerialGrid');
+
+
+    // Set default date to today
+    $manualDate.value = new Date().toISOString().split('T')[0];
+
+    // Load production lines từ DB vào manualLineSelect
+    async function loadProductionLines() {
+        try {
+            const r = await fetch(`${BASE}/api/sakura/config/production-lines`);
+            const body = await r.json().catch(() => null);
+            if (body && body.ok && body.data && body.data.length > 0) {
+                $manualLineSelect.innerHTML = body.data
+                    .map(l => `<option value="${escHtml(l.identifier)}">${escHtml(l.identifier)} — ${escHtml(l.name)}</option>`)
+                    .join('');
+            }
+        } catch { /* giữ nguyên placeholder nếu lỗi */ }
+    }
+
+    // variant code -> default production line (loaded from DB, dùng chung Auto + Manual tab)
+    let _variantDefaultLine = {};
+
+    function applyDefaultLine($lineSelect, variantCode) {
+        const def = _variantDefaultLine[variantCode];
+        if (def && def !== '0') {
+            $lineSelect.value = def;
+            $lineSelect.disabled = true;
+        } else {
+            $lineSelect.disabled = false;
+        }
+    }
+
+    // Load variants
+    async function loadVariants() {
+        try {
+            const r = await fetch(`${BASE}/api/sakura/config/variants`);
+            const body = await r.json().catch(() => null);
+            if (body && body.ok && body.data) {
+                _variantDefaultLine = {};
+                body.data.forEach(v => { _variantDefaultLine[v.variantCode] = v.defaultProductionLine || '0'; });
+                $manualVariantSelect.innerHTML = body.data
+                    .map(v => `<option value="${escHtml(v.variantCode)}">${escHtml(v.colorName)} (${escHtml(v.variantCode)})</option>`)
+                    .join('');
+                applyDefaultLine($manualLineSelect, $manualVariantSelect.value);
+            }
+        } catch { /* keep placeholder */ }
+        refreshManualNextSerial();
+    }
+
+    async function refreshManualNextSerial() {
+        const variant = $manualVariantSelect.value;
+        const line    = $manualLineSelect.value;
+        const date    = $manualDate.value;
+        if (!variant || !date || date === '…') { setNextSnDisplay('manualNextSnFull', 'manualNextSnMiddle', '—'); return; }
+        try {
+            const r = await fetch(`${BASE}/api/sakura/qrsn/next-serial?date=${encodeURIComponent(date)}&variant=${encodeURIComponent(variant)}&line=${encodeURIComponent(line)}&labelMode=${encodeURIComponent(globalLabelMode)}`);
+            const body = await r.json().catch(() => null);
+            setNextSnDisplay('manualNextSnFull', 'manualNextSnMiddle', (body && body.ok) ? body.data.nextSerial : '—', globalLabelMode);
+        } catch { setNextSnDisplay('manualNextSnFull', 'manualNextSnMiddle', '—'); }
+    }
+
+    $manualVariantSelect.addEventListener('input', () => {
+        applyDefaultLine($manualLineSelect, $manualVariantSelect.value);
+        refreshManualNextSerial();
+    });
+    $manualLineSelect.addEventListener('input', refreshManualNextSerial);
+    loadProductionLines().then(() => loadVariants());
+
+    $manualBtnPrint.addEventListener('click', async () => {
+        const variant = $manualVariantSelect.value;
+        const line    = $manualLineSelect.value;
+        const date    = $manualDate.value;
+        const qty     = parseInt($manualQty.value) || 1;
+        if (!variant || !date) return;
+
+        $manualBtnPrint.disabled = true;
+        hideStatus('manual');
+        resetSteps('manual', 3);
+        setStep('manual', 1, 'done');
+        setStep('manual', 2, 'pending');
+        setCircle('manual', 'idle', '…');
+        $manualSerialList.style.display = 'none';
+        $manualSerialGrid.innerHTML = '';
+
+        try {
+            const printRes = await fetch(`${BASE}/api/sakura/qrsn/print`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date, variant, line, quantity: qty, source: 'Manual', labelMode: globalLabelMode })
+            });
+            const printBody = await printRes.json().catch(() => null);
+            if (!printRes.ok || !printBody || printBody.ok === false) {
+                setStep('manual', 2, 'fail');
+                setCircle('manual', 'fail', '✕');
+                showStatus('manual', false, apiErrMsg(printBody, 'Generate failed.'));
+                $manualBtnPrint.disabled = false;
+                return;
+            }
+            setStep('manual', 2, 'done');
+
+            const serials = printBody.data.serials;
+            $manualSerialGrid.innerHTML = serials.map(s => `<div class="qr-serial-chip"><div class="chip-full">${escHtml(s.serialNumber)}</div><div class="chip-middle">${escHtml(s.serialNumber.substring(4))}</div></div>`).join('');
+            $manualSerialList.style.display = '';
+
+            setStep('manual', 3, 'pending');
+            try {
+                // Strip tất cả ~JA preamble (kể cả ~JACT~~CD,~CC^~CT~ của template ZebraDesigner)
+                // trừ instance đầu tiên — ~JA ở giữa batch cancel label đang chờ in.
+                function stripExtraPreambles(z, keepFirst) {
+                    let first = keepFirst;
+                    return z.replace(/~JA(~JACT~~CD,~CC\^~CT~[\r\n]*)?/g, m => {
+                        if (first) { first = false; return m; }
+                        return '';
+                    });
+                }
+                const zplsNoJa = printBody.data.zplArray.map((z, i) => stripExtraPreambles(z, i === 0));
+                const CHUNK_LIMIT = 90000;
+                const chunks = [];
+                let buf = '', bufBytes = 0;
+                for (const z of zplsNoJa) {
+                    const bytes = new TextEncoder().encode(z).length;
+                    if (buf && bufBytes + bytes > CHUNK_LIMIT) { chunks.push(buf); buf = z; bufBytes = bytes; }
+                    else { buf += z; bufBytes += bytes; }
+                }
+                if (buf) chunks.push(buf);
+                for (const chunk of chunks) await sendToBridge(chunk, 1);
+                setStep('manual', 3, 'done');
+                setCircle('manual', 'pass', '✓');
+                showStatus('manual', true, fmt('qrSn.printSuccess','Printed {n} label(s) successfully.', { n: serials.length }));
+                await refreshManualNextSerial();
+            } catch (bridgeErr) {
+                setStep('manual', 3, 'fail');
+                setCircle('manual', 'fail', '✕');
+                showStatus('manual', false, bridgeErr.message || 'Print failed.');
+            }
+        } catch (err) {
+            setStep('manual', 2, 'fail');
+            setCircle('manual', 'fail', '✕');
+            showStatus('manual', false, err.message || 'Error.');
+        }
+        $manualBtnPrint.disabled = false;
+    });
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // Tab: Reprint
+    // ══════════════════════════════════════════════════════════════════════════
+    const $reprintSnInput   = document.getElementById('reprintSnInput');
+    const $reprintBtnPrint  = document.getElementById('reprintBtnPrint');
+    const $reprintInfoSec   = document.getElementById('reprintInfoSection');
+    const $reprintSnChip    = document.getElementById('reprintSnChip');
+
+
+    async function doReprint() {
+        const sn = $reprintSnInput.value.trim().toUpperCase();
+        if (!sn) { showStatus('reprint', false, t('qrSn.serialMissing','Please scan a Serial Number.')); return; }
+
+        $reprintBtnPrint.disabled = true;
+        hideStatus('reprint');
+        setCircle('reprint', 'idle', '…');
+        $reprintInfoSec.style.display = 'none';
+
+        try {
+            const res = await fetch(`${BASE}/api/sakura/qrsn/reprint`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ serialNumber: sn, labelMode: globalLabelMode })
+            });
+            const body = await res.json().catch(() => null);
+            if (!res.ok || !body || body.ok === false) {
+                setCircle('reprint', 'fail', '✕');
+                showStatus('reprint', false, apiErrMsg(body, 'Reprint failed.'));
+                $reprintBtnPrint.disabled = false;
+                return;
+            }
+            try {
+                await sendToBridge(body.data.zpl, 1);
+                setCircle('reprint', 'pass', '✓');
+                showStatus('reprint', true, fmt('qrSn.reprintSuccess','Reprinted {sn} successfully.', { sn }));
+                setColorBadge('reprintColorBadge', 'reprintColorResult', body.data.color);
+                const fullSn = body.data.serialNumber;
+                const midSn  = body.data.middleSn;
+                $reprintSnChip.innerHTML = globalLabelMode === 'middle'
+                    ? `<div class="chip-full">${escHtml(midSn)}</div>`
+                    : globalLabelMode === 'full'
+                    ? `<div class="chip-full">${escHtml(fullSn)}</div>`
+                    : `<div class="chip-full">${escHtml(fullSn)}</div><div class="chip-middle">${escHtml(midSn)}</div>`;
+                $reprintInfoSec.style.display = '';
+                $reprintSnInput.value = '';
+            } catch (bridgeErr) {
+                setCircle('reprint', 'fail', '✕');
+                showStatus('reprint', false, bridgeErr.message || 'Bridge send failed.');
+            }
+        } catch (err) {
+            setCircle('reprint', 'fail', '✕');
+            showStatus('reprint', false, err.message || 'Error.');
+        }
+        $reprintBtnPrint.disabled = false;
+    }
+
+    $reprintBtnPrint.addEventListener('click', doReprint);
+    $reprintSnInput.addEventListener('keydown', e => { if (e.key === 'Enter') doReprint(); });
+
+    // Init
+    loadPrinterConfig();
+})();
+</script>
+}

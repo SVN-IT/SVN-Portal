@@ -1,0 +1,1114 @@
+@{
+    ViewData["Title"] = "Carton SN Label History — Sakura";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow:wght@600;700;800&display=swap');
+
+    /* ── Sigma Red design tokens — shared across all Sakura pages ─────────── */
+    :root {
+        --red:        #C8102E;
+        --red-dark:   #9B0B22;
+        --red-mid:    #E63950;
+        --red-light:  #FFE5E9;
+        --red-xlight: #FFF5F6;
+        --white:      #FFFFFF;
+        --gray-50:    #F9FAFB;
+        --gray-100:   #F3F4F6;
+        --gray-200:   #E5E7EB;
+        --gray-400:   #9CA3AF;
+        --gray-500:   #6B7280;
+        --gray-600:   #4B5563;
+        --gray-700:   #374151;
+        --gray-900:   #111827;
+        --success:    #059669;
+        --danger:     #DC2626;
+        --shadow-sm:  0 1px 3px rgba(200,16,46,0.08);
+        --shadow-md:  0 4px 20px rgba(200,16,46,0.12);
+        --shadow-lg:  0 8px 40px rgba(200,16,46,0.18);
+        --font-body:  'Inter', sans-serif;
+        --font-head:  'Barlow', sans-serif;
+
+        --sn-blue: #2f5ea8;
+        --sn-pink: #c15b83;
+        --sn-green: var(--success);
+    }
+
+    body {
+        background: var(--gray-50) !important;
+        background-image:
+            radial-gradient(ellipse at 10% 30%, rgba(200,16,46,0.05) 0%, transparent 55%),
+            radial-gradient(ellipse at 90% 70%, rgba(230,57,80,0.04) 0%, transparent 50%) !important;
+        color: var(--gray-900) !important;
+        font-family: var(--font-body) !important;
+    }
+    body::before { content: none !important; }
+
+    .snl-page { max-width: 1800px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .snl-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 28px;
+    }
+    .snl-header h1 { font-family: var(--font-head); font-size: 44px; font-weight: 800; letter-spacing: -0.5px; color: var(--red-dark); line-height: 1.1; }
+    .snl-header p {
+        font-family: var(--font-body); font-size: 0.85rem;
+        color: var(--gray-500); margin-top: 5px;
+    }
+    .snl-header .accent-bar {
+        display: block; width: 40px; height: 4px; border-radius: 4px; margin-top: 12px;
+        background: linear-gradient(90deg, var(--red-dark), var(--red-mid));
+    }
+    .snl-badge {
+        background: var(--red-xlight); color: var(--red-dark); border: 1px solid var(--red-light);
+        font-family: var(--font-body); font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;
+        text-transform: uppercase; padding: 6px 14px 6px 10px; border-radius: 20px;
+        display: flex; align-items: center; gap: 6px; height: fit-content;
+    }
+    .snl-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+    .t-section {
+        background: var(--white); border: 1px solid rgba(200,16,46,0.07); border-radius: 16px;
+        padding: 24px 26px 20px; margin-bottom: 18px; box-shadow: var(--shadow-md);
+    }
+    .t-section-label {
+        font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+        color: var(--gray-700); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .t-section-label::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+
+    .t-grid { display: grid; gap: 16px 20px; }
+    /* auto-fit tự bọc xuống hàng 2/3 khi hết chỗ, thay vì bóp 5 ô text search 1fr chung 1 hàng
+       (co rúm lại khi màn hình không đủ rộng cho hết filter). */
+    .t-grid-auto { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+    .t-grid-auto > .t-btn { justify-self: start; }
+    /* Refresh + Export Excel dùng chung 1 ô lưới, gần nhau, thay vì mỗi nút 1 cột auto-fit
+       rộng (khiến 2 nút bị dạt ra xa nhau). */
+    .t-hist-btn-group { display: flex; gap: 8px; justify-self: start; }
+
+    .t-field label {
+        display: block; font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;
+        text-transform: uppercase; color: var(--gray-700); margin-bottom: 6px;
+    }
+    .t-field input, .t-field select {
+        width: 100%; background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 10px;
+        min-height: 46px; padding: 10px 14px; font-family: var(--font-body); font-weight: 500; font-size: 14px;
+        color: var(--gray-900); outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .t-field input:hover, .t-field select:hover { border-color: var(--red-mid); }
+    .t-field input:focus, .t-field select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,16,46,0.1); }
+    .t-field select {
+        appearance: none; cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 14px center; padding-right: 34px;
+    }
+
+    .t-btn {
+        font-family: var(--font-body); font-size: 0.8rem; font-weight: 600;
+        border: none; cursor: pointer; min-height: 46px; padding: 11px 18px; border-radius: 10px;
+        transition: all 0.2s ease; display: flex; align-items: center; gap: 7px;
+    }
+    .t-btn-ghost { background: var(--white); color: var(--gray-500); border: 1.5px solid var(--gray-200); }
+    .t-btn-ghost:hover { border-color: var(--red); color: var(--red); background: var(--red-xlight); }
+
+    /* Bảng rộng hơn khung trang, cuộn ngang thay vì bóp chữ xuống dòng. */
+    .t-table-wrap { overflow-x: auto; }
+    .t-table { width: 100%; min-width: 1180px; border-collapse: collapse; font-family: var(--font-body); font-size: 0.85rem; }
+    .t-table th {
+        text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--gray-200);
+        letter-spacing: 0.5px; text-transform: uppercase; font-size: 0.7rem; font-weight: 700; color: var(--gray-500);
+        white-space: nowrap;
+    }
+    .t-table td { padding: 8px 10px; border-bottom: 1px dashed var(--gray-200); vertical-align: middle; white-space: nowrap; }
+    .t-table tr:hover td { background: var(--gray-50); }
+
+    /* Cột Serials có thể dài (tới 10 serial nối dấu phẩy) — cho xuống dòng thay vì cuộn ngang
+       vô tận, giới hạn chiều rộng để bảng vẫn gọn. */
+    .t-table td.cell-serials { white-space: normal; max-width: 340px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.78rem; color: var(--gray-700); }
+
+    .swatch-dot {
+        width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; display: inline-block;
+        vertical-align: middle; margin-right: 6px;
+        border: 1.5px solid rgba(0,0,0,0.15);
+        /* Màu MỚI thêm qua DB (SM_Sakura_ProductVariant) chưa có class CSS riêng -> fallback xám
+           trung tính thay vì trong suốt/vô hình, cho tới khi ai đó bổ sung màu thật cho slug đó. */
+        background: #9CA3AF;
+    }
+    .swatch-dot.blue  { background: var(--sn-blue); }
+    .swatch-dot.pink  { background: var(--sn-pink); }
+    .swatch-dot.green { background: var(--sn-green); }
+
+    .count-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--red-dark);
+        background: var(--red-xlight); border: 1px solid var(--red-light); border-radius: 20px;
+        min-width: 26px; padding: 2px 9px;
+    }
+
+    .reprint-badge {
+        display: inline-flex; align-items: center; font-family: var(--font-body); font-size: 0.72rem;
+        font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.2px;
+    }
+    .reprint-badge.yes { background: #ECFDF5; color: var(--success); border: 1px solid rgba(5,150,105,0.25); }
+    .reprint-badge.no  { background: var(--gray-100); color: var(--gray-500); border: 1px solid var(--gray-200); }
+
+    /* Pagination footer */
+    .hist-pagination {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-top: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .hist-pagination .info {
+        font-family: var(--font-body); font-size: 0.75rem; color: var(--gray-500); letter-spacing: 0.3px;
+    }
+    .hist-pagination .pages { display: flex; align-items: center; gap: 10px; }
+    .t-btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+    .t-btn-ghost:disabled:hover { border-color: var(--gray-200); color: var(--gray-500); background: var(--white); }
+
+    @@media (max-width: 480px) {
+        .t-grid-auto { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 700px) {
+        body { padding: 24px 12px 60px; }
+        .snl-header { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+        .snl-header h1 { font-size: 22px; }
+        .snl-header .accent-bar { margin-left: auto; margin-right: auto; }
+        .t-section { padding: 16px 14px 14px; border-radius: 12px; }
+        .hist-pagination { flex-direction: column; align-items: stretch; }
+        .hist-pagination .info { text-align: center; }
+        .hist-pagination .pages { justify-content: center; flex-wrap: wrap; }
+        .hist-pagination .pages .t-btn { flex: 1 1 auto; justify-content: center; }
+        .exp-modal-header, .exp-modal-body, .exp-modal-footer { padding-left: 16px; padding-right: 16px; }
+    }
+    @@media (max-width: 400px) {
+        .snl-header h1 { font-size: 18px; }
+    }
+
+    /* ── Export Excel modal ─────────────────────────────────────────────────── */
+    .exp-overlay {
+        position: fixed; inset: 0; background: rgba(17,24,39,0.45); z-index: 200;
+        display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .exp-modal {
+        background: var(--white); border-radius: 16px; box-shadow: var(--shadow-lg);
+        width: 100%; max-width: 420px; max-height: 86vh; display: flex; flex-direction: column;
+    }
+    .exp-modal-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 22px; border-bottom: 1px solid var(--gray-200);
+        font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--red-dark);
+    }
+    .exp-modal-close {
+        background: none; border: none; cursor: pointer; font-size: 16px; color: var(--gray-500);
+        padding: 2px 6px; border-radius: 6px;
+    }
+    .exp-modal-close:hover { color: var(--red); background: var(--red-xlight); }
+    .exp-modal-body { padding: 16px 22px; overflow-y: auto; }
+    .exp-select-row { display: flex; gap: 14px; margin-bottom: 12px; }
+    .exp-select-link {
+        background: none; border: none; cursor: pointer; padding: 0;
+        font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--red-dark);
+        text-decoration: underline;
+    }
+    .exp-col-list { display: flex; flex-direction: column; gap: 10px; }
+    .exp-col-item {
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--font-body); font-size: 0.85rem; color: var(--gray-900);
+        cursor: pointer;
+    }
+    .exp-col-item input { width: 16px; height: 16px; accent-color: var(--red); cursor: pointer; }
+    .exp-modal-footer {
+        padding: 14px 22px 18px; border-top: 1px solid var(--gray-200);
+        display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .exp-status { font-family: var(--font-body); font-size: 0.78rem; color: var(--gray-500); }
+    .exp-status.err { color: var(--danger); }
+    .exp-status.ok { color: var(--success); }
+
+    /* ── Language switcher — fixed top-right, shared across all Sakura pages ── */
+    .sk-lang-switch {
+        position: fixed; top: 18px; right: 22px; z-index: 100;
+        display: flex; gap: 8px;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 20px;
+        padding: 5px 6px; box-shadow: var(--shadow-sm);
+    }
+    .sk-lang-flag {
+        width: 26px; height: 26px; border-radius: 50%; overflow: hidden;
+        border: 1.5px solid transparent; padding: 0; cursor: pointer; background: none;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0.5; transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .sk-lang-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sk-lang-flag:hover { opacity: 0.85; transform: translateY(-1px); }
+    .sk-lang-flag.active { opacity: 1; border-color: var(--red); box-shadow: 0 0 0 2px rgba(200,16,46,0.12); }
+
+    @@media (max-width: 560px) {
+        .sk-lang-switch { top: 12px; right: 12px; padding: 4px 5px; gap: 6px; }
+        .sk-lang-flag { width: 22px; height: 22px; }
+    }
+</style>
+
+@await Html.PartialAsync("_LangSwitcher")
+@await Html.PartialAsync("_UserBadge")
+
+<div class="snl-page">
+
+    <header class="snl-header">
+        <div>
+            <h1 data-i18n="cartonHistory.title">CARTON & PALLET LABEL HISTORY</h1>
+            <p data-i18n="cartonHistory.subtitle">Carton Serial Number Print — Sakura</p>
+            <span class="accent-bar"></span>
+        </div>
+        <div class="snl-badge">SAKURA</div>
+    </header>
+
+    <div class="t-section">
+        <div class="t-section-label" data-i18n="cartonHistory.filter">Filter</div>
+        <div class="t-grid t-grid-auto">
+            <div class="t-field">
+                <label data-i18n="cartonHistory.dateFrom">From Date</label>
+                <input type="date" id="histDateFrom" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.dateTo">To Date</label>
+                <input type="date" id="histDateTo" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterPalletNumber">Pallet Number</label>
+                <input type="text" id="histPalletNumber" autocomplete="off" data-i18n-placeholder="cartonHistory.filterPalletNumberMultiPlaceholder" placeholder="P-RM15A-00150,P-RM15A-00151…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterCartonNumber">Carton Number</label>
+                <input type="text" id="histCartonNumber" autocomplete="off" data-i18n-placeholder="cartonHistory.filterCartonNumberPlaceholder" placeholder="Search Carton Number…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterWorkOrder">Work Order</label>
+                <input type="text" id="histWorkOrder" autocomplete="off" data-i18n-placeholder="cartonHistory.filterWorkOrderPlaceholder" placeholder="Search Work Order…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterSerial">Serial Number</label>
+                <input type="text" id="histSerial" autocomplete="off" data-i18n-placeholder="cartonHistory.filterSerialPlaceholder" placeholder="Search Serial Number…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterColor">Color</label>
+                <!-- Options ngoài "All" được JS điền động từ SM_Sakura_ProductVariant lúc tải
+                     trang (xem loadColorClassMap() trong script bên dưới) — không hardcode màu ở
+                     đây nữa, thêm màu mới trong DB là dropdown này tự có thêm option. -->
+                <select id="histColor">
+                    <option value="" data-i18n="cartonHistory.allColors">All</option>
+                </select>
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.pageSize">Records / Page</label>
+                <select id="histPageSize">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+            </div>
+            <div class="t-hist-btn-group">
+                <button class="t-btn t-btn-ghost" id="btnHistRefresh" data-i18n="cartonHistory.refresh">↻ Refresh</button>
+                <button class="t-btn t-btn-ghost" id="btnHistExport" data-i18n="cartonHistory.exportBtn">📊 Export Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Modal "Export Excel" — chọn cột trước khi xuất toàn bộ dữ liệu đang lọc
+         (không chỉ trang hiện tại) ra file .xlsx. ── -->
+    <div id="exportOverlay" class="exp-overlay" style="display:none">
+        <div class="exp-modal">
+            <div class="exp-modal-header">
+                <span data-i18n="cartonHistory.exportModalTitle">Export Excel — Select Columns</span>
+                <button type="button" class="exp-modal-close" id="btnCloseExport" aria-label="Close">✕</button>
+            </div>
+            <div class="exp-modal-body">
+                <div class="exp-select-row">
+                    <button type="button" class="exp-select-link" id="btnExportSelectAll" data-i18n="cartonHistory.exportSelectAll">Select All</button>
+                    <button type="button" class="exp-select-link" id="btnExportSelectNone" data-i18n="cartonHistory.exportSelectNone">Select None</button>
+                </div>
+                <div class="exp-col-list" id="exportColList"></div>
+            </div>
+            <div class="exp-modal-footer">
+                <button type="button" class="t-btn t-btn-ghost" id="btnConfirmExport" data-i18n="cartonHistory.exportConfirmBtn">📊 Export</button>
+                <button type="button" class="t-btn t-btn-ghost" id="btnCancelExport" data-i18n="cartonHistory.exportCancelBtn">Cancel</button>
+                <span class="exp-status" id="exportStatus"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Modal "Export Excel" cho bảng Printed Pallets — cùng pattern với modal Printed Cartons
+         ở trên, chỉ khác ID để tách riêng 2 bộ chọn cột. ── -->
+    <div id="exportPalletOverlay" class="exp-overlay" style="display:none">
+        <div class="exp-modal">
+            <div class="exp-modal-header">
+                <span data-i18n="cartonHistory.exportModalTitle">Export Excel — Select Columns</span>
+                <button type="button" class="exp-modal-close" id="btnClosePalletExport" aria-label="Close">✕</button>
+            </div>
+            <div class="exp-modal-body">
+                <div class="exp-select-row">
+                    <button type="button" class="exp-select-link" id="btnPalletExportSelectAll" data-i18n="cartonHistory.exportSelectAll">Select All</button>
+                    <button type="button" class="exp-select-link" id="btnPalletExportSelectNone" data-i18n="cartonHistory.exportSelectNone">Select None</button>
+                </div>
+                <div class="exp-col-list" id="exportPalletColList"></div>
+            </div>
+            <div class="exp-modal-footer">
+                <button type="button" class="t-btn t-btn-ghost" id="btnConfirmPalletExport" data-i18n="cartonHistory.exportConfirmBtn">📊 Export</button>
+                <button type="button" class="t-btn t-btn-ghost" id="btnCancelPalletExport" data-i18n="cartonHistory.exportCancelBtn">Cancel</button>
+                <span class="exp-status" id="exportPalletStatus"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="t-section">
+        <div class="t-section-label" data-i18n="cartonHistory.printedCartons">Printed Cartons</div>
+        <div class="t-table-wrap">
+            <table class="t-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="cartonHistory.colPalletNumber">Pallet Number</th>
+                        <th data-i18n="cartonHistory.colWorkOrder">Work Order</th>
+                        <th data-i18n="cartonHistory.colCartonNumber">Carton Number</th>
+                        <th data-i18n="cartonHistory.colColor">Color</th>
+                        <th data-i18n="cartonHistory.colCondition">Condition</th>
+                        <th data-i18n="cartonHistory.colQuantity">Quantity</th>
+                        <th data-i18n="cartonHistory.colSerials">Serials</th>
+                        <th data-i18n="cartonHistory.colScanDate">Scanned At</th>
+                        <th data-i18n="cartonHistory.colPackageDate">Package Date</th>
+                        <th data-i18n="cartonHistory.colLastReprint">Last Reprint</th>
+                        <th data-i18n="cartonHistory.colRepackCount">Repack Count</th>
+                        <th data-i18n="cartonHistory.colLastRepack">Last Repack</th>
+                    </tr>
+                </thead>
+                <tbody id="histRows">
+                    <tr><td colspan="12" style="text-align:center;color:var(--gray-400);padding:16px">—</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="hist-pagination">
+            <div class="info" id="histPageInfo">—</div>
+            <div class="pages">
+                <button class="t-btn t-btn-ghost" id="btnHistFirst" data-i18n-title="cartonHistory.firstPage" title="First page">⏮</button>
+                <button class="t-btn t-btn-ghost" id="btnHistPrev" data-i18n="cartonHistory.prevPage">← Prev</button>
+                <button class="t-btn t-btn-ghost" id="btnHistNext" data-i18n="cartonHistory.nextPage">Next →</button>
+                <button class="t-btn t-btn-ghost" id="btnHistLast" data-i18n-title="cartonHistory.lastPage" title="Last page">⏭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Pallet Summary — 1 dòng = 1 Pallet Number (1 lô/tem Pallet đã in), khác bảng
+         "Printed Cartons" ở trên vốn 1 dòng = 1 carton nên không thấy rõ đã in những lô pallet
+         nào. Chỉ xem, không cho reprint ở đây (Reprint thật sự nằm ở trang /sakura/cartonsn/reprint,
+         yêu cầu đăng nhập) — dùng lại đúng API GET /api/sakura/cartonsn/reprint/pallets. ── -->
+    <div class="t-section">
+        <div class="t-section-label" data-i18n="cartonHistory.printedPallets">Printed Pallets</div>
+        <div class="t-grid t-grid-auto" style="margin-bottom:16px">
+            <div class="t-field">
+                <label data-i18n="cartonHistory.dateFrom">From Date</label>
+                <input type="date" id="palletSummaryDateFrom" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.dateTo">To Date</label>
+                <input type="date" id="palletSummaryDateTo" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterPalletNumber">Pallet Number</label>
+                <input type="text" id="palletSummaryPalletNumber" autocomplete="off" data-i18n-placeholder="cartonHistory.filterPalletNumberPlaceholder" placeholder="Search Pallet Number…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.filterWorkOrder">Work Order</label>
+                <input type="text" id="palletSummaryWorkOrder" autocomplete="off" data-i18n-placeholder="cartonHistory.filterWorkOrderPlaceholder" placeholder="Search Work Order…" />
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonReprint.filterReprintStatus">Reprint Status</label>
+                <select id="palletSummaryReprintStatus">
+                    <option value="" data-i18n="cartonReprint.filterAll">All</option>
+                    <option value="1" data-i18n="cartonReprint.filterReprintedOnly">Reprinted</option>
+                    <option value="0" data-i18n="cartonReprint.filterNotReprintedOnly">Not reprinted yet</option>
+                </select>
+            </div>
+            <div class="t-field">
+                <label data-i18n="cartonHistory.pageSize">Records / Page</label>
+                <select id="palletSummaryPageSize">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+            </div>
+            <div class="t-hist-btn-group">
+                <button class="t-btn t-btn-ghost" id="btnPalletSummaryRefresh" data-i18n="cartonHistory.refresh">↻ Refresh</button>
+                <button class="t-btn t-btn-ghost" id="btnPalletSummaryExport" data-i18n="cartonHistory.exportBtn">📊 Export Excel</button>
+            </div>
+        </div>
+
+        <div class="t-table-wrap">
+            <table class="t-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="cartonHistory.colPalletNumber">Pallet Number</th>
+                        <th data-i18n="cartonHistory.colWorkOrder">Work Order</th>
+                        <th data-i18n="cartonHistory.colColor">Color</th>
+                        <th data-i18n="cartonReprint.colCartonCount">Cartons</th>
+                        <th data-i18n="cartonReprint.colUnitCount">Units</th>
+                        <th data-i18n="cartonHistory.colSkuPvId">SKU/PVID</th>
+                        <th data-i18n="cartonHistory.colEan">EAN</th>
+                        <th data-i18n="cartonHistory.colPoNumber">PO Number</th>
+                        <th data-i18n="cartonHistory.colInboundReference">Inbound Reference</th>
+                        <th data-i18n="cartonHistory.colWarehouseReference">Warehouse Reference</th>
+                        <th data-i18n="cartonHistory.colAddress">Address</th>
+                        <th data-i18n="cartonHistory.colScanDate">Last Scanned</th>
+                        <th data-i18n="cartonReprint.colReprintStatus">Reprint Status</th>
+                        <th data-i18n="cartonHistory.colLastReprint">Last Reprint</th>
+                    </tr>
+                </thead>
+                <tbody id="palletSummaryRows">
+                    <tr><td colspan="14" style="text-align:center;color:var(--gray-400);padding:16px">—</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="hist-pagination">
+            <div class="info" id="palletSummaryPageInfo">—</div>
+            <div class="pages">
+                <button class="t-btn t-btn-ghost" id="btnPalletSummaryFirst" data-i18n-title="cartonHistory.firstPage" title="First page">⏮</button>
+                <button class="t-btn t-btn-ghost" id="btnPalletSummaryPrev" data-i18n="cartonHistory.prevPage">← Prev</button>
+                <button class="t-btn t-btn-ghost" id="btnPalletSummaryNext" data-i18n="cartonHistory.nextPage">Next →</button>
+                <button class="t-btn t-btn-ghost" id="btnPalletSummaryLast" data-i18n-title="cartonHistory.lastPage" title="Last page">⏭</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px">
+        <a href="@Url.Content("~/sakura")" data-i18n="cartonHistory.backHome" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);
+            letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">
+            ← Sakura Home
+        </a>
+        <a href="@Url.Content("~/sakura/cartonsn")" data-i18n="cartonHistory.backCartonSn" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);
+            letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">
+            ← Back to Carton SN Label Print
+        </a>
+        <a href="@Url.Content("~/sakura/cartonsn/reprint")" data-i18n="cartonHistory.goReprint" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);
+            letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">
+            ↺ Reprint →
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/i18next@23.10.1/i18next.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="~/js/sakura-i18n.js" asp-append-version="true"></script>
+<script src="~/js/sakura-variant-config.js" asp-append-version="true"></script>
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+
+    // t() reads the current language live via SakuraI18n — keeps this table in
+    // sync with whichever flag (EN/ZH) is selected.
+    function t(key, fallback) {
+        return window.SakuraI18n ? window.SakuraI18n.t(key) : fallback;
+    }
+
+    function escHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Đọc từ SM_Sakura_ProductVariant qua sakura-variant-config.js (KHÔNG còn hardcode Blue/Pink/
+    // Green ở đây nữa) — loadColorClassMap() vừa nạp map tra class CSS, vừa tự điền option cho
+    // dropdown $histColor (xem lời gọi ở phần init cuối file).
+    let colorClsByName = {};
+    let colorHexByName = {};
+    async function loadColorClassMap() {
+        const meta = await window.SakuraVariantConfig.getMetaByColorName(BASE);
+        colorClsByName = {};
+        colorHexByName = {};
+        const names = [];
+        Object.keys(meta).forEach(nameLower => {
+            colorClsByName[nameLower] = meta[nameLower].cls;
+            colorHexByName[nameLower] = meta[nameLower].hex;
+            names.push(meta[nameLower].name);
+        });
+        names.sort((a, b) => a.localeCompare(b)).forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            $histColor.appendChild(opt);
+        });
+    }
+    function getColorCls(colorName) {
+        return colorClsByName[(colorName || '').toLowerCase()] || '';
+    }
+    // Chấm dot màu: class CSS tay riêng (blue/pink/green) được ưu tiên; màu nào chưa có CSS tay
+    // thì tô thẳng bằng hex tự suy từ Description (xem sakura-variant-config.js) — không hex thì
+    // rơi về xám mặc định của CSS .swatch-dot như trước đây.
+    function swatchDotHtml(colorName) {
+        const cls = getColorCls(colorName);
+        const hex = colorHexByName[(colorName || '').toLowerCase()];
+        return `<span class="swatch-dot ${cls}"${hex ? ` style="background:${hex}"` : ''}></span>`;
+    }
+
+    const $histDateFrom = document.getElementById('histDateFrom');
+    const $histDateTo = document.getElementById('histDateTo');
+    const $histPalletNumber = document.getElementById('histPalletNumber');
+    const $histCartonNumber = document.getElementById('histCartonNumber');
+    const $histWorkOrder = document.getElementById('histWorkOrder');
+    const $histSerial = document.getElementById('histSerial');
+    const $histColor = document.getElementById('histColor');
+    const $histPageSize = document.getElementById('histPageSize');
+    const $btnHistRefresh = document.getElementById('btnHistRefresh');
+    const $histRows = document.getElementById('histRows');
+    const $histPageInfo = document.getElementById('histPageInfo');
+    const $btnHistFirst = document.getElementById('btnHistFirst');
+    const $btnHistPrev = document.getElementById('btnHistPrev');
+    const $btnHistNext = document.getElementById('btnHistNext');
+    const $btnHistLast = document.getElementById('btnHistLast');
+
+    let currentPage = 1;
+    let lastTotalCount = 0;
+    let lastRows = null;
+
+    function pageSize() {
+        return parseInt($histPageSize.value) || 20;
+    }
+
+    // Params dùng chung cho cả loadHistory (theo trang) lẫn export Excel (lấy hết, xem
+    // fetchAllFilteredRows) — không gồm page/pageSize để mỗi nơi tự set riêng.
+    function buildFilterParams() {
+        const params = new URLSearchParams();
+        if ($histDateFrom.value) params.set('dateFrom', $histDateFrom.value);
+        if ($histDateTo.value) params.set('dateTo', $histDateTo.value);
+        if ($histPalletNumber.value.trim()) params.set('palletNumber', $histPalletNumber.value.trim());
+        if ($histCartonNumber.value.trim()) params.set('cartonNumber', $histCartonNumber.value.trim());
+        if ($histWorkOrder.value.trim()) params.set('workOrder', $histWorkOrder.value.trim());
+        if ($histSerial.value.trim()) params.set('serial', $histSerial.value.trim());
+        if ($histColor.value) params.set('color', $histColor.value);
+        return params;
+    }
+
+    async function loadHistory() {
+        const params = buildFilterParams();
+        params.set('page', currentPage);
+        params.set('pageSize', pageSize());
+
+        $histRows.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--gray-400);padding:16px">${t('cartonHistory.loading', 'Loading…')}</td></tr>`;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/cartonsn/history?${params}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(window.SakuraI18n.translateApiError(body, t('cartonHistory.loadHistoryFailed', 'Failed to load history.')));
+            lastRows = body.data.items;
+            lastTotalCount = body.data.totalCount;
+            currentPage = body.data.page;
+            renderHistory(lastRows);
+            renderPagination();
+        } catch (e) {
+            lastRows = null;
+            lastTotalCount = 0;
+            $histRows.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--danger);padding:16px">✗ ${e.message}</td></tr>`;
+            renderPagination();
+        }
+    }
+
+    function renderPagination() {
+        const totalPages = Math.max(1, Math.ceil(lastTotalCount / pageSize()));
+        $histPageInfo.textContent = lastTotalCount === 0
+            ? t('cartonHistory.noData', 'No data yet.')
+            : `${t('cartonHistory.page', 'Page')} ${currentPage} / ${totalPages} — ${lastTotalCount} ${t('cartonHistory.records', 'records')}`;
+        $btnHistFirst.disabled = currentPage <= 1;
+        $btnHistPrev.disabled = currentPage <= 1;
+        $btnHistNext.disabled = currentPage >= totalPages;
+        $btnHistLast.disabled = currentPage >= totalPages;
+    }
+
+    $btnHistFirst.addEventListener('click', () => {
+        if (currentPage <= 1) return;
+        currentPage = 1;
+        loadHistory();
+    });
+    $btnHistPrev.addEventListener('click', () => {
+        if (currentPage <= 1) return;
+        currentPage--;
+        loadHistory();
+    });
+    $btnHistNext.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(lastTotalCount / pageSize()));
+        if (currentPage >= totalPages) return;
+        currentPage++;
+        loadHistory();
+    });
+    $btnHistLast.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(lastTotalCount / pageSize()));
+        if (currentPage >= totalPages) return;
+        currentPage = totalPages;
+        loadHistory();
+    });
+
+    // Cột "Last Reprint" dùng chung cho cả bảng Carton lẫn bảng Pallet Summary bên dưới — hiện
+    // số lần in lại + thời điểm gần nhất (xem SakuraService.ReprintCartonLabelAsync/
+    // ReprintPalletLabelAsync ghi ReprintCount/LastReprintAt tương ứng), "—" nếu chưa từng in lại.
+    function reprintCell(count, lastAt) {
+        if (!count) return '<span style="color:var(--gray-400)">—</span>';
+        const d = lastAt ? new Date(lastAt).toLocaleString() : '—';
+        return `<span class="count-pill">×${count}</span> <span style="color:var(--gray-500);font-size:0.78rem;white-space:nowrap">${d}</span>`;
+    }
+
+    // Cột "Repack Count" — số lần repack + link sang trang Rework History lọc sẵn theo Carton
+    // Number này (chi tiết từng serial/từng vòng rework nằm ở đó, xem SM_CartonUnpack_Log).
+    function repackCountCell(count, cartonNumber) {
+        if (!count) return '<span style="color:var(--gray-400)">0</span>';
+        const url = `${BASE}/sakura/rework/history?cartonNumber=${encodeURIComponent(cartonNumber || '')}`;
+        return `<a href="${url}" class="count-pill" style="text-decoration:none;cursor:pointer" title="${escHtml(t('cartonHistory.viewReworkDetail', 'View rework detail'))}">${count}</a>`;
+    }
+
+    function renderHistory(rows) {
+        if (!rows.length) {
+            $histRows.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--gray-400);padding:16px">${t('cartonHistory.noData', 'No data yet.')}</td></tr>`;
+            return;
+        }
+        $histRows.innerHTML = rows.map(r => {
+            const scanDate = new Date(r.scanDate).toLocaleString();
+            const packageDate = r.packageDate ? new Date(r.packageDate).toLocaleString() : '—';
+            const serialsDisplay = r.serial ? escHtml(r.serial.split(',').join(', ')) : '—';
+            return `
+                <tr>
+                    <td>${r.palletNumber ? escHtml(r.palletNumber) : '—'}</td>
+                    <td>${escHtml(r.workOrder) || '—'}</td>
+                    <td>${escHtml(r.cartonNumber) || '—'}</td>
+                    <td>${r.color ? `${swatchDotHtml(r.color)}${escHtml(r.color)}` : '—'}</td>
+                    <td>${escHtml(r.condition) || '—'}</td>
+                    <td><span class="count-pill">${r.countSerial}</span></td>
+                    <td class="cell-serials">${serialsDisplay}</td>
+                    <td>${scanDate}</td>
+                    <td>${packageDate}</td>
+                    <td>${reprintCell(r.reprintCount, r.lastReprintAt)}</td>
+                    <td>${repackCountCell(r.repackCount, r.cartonNumber)}</td>
+                    <td>${reprintCell(r.repackCount, r.lastRepackedAt)}</td>
+                </tr>`;
+        }).join('');
+    }
+
+    $histDateFrom.addEventListener('change', () => { currentPage = 1; loadHistory(); });
+    $histDateTo.addEventListener('change', () => { currentPage = 1; loadHistory(); });
+    $histColor.addEventListener('change', () => { currentPage = 1; loadHistory(); });
+    $histPageSize.addEventListener('change', () => { currentPage = 1; loadHistory(); });
+    $histPalletNumber.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); currentPage = 1; loadHistory(); }
+    });
+    $histCartonNumber.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); currentPage = 1; loadHistory(); }
+    });
+    $histWorkOrder.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); currentPage = 1; loadHistory(); }
+    });
+    $histSerial.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); currentPage = 1; loadHistory(); }
+    });
+    $btnHistRefresh.addEventListener('click', () => { currentPage = 1; loadHistory(); });
+
+    // Re-render the table when EN/ZH is switched, without hitting the API again.
+    document.addEventListener('sakura:lang-changed', () => {
+        if (lastRows) renderHistory(lastRows);
+        renderPagination();
+        if (lastPalletRows) renderPalletSummary(lastPalletRows);
+        renderPalletSummaryPagination();
+    });
+
+    // ── Pallet Summary — 1 dòng = 1 Pallet Number (1 lô/tem Pallet đã in), dùng lại đúng API
+    // GET /api/sakura/cartonsn/reprint/pallets (đã group theo PalletNumber ở server, xem
+    // SakuraService.GetPalletReprintListAsync) nhưng chỉ hiển thị — không có chọn/Reprint như
+    // trang /sakura/cartonsn/reprint (trang đó yêu cầu đăng nhập vì cho in lại thật). ──────────
+    const $palletSummaryDateFrom = document.getElementById('palletSummaryDateFrom');
+    const $palletSummaryDateTo = document.getElementById('palletSummaryDateTo');
+    const $palletSummaryPalletNumber = document.getElementById('palletSummaryPalletNumber');
+    const $palletSummaryWorkOrder = document.getElementById('palletSummaryWorkOrder');
+    const $palletSummaryReprintStatus = document.getElementById('palletSummaryReprintStatus');
+    const $palletSummaryPageSize = document.getElementById('palletSummaryPageSize');
+    const $btnPalletSummaryRefresh = document.getElementById('btnPalletSummaryRefresh');
+    const $palletSummaryRows = document.getElementById('palletSummaryRows');
+    const $palletSummaryPageInfo = document.getElementById('palletSummaryPageInfo');
+    const $btnPalletSummaryFirst = document.getElementById('btnPalletSummaryFirst');
+    const $btnPalletSummaryPrev = document.getElementById('btnPalletSummaryPrev');
+    const $btnPalletSummaryNext = document.getElementById('btnPalletSummaryNext');
+    const $btnPalletSummaryLast = document.getElementById('btnPalletSummaryLast');
+
+    let palletSummaryPage = 1;
+    let palletSummaryTotalCount = 0;
+    let lastPalletRows = null;
+
+    function palletSummaryPageSize() {
+        return parseInt($palletSummaryPageSize.value) || 20;
+    }
+
+    // Params dùng chung cho cả loadPalletSummary (theo trang) lẫn export Excel (lấy hết) — không
+    // gồm page/pageSize để mỗi nơi tự set riêng, giống buildFilterParams() của bảng Carton.
+    function buildPalletFilterParams() {
+        const params = new URLSearchParams();
+        if ($palletSummaryDateFrom.value) params.set('dateFrom', $palletSummaryDateFrom.value);
+        if ($palletSummaryDateTo.value) params.set('dateTo', $palletSummaryDateTo.value);
+        if ($palletSummaryPalletNumber.value.trim()) params.set('palletNumber', $palletSummaryPalletNumber.value.trim());
+        if ($palletSummaryWorkOrder.value.trim()) params.set('workOrder', $palletSummaryWorkOrder.value.trim());
+        if ($palletSummaryReprintStatus.value) params.set('isPalletReprint', $palletSummaryReprintStatus.value);
+        return params;
+    }
+
+    async function loadPalletSummary() {
+        const params = buildPalletFilterParams();
+        params.set('page', palletSummaryPage);
+        params.set('pageSize', palletSummaryPageSize());
+
+        $palletSummaryRows.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--gray-400);padding:16px">${t('cartonHistory.loading', 'Loading…')}</td></tr>`;
+        try {
+            const res = await fetch(`${BASE}/api/sakura/cartonsn/reprint/pallets?${params}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(window.SakuraI18n.translateApiError(body, t('cartonHistory.loadHistoryFailed', 'Failed to load history.')));
+            lastPalletRows = body.data.items;
+            palletSummaryTotalCount = body.data.totalCount;
+            palletSummaryPage = body.data.page;
+            renderPalletSummary(lastPalletRows);
+            renderPalletSummaryPagination();
+        } catch (e) {
+            lastPalletRows = null;
+            palletSummaryTotalCount = 0;
+            $palletSummaryRows.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--danger);padding:16px">✗ ${e.message}</td></tr>`;
+            renderPalletSummaryPagination();
+        }
+    }
+
+    function renderPalletSummary(rows) {
+        if (!rows.length) {
+            $palletSummaryRows.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--gray-400);padding:16px">${t('cartonHistory.noData', 'No data yet.')}</td></tr>`;
+            return;
+        }
+        $palletSummaryRows.innerHTML = rows.map(r => {
+            const lastScan = new Date(r.lastScanDate).toLocaleString();
+            const reprintBadge = r.isPalletReprint
+                ? `<span class="reprint-badge yes">✓ ${t('cartonReprint.statusReprinted', 'Reprinted')}</span>`
+                : `<span class="reprint-badge no">${t('cartonReprint.statusNotYet', 'Not yet')}</span>`;
+            return `
+                <tr>
+                    <td>${r.palletNumber ? escHtml(r.palletNumber) : '—'}</td>
+                    <td>${escHtml(r.workOrder) || '—'}</td>
+                    <td>${r.color ? `${swatchDotHtml(r.color)}${escHtml(r.color)}` : '—'}</td>
+                    <td><span class="count-pill">${r.cartonCount}</span></td>
+                    <td><span class="count-pill">${r.unitCount}</span></td>
+                    <td>${r.skuPvId ? escHtml(r.skuPvId) : '—'}</td>
+                    <td>${r.ean ? escHtml(r.ean) : '—'}</td>
+                    <td>${r.poNumber ? escHtml(r.poNumber) : '—'}</td>
+                    <td>${r.inboundReference ? escHtml(r.inboundReference) : '—'}</td>
+                    <td>${r.warehouseReference ? escHtml(r.warehouseReference) : '—'}</td>
+                    <td>${r.deliveryAddress ? escHtml(r.deliveryAddress) : '—'}</td>
+                    <td>${lastScan}</td>
+                    <td>${reprintBadge}</td>
+                    <td>${reprintCell(r.palletReprintCount, r.lastPalletReprintAt)}</td>
+                </tr>`;
+        }).join('');
+    }
+
+    function renderPalletSummaryPagination() {
+        const totalPages = Math.max(1, Math.ceil(palletSummaryTotalCount / palletSummaryPageSize()));
+        $palletSummaryPageInfo.textContent = palletSummaryTotalCount === 0
+            ? t('cartonHistory.noData', 'No data yet.')
+            : `${t('cartonHistory.page', 'Page')} ${palletSummaryPage} / ${totalPages} — ${palletSummaryTotalCount} ${t('cartonHistory.records', 'records')}`;
+        $btnPalletSummaryFirst.disabled = palletSummaryPage <= 1;
+        $btnPalletSummaryPrev.disabled = palletSummaryPage <= 1;
+        $btnPalletSummaryNext.disabled = palletSummaryPage >= totalPages;
+        $btnPalletSummaryLast.disabled = palletSummaryPage >= totalPages;
+    }
+
+    $btnPalletSummaryFirst.addEventListener('click', () => {
+        if (palletSummaryPage <= 1) return;
+        palletSummaryPage = 1;
+        loadPalletSummary();
+    });
+    $btnPalletSummaryPrev.addEventListener('click', () => {
+        if (palletSummaryPage <= 1) return;
+        palletSummaryPage--;
+        loadPalletSummary();
+    });
+    $btnPalletSummaryNext.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(palletSummaryTotalCount / palletSummaryPageSize()));
+        if (palletSummaryPage >= totalPages) return;
+        palletSummaryPage++;
+        loadPalletSummary();
+    });
+    $btnPalletSummaryLast.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(palletSummaryTotalCount / palletSummaryPageSize()));
+        if (palletSummaryPage >= totalPages) return;
+        palletSummaryPage = totalPages;
+        loadPalletSummary();
+    });
+
+    $palletSummaryDateFrom.addEventListener('change', () => { palletSummaryPage = 1; loadPalletSummary(); });
+    $palletSummaryDateTo.addEventListener('change', () => { palletSummaryPage = 1; loadPalletSummary(); });
+    $palletSummaryReprintStatus.addEventListener('change', () => { palletSummaryPage = 1; loadPalletSummary(); });
+    $palletSummaryPageSize.addEventListener('change', () => { palletSummaryPage = 1; loadPalletSummary(); });
+    $palletSummaryPalletNumber.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); palletSummaryPage = 1; loadPalletSummary(); }
+    });
+    $palletSummaryWorkOrder.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); palletSummaryPage = 1; loadPalletSummary(); }
+    });
+    $btnPalletSummaryRefresh.addEventListener('click', () => { palletSummaryPage = 1; loadPalletSummary(); });
+
+    loadPalletSummary();
+
+    // ── Export Excel — modal chọn cột rồi xuất TOÀN BỘ dữ liệu đang lọc (không chỉ trang hiện
+    // tại) ra file .xlsx, dùng thư viện SheetJS (CDN, không cần build/npm) ─────────────────────
+    const EXPORT_COLUMNS = [
+        { key: 'palletNumber', i18n: 'cartonHistory.colPalletNumber', fallback: 'Pallet Number', get: r => r.palletNumber || '' },
+        { key: 'workOrder', i18n: 'cartonHistory.colWorkOrder', fallback: 'Work Order', get: r => r.workOrder || '' },
+        { key: 'cartonNumber', i18n: 'cartonHistory.colCartonNumber', fallback: 'Carton Number', get: r => r.cartonNumber || '' },
+        { key: 'color', i18n: 'cartonHistory.colColor', fallback: 'Color', get: r => r.color || '' },
+        { key: 'condition', i18n: 'cartonHistory.colCondition', fallback: 'Condition', get: r => r.condition || '' },
+        { key: 'countSerial', i18n: 'cartonHistory.colQuantity', fallback: 'Quantity', get: r => r.countSerial },
+        { key: 'serial', i18n: 'cartonHistory.colSerials', fallback: 'Serials', get: r => r.serial ? r.serial.split(',').join(', ') : '' },
+        { key: 'scanDate', i18n: 'cartonHistory.colScanDate', fallback: 'Scanned At', get: r => new Date(r.scanDate).toLocaleString() },
+        { key: 'packageDate', i18n: 'cartonHistory.colPackageDate', fallback: 'Package Date', get: r => r.packageDate ? new Date(r.packageDate).toLocaleString() : '' },
+        { key: 'reprintCount', i18n: 'cartonHistory.colReprintCount', fallback: 'Reprint Count', get: r => r.reprintCount || 0 },
+        { key: 'lastReprintAt', i18n: 'cartonHistory.colLastReprint', fallback: 'Last Reprint', get: r => r.lastReprintAt ? new Date(r.lastReprintAt).toLocaleString() : '' },
+        { key: 'repackCount', i18n: 'cartonHistory.colRepackCount', fallback: 'Repack Count', get: r => r.repackCount || 0 },
+        { key: 'lastRepackedAt', i18n: 'cartonHistory.colLastRepack', fallback: 'Last Repack', get: r => r.lastRepackedAt ? new Date(r.lastRepackedAt).toLocaleString() : '' }
+    ];
+
+    const EXPORT_PAGE_SIZE = 200; // Khớp cap server-side (Math.Clamp 1..200 trong GetCartonHistoryAsync).
+
+    const $btnHistExport = document.getElementById('btnHistExport');
+    const $exportOverlay = document.getElementById('exportOverlay');
+    const $exportColList = document.getElementById('exportColList');
+    const $btnCloseExport = document.getElementById('btnCloseExport');
+    const $btnCancelExport = document.getElementById('btnCancelExport');
+    const $btnConfirmExport = document.getElementById('btnConfirmExport');
+    const $btnExportSelectAll = document.getElementById('btnExportSelectAll');
+    const $btnExportSelectNone = document.getElementById('btnExportSelectNone');
+    const $exportStatus = document.getElementById('exportStatus');
+
+    function renderExportColumnList() {
+        $exportColList.innerHTML = EXPORT_COLUMNS.map(col => `
+            <label class="exp-col-item">
+                <input type="checkbox" class="exp-col-checkbox" value="${col.key}" checked>
+                <span>${escHtml(t(col.i18n, col.fallback))}</span>
+            </label>`).join('');
+    }
+
+    function openExportModal() {
+        renderExportColumnList();
+        $exportStatus.textContent = '';
+        $exportStatus.className = 'exp-status';
+        $exportOverlay.style.display = 'flex';
+    }
+    function closeExportModal() { $exportOverlay.style.display = 'none'; }
+
+    $btnHistExport.addEventListener('click', openExportModal);
+    $btnCloseExport.addEventListener('click', closeExportModal);
+    $btnCancelExport.addEventListener('click', closeExportModal);
+    $exportOverlay.addEventListener('click', (e) => { if (e.target === $exportOverlay) closeExportModal(); });
+
+    $btnExportSelectAll.addEventListener('click', () => {
+        $exportColList.querySelectorAll('.exp-col-checkbox').forEach(cb => { cb.checked = true; });
+    });
+    $btnExportSelectNone.addEventListener('click', () => {
+        $exportColList.querySelectorAll('.exp-col-checkbox').forEach(cb => { cb.checked = false; });
+    });
+
+    // Lặp gọi lại API history theo đúng filter đang áp dụng trên form, tăng dần page (server
+    // cap pageSize tối đa 200/lần) cho tới khi đủ totalCount — dùng chung logic filter với
+    // loadHistory() qua buildFilterParams() để không bao giờ lệch dữ liệu so với bảng đang xem.
+    async function fetchAllFilteredRows() {
+        const baseParams = buildFilterParams();
+        let page = 1;
+        let total = Infinity;
+        const all = [];
+        while (all.length < total) {
+            const params = new URLSearchParams(baseParams);
+            params.set('page', page);
+            params.set('pageSize', EXPORT_PAGE_SIZE);
+            const res = await fetch(`${BASE}/api/sakura/cartonsn/history?${params}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(window.SakuraI18n.translateApiError(body, t('cartonHistory.exportFailed', 'Export failed.')));
+            all.push(...body.data.items);
+            total = body.data.totalCount;
+            if (body.data.items.length === 0) break; // an toàn, tránh lặp vô hạn nếu totalCount sai lệch
+            page++;
+        }
+        return all;
+    }
+
+    async function doExportExcel() {
+        const selectedCols = EXPORT_COLUMNS.filter(col =>
+            $exportColList.querySelector(`.exp-col-checkbox[value="${col.key}"]`).checked);
+        if (selectedCols.length === 0) {
+            $exportStatus.textContent = `✗ ${t('cartonHistory.exportNoColumnSelected', 'Select at least 1 column.')}`;
+            $exportStatus.className = 'exp-status err';
+            return;
+        }
+
+        $btnConfirmExport.disabled = true;
+        $exportStatus.className = 'exp-status';
+        $exportStatus.textContent = `⏳ ${t('cartonHistory.exportFetching', 'Fetching data…')}`;
+        try {
+            const rows = await fetchAllFilteredRows();
+            if (rows.length === 0) {
+                $exportStatus.textContent = `✗ ${t('cartonHistory.exportNoData', 'No data to export for the current filter.')}`;
+                $exportStatus.className = 'exp-status err';
+                return;
+            }
+
+            const expandedRows = [];
+            for (const r of rows) {
+                const serials = r.serial ? r.serial.split(',').map(s => s.trim()).filter(s => s) : [''];
+                for (const sn of serials) {
+                    expandedRows.push({ ...r, serial: sn, countSerial: 1 });
+                }
+            }
+
+            const header = selectedCols.map(col => t(col.i18n, col.fallback));
+            const data = expandedRows.map(r => selectedCols.map(col => col.get(r)));
+            const sheet = XLSX.utils.aoa_to_sheet([header, ...data]);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, sheet, 'History');
+            const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            XLSX.writeFile(workbook, `carton-sn-history-${stamp}.xlsx`);
+
+            $exportStatus.textContent = t('cartonHistory.exportDone', '✓ Exported {n} row(s).').replace('{n}', expandedRows.length);
+            $exportStatus.className = 'exp-status ok';
+        } catch (e) {
+            $exportStatus.textContent = `✗ ${e.message}`;
+            $exportStatus.className = 'exp-status err';
+        } finally {
+            $btnConfirmExport.disabled = false;
+        }
+    }
+
+    $btnConfirmExport.addEventListener('click', doExportExcel);
+
+    // ── Export Excel — bảng Printed Pallets — cùng pattern hệt trên, dùng
+    // buildPalletFilterParams()/API reprint/pallets thay vì cartonsn/history. ────────────────────
+    const EXPORT_PALLET_COLUMNS = [
+        { key: 'palletNumber', i18n: 'cartonHistory.colPalletNumber', fallback: 'Pallet Number', get: r => r.palletNumber || '' },
+        { key: 'workOrder', i18n: 'cartonHistory.colWorkOrder', fallback: 'Work Order', get: r => r.workOrder || '' },
+        { key: 'color', i18n: 'cartonHistory.colColor', fallback: 'Color', get: r => r.color || '' },
+        { key: 'cartonCount', i18n: 'cartonReprint.colCartonCount', fallback: 'Cartons', get: r => r.cartonCount || 0 },
+        { key: 'unitCount', i18n: 'cartonReprint.colUnitCount', fallback: 'Units', get: r => r.unitCount || 0 },
+        { key: 'skuPvId', i18n: 'cartonHistory.colSkuPvId', fallback: 'SKU/PVID', get: r => r.skuPvId || '' },
+        { key: 'ean', i18n: 'cartonHistory.colEan', fallback: 'EAN', get: r => r.ean || '' },
+        { key: 'poNumber', i18n: 'cartonHistory.colPoNumber', fallback: 'PO Number', get: r => r.poNumber || '' },
+        { key: 'inboundReference', i18n: 'cartonHistory.colInboundReference', fallback: 'Inbound Reference', get: r => r.inboundReference || '' },
+        { key: 'warehouseReference', i18n: 'cartonHistory.colWarehouseReference', fallback: 'Warehouse Reference', get: r => r.warehouseReference || '' },
+        { key: 'deliveryAddress', i18n: 'cartonHistory.colAddress', fallback: 'Address', get: r => r.deliveryAddress || '' },
+        { key: 'lastScanDate', i18n: 'cartonHistory.colScanDate', fallback: 'Last Scanned', get: r => r.lastScanDate ? new Date(r.lastScanDate).toLocaleString() : '' },
+        { key: 'isPalletReprint', i18n: 'cartonReprint.colReprintStatus', fallback: 'Reprint Status', get: r => r.isPalletReprint ? t('cartonReprint.statusReprinted', 'Reprinted') : t('cartonReprint.statusNotYet', 'Not yet') },
+        { key: 'palletReprintCount', i18n: 'cartonHistory.colReprintCount', fallback: 'Reprint Count', get: r => r.palletReprintCount || 0 },
+        { key: 'lastPalletReprintAt', i18n: 'cartonHistory.colLastReprint', fallback: 'Last Reprint', get: r => r.lastPalletReprintAt ? new Date(r.lastPalletReprintAt).toLocaleString() : '' }
+    ];
+
+    const $btnPalletSummaryExport = document.getElementById('btnPalletSummaryExport');
+    const $exportPalletOverlay = document.getElementById('exportPalletOverlay');
+    const $exportPalletColList = document.getElementById('exportPalletColList');
+    const $btnClosePalletExport = document.getElementById('btnClosePalletExport');
+    const $btnCancelPalletExport = document.getElementById('btnCancelPalletExport');
+    const $btnConfirmPalletExport = document.getElementById('btnConfirmPalletExport');
+    const $btnPalletExportSelectAll = document.getElementById('btnPalletExportSelectAll');
+    const $btnPalletExportSelectNone = document.getElementById('btnPalletExportSelectNone');
+    const $exportPalletStatus = document.getElementById('exportPalletStatus');
+
+    function renderPalletExportColumnList() {
+        $exportPalletColList.innerHTML = EXPORT_PALLET_COLUMNS.map(col => `
+            <label class="exp-col-item">
+                <input type="checkbox" class="exp-pallet-col-checkbox" value="${col.key}" checked>
+                <span>${escHtml(t(col.i18n, col.fallback))}</span>
+            </label>`).join('');
+    }
+
+    function openPalletExportModal() {
+        renderPalletExportColumnList();
+        $exportPalletStatus.textContent = '';
+        $exportPalletStatus.className = 'exp-status';
+        $exportPalletOverlay.style.display = 'flex';
+    }
+    function closePalletExportModal() { $exportPalletOverlay.style.display = 'none'; }
+
+    $btnPalletSummaryExport.addEventListener('click', openPalletExportModal);
+    $btnClosePalletExport.addEventListener('click', closePalletExportModal);
+    $btnCancelPalletExport.addEventListener('click', closePalletExportModal);
+    $exportPalletOverlay.addEventListener('click', (e) => { if (e.target === $exportPalletOverlay) closePalletExportModal(); });
+
+    $btnPalletExportSelectAll.addEventListener('click', () => {
+        $exportPalletColList.querySelectorAll('.exp-pallet-col-checkbox').forEach(cb => { cb.checked = true; });
+    });
+    $btnPalletExportSelectNone.addEventListener('click', () => {
+        $exportPalletColList.querySelectorAll('.exp-pallet-col-checkbox').forEach(cb => { cb.checked = false; });
+    });
+
+    async function fetchAllFilteredPalletRows() {
+        const baseParams = buildPalletFilterParams();
+        let page = 1;
+        let total = Infinity;
+        const all = [];
+        while (all.length < total) {
+            const params = new URLSearchParams(baseParams);
+            params.set('page', page);
+            params.set('pageSize', EXPORT_PAGE_SIZE);
+            const res = await fetch(`${BASE}/api/sakura/cartonsn/reprint/pallets?${params}`);
+            const body = await res.json();
+            if (!res.ok || !body.ok) throw new Error(window.SakuraI18n.translateApiError(body, t('cartonHistory.exportFailed', 'Export failed.')));
+            all.push(...body.data.items);
+            total = body.data.totalCount;
+            if (body.data.items.length === 0) break;
+            page++;
+        }
+        return all;
+    }
+
+    async function doExportPalletExcel() {
+        const selectedCols = EXPORT_PALLET_COLUMNS.filter(col =>
+            $exportPalletColList.querySelector(`.exp-pallet-col-checkbox[value="${col.key}"]`).checked);
+        if (selectedCols.length === 0) {
+            $exportPalletStatus.textContent = `✗ ${t('cartonHistory.exportNoColumnSelected', 'Select at least 1 column.')}`;
+            $exportPalletStatus.className = 'exp-status err';
+            return;
+        }
+
+        $btnConfirmPalletExport.disabled = true;
+        $exportPalletStatus.className = 'exp-status';
+        $exportPalletStatus.textContent = `⏳ ${t('cartonHistory.exportFetching', 'Fetching data…')}`;
+        try {
+            const rows = await fetchAllFilteredPalletRows();
+            if (rows.length === 0) {
+                $exportPalletStatus.textContent = `✗ ${t('cartonHistory.exportNoData', 'No data to export for the current filter.')}`;
+                $exportPalletStatus.className = 'exp-status err';
+                return;
+            }
+
+            const header = selectedCols.map(col => t(col.i18n, col.fallback));
+            const data = rows.map(r => selectedCols.map(col => col.get(r)));
+            const sheet = XLSX.utils.aoa_to_sheet([header, ...data]);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, sheet, 'Pallets');
+            const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            XLSX.writeFile(workbook, `carton-sn-pallets-${stamp}.xlsx`);
+
+            $exportPalletStatus.textContent = t('cartonHistory.exportDone', '✓ Exported {n} row(s).').replace('{n}', rows.length);
+            $exportPalletStatus.className = 'exp-status ok';
+        } catch (e) {
+            $exportPalletStatus.textContent = `✗ ${e.message}`;
+            $exportPalletStatus.className = 'exp-status err';
+        } finally {
+            $btnConfirmPalletExport.disabled = false;
+        }
+    }
+
+    $btnConfirmPalletExport.addEventListener('click', doExportPalletExcel);
+
+    // ── init ──────────────────────────────────────────────────────────────────
+    // Không mặc định lọc theo ngày hôm nay — muốn xem toàn bộ lịch sử ngay khi mở trang
+    // (khác SN Label History, nơi mỗi ngày in số lượng lớn nên cần lọc sẵn theo ngày).
+    // Load màu + điền dropdown filter TRƯỚC khi load bảng lần đầu.
+    loadColorClassMap().finally(loadHistory);
+})();
+</script>
+}

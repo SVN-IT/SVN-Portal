@@ -1,0 +1,25 @@
+@{
+    var _ucStep = ViewData["UnpackStep"] as int? ?? 0;
+}
+<button type="button" class="cuc-drawer-toggle" id="btnCucDrawerToggle" aria-expanded="false" aria-haspopup="true" aria-controls="cucDrawer" title="Menu">☰</button>
+<div class="cuc-drawer-overlay" id="cucDrawerOverlay"></div>
+<div class="cuc-drawer" id="cucDrawer" role="menu">
+    <div class="cuc-drawer-header">
+        <span class="cuc-drawer-title" data-i18n="unpackCheck.title">Customer Unpack Check</span>
+        <button type="button" class="cuc-drawer-close" id="btnCucDrawerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="cuc-drawer-body">
+        <a href="@Url.Content("~/sakura/unpackcheck/step1")" class="cuc-menu-item @(_ucStep == 1 ? "active" : "")">
+            <span class="icon">🪄</span>
+            <span data-i18n="unpackCheck.tab3">Step 1 - Unbox Pallet</span>
+        </a>
+        <a href="@Url.Content("~/sakura/unpackcheck/step2")" class="cuc-menu-item @(_ucStep == 2 ? "active" : "")">
+            <span class="icon">🎁</span>
+            <span data-i18n="unpackCheck.tab1">Step 2 - Check &amp; Reprint Giftbox</span>
+        </a>
+        <a href="@Url.Content("~/sakura/unpackcheck/step3")" class="cuc-menu-item @(_ucStep == 3 ? "active" : "")">
+            <span class="icon">📦</span>
+            <span data-i18n="unpackCheck.tab2">Step 3 - Check the Giftbox inside The carton</span>
+        </a>
+    </div>
+</div>

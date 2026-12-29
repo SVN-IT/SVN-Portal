@@ -1,0 +1,646 @@
+@{
+    ViewData["Title"] = "Step 2 - Check & Reprint Giftbox — Sakura";
+    ViewData["UnpackStep"] = 2;
+}
+
+@await Html.PartialAsync("_UnpackCheckStyles")
+@await Html.PartialAsync("_LangSwitcher")
+@await Html.PartialAsync("_UserBadge")
+@await Html.PartialAsync("_UnpackCheckNav")
+
+<div class="uc-page">
+
+    <header class="uc-header">
+        <h1 data-i18n="unpackCheck.tab1">Step 2 - Check &amp; Reprint Giftbox</h1>
+        <div class="uc-badge">SAKURA</div>
+    </header>
+
+    <div class="uc-layout">
+     <div class="uc-left">
+
+      <div class="t-section" id="t1PrinterConfigSection">
+          <div class="printer-config-header">
+              <div class="printer-config-title-row">
+                  <span class="label-text" data-i18n="snlabel.printerConfig">Print Configuration</span>
+                  <span class="hr-line"></span>
+                  <button type="button" class="snl-collapse-btn" id="t1BtnTogglePrinterConfig" data-i18n-title="snlabel.printerConfigToggleTitle" title="Show/hide printer configuration" aria-expanded="false">
+                      <span id="t1PrinterConfigChevron">▾</span>
+                  </button>
+              </div>
+              <div class="node-indicator">
+                  <div class="node-dot" id="t1NodeDot"></div>
+                  <span id="t1NodeTxt" data-i18n="snlabel.serviceChecking">Service …</span>
+              </div>
+          </div>
+          <div id="t1PrinterConfigBody" style="display:none;margin-top:18px">
+              <div class="mode-toggle" id="t1ModeToggle">
+                  <label id="t1LblTcp" class="active"><span class="mode-icon">🌐</span><span>TCP / IP</span></label>
+                  <label id="t1LblUsb"><span class="mode-icon">🔌</span><span>USB</span></label>
+              </div>
+              <div id="t1TcpBlock">
+                  <div class="t-grid t-grid-2 printer-grid">
+                      <div class="t-field"><label data-i18n="snlabel.printerIp">Printer IP</label><input type="text" id="t1PrinterIp" placeholder="192.168.1.100" /></div>
+                      <div class="t-field"><label data-i18n="snlabel.port">Port</label><input type="number" id="t1PrinterPort" value="9100" /></div>
+                  </div>
+              </div>
+              <div id="t1UsbBlock" style="display:none">
+                  <div class="usb-row">
+                      <div class="t-field"><label data-i18n="snlabel.usbPrinter">USB Printer</label><select id="t1UsbSelect" disabled><option value="" data-i18n="snlabel.usbScanHint">— Click 🔄 to scan —</option></select></div>
+                      <button class="btn-icon" id="t1BtnRefreshUsb" type="button" data-i18n-title="snlabel.refreshUsbTitle" title="Rescan printers"><span data-i18n="snlabel.refreshUsb">🔄 Refresh</span></button>
+                  </div>
+                  <div class="usb-status" id="t1UsbStatus"></div>
+              </div>
+              <div class="t-grid t-grid-2" style="margin-top:16px">
+                  <div class="t-field"><label data-i18n="snlabel.copies">Copies</label><input type="number" id="t1Copies" value="1" min="1" max="10" /></div>
+              </div>
+              <div class="t-actions" style="margin-top:14px">
+                  <button class="t-btn t-btn-ghost" id="t1BtnSavePrinter" data-i18n="snlabel.save">Save</button>
+                  <span class="snl-inline-saved" id="t1PrinterSavedHint" data-i18n="snlabel.savedHint">✓ Saved</span>
+                  <span class="snl-inline-error" id="t1PrinterSaveError"></span>
+              </div>
+          </div>
+      </div>
+
+      <div class="uc-mode-switch">
+          <button type="button" class="uc-mode-btn active" id="t1BtnModeNormal" data-i18n="unpackCheck.normalMode">🔍 Check &amp; Reprint</button>
+          <button type="button" class="uc-mode-btn" id="t1BtnModeReplace" data-i18n="unpackCheck.replaceMode">🔄 Replace</button>
+      </div>
+
+      <div class="t-section">
+          <div class="uc-scan-field">
+              <div class="t-field">
+                  <label data-i18n="unpackCheck.cartonNumberLabel">Carton Number</label>
+                  <input type="text" id="t1CartonNumber" autocomplete="off" autofocus data-i18n-placeholder="unpackCheck.cartonNumberPlaceholder" placeholder="Scan Carton Number…" />
+              </div>
+          </div>
+
+          <div class="uc-color-result" id="t1ColorResult">
+              <div class="uc-color-label" data-i18n="unpackCheck.colorLabel">Color</div>
+              <div class="color-badge" id="t1ColorBadge">—</div>
+          </div>
+
+          <div class="uc-carton-info" id="t1CartonInfo">
+              <span class="pill" id="t1CartonInfoWo"></span>
+              <span class="pill" id="t1CartonInfoProgress"></span>
+          </div>
+
+          <div class="uc-sn-progress">
+              <span class="label" data-i18n="unpackCheck.snListLabel">Serial Numbers in this Carton</span>
+              <span class="count-pill" id="t1CountPill">0 / 0</span>
+          </div>
+          <div class="uc-sn-grid" id="t1SnGrid"></div>
+
+          <div class="uc-scan-field" id="t1NormalSerialSection">
+              <div class="t-field">
+                  <label data-i18n="unpackCheck.serialNumberLabel">Serial Number</label>
+                  <input type="text" id="t1SerialNumber" autocomplete="off" data-i18n-placeholder="unpackCheck.serialNumberPlaceholder" placeholder="Scan Serial Number…" disabled />
+              </div>
+          </div>
+
+          <div id="t1ReplaceSection" style="display:none">
+              <div class="uc-scan-field">
+                  <div class="t-field">
+                      <label data-i18n="unpackCheck.oldSerialLabel">Old Serial Number</label>
+                      <input type="text" id="t1OldSerial" autocomplete="off" data-i18n-placeholder="unpackCheck.oldSerialPlaceholder" placeholder="Scan Old Serial Number…" disabled />
+                  </div>
+              </div>
+              <div class="uc-scan-field">
+                  <div class="t-field">
+                      <label data-i18n="unpackCheck.newSerialLabel">New Serial Number</label>
+                      <input type="text" id="t1NewSerial" autocomplete="off" data-i18n-placeholder="unpackCheck.newSerialPlaceholder" placeholder="Scan New Serial Number…" disabled />
+                  </div>
+              </div>
+          </div>
+      </div>
+
+     </div>
+     <div class="uc-right">
+      <div class="t-section" style="text-align:center">
+          <div class="t-section-title" data-i18n="unpackCheck.result">Result</div>
+          <div class="uc-circle-wrap">
+              <div class="uc-circle idle" id="t1Circle"><span id="t1CircleText">—</span></div>
+          </div>
+          <div class="t-status uc-result-status" id="t1ResultStatus"></div>
+      </div>
+      <div class="t-section">
+          <div class="t-section-title" data-i18n="unpackCheck.processSection">Process</div>
+          <div class="uc-steps" id="t1Steps">
+              <div class="uc-step" id="t1Step1Row">
+                  <div class="uc-step-icon" id="t1Step1Icon">1</div>
+                  <div class="uc-step-label" data-i18n="unpackCheck.step1CartonLabel">Check Carton Number</div>
+              </div>
+              <div class="uc-step" id="t1Step2Row">
+                  <div class="uc-step-icon" id="t1Step2Icon">2</div>
+                  <div class="uc-step-label" id="t1Step2Label" data-i18n="unpackCheck.step2SerialLabel">Check Serial Number</div>
+              </div>
+              <div class="uc-step" id="t1Step3Row">
+                  <div class="uc-step-icon" id="t1Step3Icon">3</div>
+                  <div class="uc-step-label" id="t1Step3Label" data-i18n="unpackCheck.step3PrintLabel">Print</div>
+              </div>
+              <div class="uc-step" id="t1Step4Row" style="display:none">
+                  <div class="uc-step-icon" id="t1Step4Icon">4</div>
+                  <div class="uc-step-label" data-i18n="unpackCheck.step4PrintGiftboxLabel">Print New Giftbox Label</div>
+              </div>
+          </div>
+          <div class="uc-retry-actions" id="t1RetryBox">
+              <button type="button" class="uc-retry-btn primary" id="t1BtnTryAgain" data-i18n="unpackCheck.tryAgainBtn">🔄 Try Again</button>
+              <button type="button" class="uc-retry-btn ghost" id="t1BtnSkip" data-i18n="unpackCheck.skipBtn">Skip →</button>
+          </div>
+          <button type="button" class="uc-action-btn green" id="t1BtnContinue" style="display:none" data-i18n="unpackCheck.continueToCheckGiftbox">→ Continue to Check Giftbox</button>
+      </div>
+     </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:10px">
+        <a href="@Url.Content("~/sakura")" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">← Sakura Home</a>
+        <a href="@Url.Content("~/sakura/unpackcheck/history")" style="font-family:var(--font-body);font-size:11px;color:var(--gray-500);letter-spacing:0.5px;text-decoration:none;border-bottom:1px solid var(--gray-200);">History →</a>
+    </div>
+
+</div>
+
+<!-- Mode hint modal -->
+<div class="mode-hint-overlay" id="modeHintOverlay">
+    <div class="mode-hint-card">
+        <div class="mode-hint-icon" id="modeHintIcon"></div>
+        <div class="mode-hint-name" id="modeHintName"></div>
+        <div class="mode-hint-desc" id="modeHintDesc"></div>
+        <div class="mode-hint-bar-wrap"><div class="mode-hint-bar" id="modeHintBar"></div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/i18next@23.10.1/i18next.min.js"></script>
+    <script src="~/js/sakura-i18n.js" asp-append-version="true"></script>
+    <script src="~/js/sakura-sound.js" asp-append-version="true"></script>
+    <script src="~/js/sakura-variant-config.js" asp-append-version="true"></script>
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+    const NODE_SERVICE = 'http://localhost:8021';
+
+    function t(key, fallback) { return window.SakuraI18n ? window.SakuraI18n.t(key) : fallback; }
+    function fmt(key, fallback, params) {
+        let s = t(key, fallback);
+        Object.keys(params || {}).forEach(k => { s = s.split('{' + k + '}').join(params[k]); });
+        return s;
+    }
+    function el(p, name) { return document.getElementById(p + name); }
+    function escHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function apiError(body, status) {
+        const e = new Error((body && body.error) || fmt('unpackCheck.requestFailed', 'Request failed ({status}).', { status }));
+        if (body && body.errorCode) { e.errorCode = body.errorCode; e.errorParams = body.errorParams; }
+        return e;
+    }
+    function apiErrorMessage(err, fallback) {
+        if (window.SakuraI18n && err && err.errorCode)
+            return window.SakuraI18n.translateApiError({ error: err.message, errorCode: err.errorCode, errorParams: err.errorParams }, fallback);
+        return (err && err.message) || fallback;
+    }
+    async function apiGet(path) {
+        const res = await fetch(BASE + path);
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body || body.ok === false) throw apiError(body, res.status);
+        return body.data;
+    }
+    async function apiPost(path, payload) {
+        const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body || body.ok === false) throw apiError(body, res.status);
+        return body.data;
+    }
+
+    // ── Drawer open/close ──
+    const $toggle = document.getElementById('btnCucDrawerToggle');
+    const $drawer = document.getElementById('cucDrawer');
+    const $overlay = document.getElementById('cucDrawerOverlay');
+    const $close = document.getElementById('btnCucDrawerClose');
+    function openDrawer() { $drawer.classList.add('open'); $overlay.classList.add('open'); $toggle.setAttribute('aria-expanded', 'true'); }
+    function closeDrawer() { $drawer.classList.remove('open'); $overlay.classList.remove('open'); $toggle.setAttribute('aria-expanded', 'false'); }
+    $toggle.addEventListener('click', () => $drawer.classList.contains('open') ? closeDrawer() : openDrawer());
+    $close.addEventListener('click', closeDrawer);
+    $overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+    // ── Printer config ──
+    const LS = {
+        ip: 'sakura_unpackcheck_t1_ip', port: 'sakura_unpackcheck_t1_port',
+        copies: 'sakura_unpackcheck_t1_copies', mode: 'sakura_unpackcheck_t1_print_mode',
+        usbName: 'sakura_unpackcheck_t1_usb_name', saved: 'sakura_unpackcheck_t1_printer_saved'
+    };
+    let printMode = 'tcp';
+    let bridgeOnline = false;
+
+    el('t1', 'BtnTogglePrinterConfig').addEventListener('click', () => {
+        const open = el('t1', 'PrinterConfigBody').style.display === 'none';
+        el('t1', 'PrinterConfigBody').style.display = open ? '' : 'none';
+        el('t1', 'BtnTogglePrinterConfig').classList.toggle('open', open);
+        el('t1', 'BtnTogglePrinterConfig').setAttribute('aria-expanded', String(open));
+    });
+
+    function setPrintMode(mode) {
+        printMode = mode;
+        el('t1', 'LblTcp').classList.toggle('active', mode === 'tcp');
+        el('t1', 'LblUsb').classList.toggle('active', mode === 'usb');
+        el('t1', 'TcpBlock').style.display = mode === 'tcp' ? '' : 'none';
+        el('t1', 'UsbBlock').style.display = mode === 'usb' ? '' : 'none';
+        localStorage.setItem(LS.mode, mode);
+        if (mode === 'usb' && el('t1', 'UsbSelect').options.length <= 1) loadUsbPrinters();
+    }
+    el('t1', 'LblTcp').addEventListener('click', () => setPrintMode('tcp'));
+    el('t1', 'LblUsb').addEventListener('click', () => setPrintMode('usb'));
+
+    function isPrinterConfigured() {
+        return printMode === 'usb' ? !!el('t1', 'UsbSelect').value : !!el('t1', 'PrinterIp').value.trim();
+    }
+
+    async function loadUsbPrinters() {
+        el('t1', 'UsbSelect').innerHTML = `<option value="">${t('snlabel.usbScanning', '⏳ Scanning…')}</option>`;
+        el('t1', 'UsbSelect').disabled = true;
+        el('t1', 'UsbStatus').textContent = ''; el('t1', 'UsbStatus').className = 'usb-status';
+        try {
+            const r = await fetch(`${NODE_SERVICE}/usb-printers`, { signal: AbortSignal.timeout(6000) });
+            const data = await r.json();
+            if (!data.printers || data.printers.length === 0) {
+                el('t1', 'UsbSelect').innerHTML = `<option value="">${t('snlabel.usbNoPrinterFound', '— No printer found —')}</option>`;
+                el('t1', 'UsbStatus').textContent = t('snlabel.usbNoPrinterDetected', 'No USB printer detected.'); el('t1', 'UsbStatus').className = 'usb-status bad'; return;
+            }
+            const saved = localStorage.getItem(LS.usbName);
+            el('t1', 'UsbSelect').innerHTML = `<option value="">${t('snlabel.usbSelectPrinter', '— Select printer —')}</option>` +
+                data.printers.map(pr => `<option value="${escHtml(pr)}">${escHtml(pr)}</option>`).join('');
+            el('t1', 'UsbSelect').disabled = false;
+            el('t1', 'UsbStatus').textContent = fmt('snlabel.usbFoundCount', '✓ Found {n} printer(s).', { n: data.printers.length }); el('t1', 'UsbStatus').className = 'usb-status ok';
+            if (saved && data.printers.includes(saved)) el('t1', 'UsbSelect').value = saved;
+        } catch {
+            el('t1', 'UsbSelect').innerHTML = `<option value="">${t('snlabel.usbLoadError', '— Load error —')}</option>`;
+            el('t1', 'UsbStatus').textContent = t('snlabel.usbCannotConnect', 'Cannot connect to localhost:8021.'); el('t1', 'UsbStatus').className = 'usb-status bad';
+        }
+    }
+    el('t1', 'BtnRefreshUsb').addEventListener('click', () => { el('t1', 'PrinterSavedHint').classList.remove('show'); loadUsbPrinters(); });
+
+    function loadPrinterConfig() {
+        const v = k => localStorage.getItem(k);
+        if (v(LS.ip)) el('t1', 'PrinterIp').value = v(LS.ip);
+        if (v(LS.port)) el('t1', 'PrinterPort').value = v(LS.port);
+        if (v(LS.copies)) el('t1', 'Copies').value = v(LS.copies);
+        if (v(LS.saved) === '1') el('t1', 'PrinterSavedHint').classList.add('show');
+        const savedMode = v(LS.mode);
+        if (savedMode) setPrintMode(savedMode);
+    }
+    el('t1', 'BtnSavePrinter').addEventListener('click', () => {
+        const $err = document.getElementById('t1PrinterSaveError');
+        const $ok = el('t1', 'PrinterSavedHint');
+        function showSaveError(msg) {
+            $err.textContent = msg; $err.classList.add('show'); $ok.classList.remove('show');
+            clearTimeout(showSaveError._t);
+            showSaveError._t = setTimeout(() => $err.classList.remove('show'), 3000);
+        }
+        if (printMode !== 'usb' && !el('t1', 'PrinterIp').value.trim()) {
+            showSaveError(t('snlabel.printerIpRequired', '⚠ Enter Printer IP first')); return;
+        }
+        if (printMode === 'usb' && !el('t1', 'UsbSelect').value) {
+            showSaveError(t('snlabel.usbPrinterRequired', '⚠ Select a USB printer first')); return;
+        }
+        localStorage.setItem(LS.ip, el('t1', 'PrinterIp').value.trim());
+        localStorage.setItem(LS.port, el('t1', 'PrinterPort').value.trim());
+        localStorage.setItem(LS.copies, el('t1', 'Copies').value.trim());
+        localStorage.setItem(LS.usbName, el('t1', 'UsbSelect').value || '');
+        localStorage.setItem(LS.saved, '1');
+        $err.classList.remove('show'); $ok.classList.add('show');
+    });
+
+    // ── Bridge health check ──
+    async function checkNode() {
+        try {
+            const r = await fetch(`${NODE_SERVICE}/health`, { signal: AbortSignal.timeout(2500) });
+            if (r.ok) {
+                bridgeOnline = true;
+                el('t1', 'NodeDot').className = 'node-dot alive';
+                el('t1', 'NodeTxt').textContent = t('snlabel.bridgeOnline', 'Service — Online');
+                return;
+            }
+        } catch { /* offline */ }
+        bridgeOnline = false;
+        el('t1', 'NodeDot').className = 'node-dot dead';
+        el('t1', 'NodeTxt').textContent = t('snlabel.bridgeOffline', 'Service — Offline');
+    }
+    checkNode();
+    setInterval(checkNode, 8000);
+
+    // ── Step state ──
+    function setStepState(key, state) {
+        const $icon = document.getElementById(`t1Step${key}Icon`);
+        const $row = document.getElementById(`t1Step${key}Row`);
+        if (!$icon || !$row) return;
+        $icon.classList.remove('done', 'fail'); $row.classList.remove('is-done', 'is-fail');
+        if (state === 'done') { $icon.classList.add('done'); $row.classList.add('is-done'); $icon.textContent = '✓'; }
+        else if (state === 'fail') { $icon.classList.add('fail'); $row.classList.add('is-fail'); $icon.textContent = '✕'; }
+        else { $icon.textContent = key; }
+    }
+    function resetSteps(keys) { keys.forEach(k => setStepState(k, 'pending')); }
+
+    // ── Color badge ──
+    let colorClsByName = {}, colorHexByName = {};
+    async function loadColorClassMap() {
+        const meta = await window.SakuraVariantConfig.getMetaByColorName(BASE);
+        Object.keys(meta).forEach(n => { colorClsByName[n] = meta[n].cls; colorHexByName[n] = meta[n].hex; });
+    }
+    function colorBadgeClass(cn) { const c = (cn||'').toLowerCase(); for (const n in colorClsByName) { if (c.includes(n)) return colorClsByName[n]; } return ''; }
+    function colorBadgeHex(cn) { const c = (cn||'').toLowerCase(); for (const n in colorClsByName) { if (c.includes(n)) return colorHexByName[n]; } return null; }
+    function translateColor(cn) { const cls = colorBadgeClass(cn); if (!cls) return cn||'—'; const k = `color.${cls}`; const tr = t(k, cn); return tr === k ? cn : tr; }
+    function setColorBadge(colorName) {
+        const $badge = document.getElementById('t1ColorBadge'), $wrap = document.getElementById('t1ColorResult');
+        if (!$badge || !$wrap) return;
+        if (!colorName) { $wrap.classList.remove('show'); return; }
+        $wrap.classList.add('show');
+        $badge.textContent = translateColor(colorName);
+        const cls = colorBadgeClass(colorName);
+        $badge.className = 'color-badge ' + cls;
+        const curated = cls === 'blue' || cls === 'pink' || cls === 'green';
+        const hex = curated ? null : colorBadgeHex(colorName);
+        if (hex) { $badge.style.background = hex; $badge.style.borderColor = hex; $badge.style.color = 'var(--white)'; $badge.style.setProperty('--badge-dot', 'var(--white)'); }
+        else { $badge.style.background = ''; $badge.style.borderColor = ''; $badge.style.color = ''; $badge.style.removeProperty('--badge-dot'); }
+    }
+    loadColorClassMap();
+
+    // ── Send to bridge ──
+    async function sendToBridge(zpl, copies) {
+        const printerIp = el('t1', 'PrinterIp').value.trim();
+        const printerPort = parseInt(el('t1', 'PrinterPort').value) || 9100;
+        const printerName = el('t1', 'UsbSelect').value;
+        for (let i = 0; i < copies; i++) {
+            if (printMode === 'usb') {
+                const res = await fetch(`${NODE_SERVICE}/print-usb`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ zpl, printerName }) });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || data.success === false) throw new Error((data && data.error) || t('unpackCheck.bridgeSendFailedUsb', 'Failed to send print job to Local Bridge (USB).'));
+            } else {
+                const res = await fetch(`${NODE_SERVICE}/print`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ zpl, printerIp, printerPort }) });
+                if (!res.ok) throw new Error(t('snlabel.bridgeSendFailed', 'Failed to send print job to Local Bridge.'));
+            }
+        }
+    }
+
+    // ── Mode hint modal ──
+    let _modeHintTimer = null;
+    function showModeHint(mode) {
+        const cfg = {
+            normal: { icon: '🔍', nameKey: 'unpackCheck.normalMode', nameFb: 'Check & Reprint', descKey: 'unpackCheck.normalModeDesc', descFb: 'Quét Carton Number → quét Serial Number → hệ thống kiểm tra SN có thuộc carton không rồi tự reprint tem.' },
+            replace: { icon: '🔄', nameKey: 'unpackCheck.replaceMode', nameFb: 'Replace', descKey: 'unpackCheck.replaceModeDesc', descFb: 'Quét Carton Number → quét Serial Number cũ → quét Serial Number mới → hệ thống thay thế SN và in tem mới.' }
+        };
+        const c = cfg[mode]; if (!c) return;
+        document.getElementById('modeHintIcon').textContent = c.icon;
+        document.getElementById('modeHintName').textContent = t(c.nameKey, c.nameFb);
+        document.getElementById('modeHintDesc').textContent = t(c.descKey, c.descFb);
+        const wrap = document.querySelector('.mode-hint-bar-wrap');
+        const oldBar = document.getElementById('modeHintBar');
+        const newBar = oldBar.cloneNode(true);
+        wrap.replaceChild(newBar, oldBar);
+        document.getElementById('modeHintOverlay').classList.add('show');
+        clearTimeout(_modeHintTimer);
+        _modeHintTimer = setTimeout(() => document.getElementById('modeHintOverlay').classList.remove('show'), 3000);
+    }
+    document.getElementById('modeHintOverlay').addEventListener('click', () => { clearTimeout(_modeHintTimer); document.getElementById('modeHintOverlay').classList.remove('show'); });
+
+    // ── t1 state ──
+    const $t1Carton = el('t1', 'CartonNumber');
+    const $t1Serial = el('t1', 'SerialNumber');
+    const $t1CartonInfo = document.getElementById('t1CartonInfo');
+    const $t1CartonInfoWo = document.getElementById('t1CartonInfoWo');
+    const $t1CartonInfoProgress = document.getElementById('t1CartonInfoProgress');
+    const $t1SnGrid = document.getElementById('t1SnGrid');
+    const $t1CountPill = document.getElementById('t1CountPill');
+    const $t1Circle = document.getElementById('t1Circle');
+    const $t1CircleText = document.getElementById('t1CircleText');
+    const $t1ResultStatus = document.getElementById('t1ResultStatus');
+    const $t1RetryBox = document.getElementById('t1RetryBox');
+    const $t1BtnTryAgain = document.getElementById('t1BtnTryAgain');
+    const $t1BtnSkip = document.getElementById('t1BtnSkip');
+    const $t1BtnModeNormal = document.getElementById('t1BtnModeNormal');
+    const $t1BtnModeReplace = document.getElementById('t1BtnModeReplace');
+    const $t1NormalSerialSection = document.getElementById('t1NormalSerialSection');
+    const $t1ReplaceSection = document.getElementById('t1ReplaceSection');
+    const $t1OldSerial = document.getElementById('t1OldSerial');
+    const $t1NewSerial = document.getElementById('t1NewSerial');
+    const $t1Step4Row = document.getElementById('t1Step4Row');
+    const $t1Step2Label = document.getElementById('t1Step2Label');
+    const $t1Step3Label = document.getElementById('t1Step3Label');
+    const $t1BtnContinue = document.getElementById('t1BtnContinue');
+
+    let t1Busy = false, t1Mode = 'normal', t1Carton = null;
+    let t1Processed = new Set(), t1Printed = new Set();
+    let t1PendingZpl = null, t1PendingSerial = '', t1PendingOldSerial = '', t1PendingNewSerial = '', t1ReplacedCarton = '';
+    let t1RetryKind = 'print';
+
+    function t1SetMode(mode) {
+        t1Mode = mode;
+        $t1BtnModeNormal.classList.toggle('active', mode === 'normal');
+        $t1BtnModeReplace.classList.toggle('active', mode === 'replace');
+        showModeHint(mode);
+        $t1NormalSerialSection.style.display = mode === 'normal' ? '' : 'none';
+        $t1ReplaceSection.style.display = mode === 'replace' ? '' : 'none';
+        $t1Step4Row.style.display = mode === 'replace' ? '' : 'none';
+        if ($t1Step2Label) {
+            const k2 = mode === 'replace' ? 'unpackCheck.step2OldSerialLabel' : 'unpackCheck.step2SerialLabel';
+            $t1Step2Label.textContent = t(k2, mode === 'replace' ? 'Scan Old Serial Number' : 'Check Serial Number');
+            $t1Step2Label.setAttribute('data-i18n', k2);
+        }
+        if ($t1Step3Label) {
+            const k3 = mode === 'replace' ? 'unpackCheck.step3NewSerialLabel' : 'unpackCheck.step3PrintLabel';
+            $t1Step3Label.textContent = t(k3, mode === 'replace' ? 'Scan New Serial Number' : 'Print');
+            $t1Step3Label.setAttribute('data-i18n', k3);
+        }
+        t1FullReset();
+    }
+    $t1BtnModeNormal.addEventListener('click', () => t1SetMode('normal'));
+    $t1BtnModeReplace.addEventListener('click', () => t1SetMode('replace'));
+
+    function t1ShowResult(pass, msg) {
+        $t1Circle.className = 'uc-circle ' + (pass ? 'pass' : 'fail');
+        $t1CircleText.textContent = pass ? 'PASS' : 'FAIL';
+        $t1ResultStatus.textContent = msg;
+        $t1ResultStatus.className = 't-status uc-result-status show ' + (pass ? 'ok' : 'err');
+        if (window.SakuraSound) pass ? window.SakuraSound.playPass() : window.SakuraSound.playFail();
+    }
+    function t1ShowPrompt(msg) {
+        $t1Circle.className = 'uc-circle idle'; $t1CircleText.textContent = '?';
+        $t1ResultStatus.textContent = msg; $t1ResultStatus.className = 't-status uc-result-status show';
+    }
+    function t1SetRetryLabel(kind) {
+        const key = kind === 'duplicate' ? 'unpackCheck.reprintBtn' : 'unpackCheck.tryAgainBtn';
+        const fb = kind === 'duplicate' ? '🔄 Reprint' : '🔄 Try Again';
+        $t1BtnTryAgain.setAttribute('data-i18n', key); $t1BtnTryAgain.textContent = t(key, fb);
+    }
+    function t1SetIdle() {
+        $t1Circle.className = 'uc-circle idle'; $t1CircleText.textContent = '—';
+        $t1ResultStatus.textContent = ''; $t1ResultStatus.className = 't-status uc-result-status';
+    }
+    function t1UpdateProgress() {
+        const total = t1Carton ? t1Carton.serials.length : 0;
+        $t1CartonInfoProgress.textContent = fmt('unpackCheck.printedProgress', 'Printed: {n} / {total}', { n: t1Printed.size, total });
+    }
+    function t1RenderGrid() {
+        $t1SnGrid.innerHTML = (t1Carton ? t1Carton.serials : []).map(s =>
+            `<div class="uc-sn-chip${t1Printed.has(s.toUpperCase()) ? ' matched' : ''}">${escHtml(s)}</div>`
+        ).join('');
+        const total = t1Carton ? t1Carton.serials.length : 0;
+        $t1CountPill.textContent = `${t1Printed.size} / ${total}`;
+        $t1CountPill.classList.toggle('done', total > 0 && t1Printed.size === total);
+    }
+    function t1FullReset() {
+        t1Carton = null; t1Processed = new Set(); t1Printed = new Set(); t1PendingZpl = null;
+        t1PendingSerial = ''; t1PendingOldSerial = ''; t1PendingNewSerial = ''; t1ReplacedCarton = '';
+        $t1Carton.value = ''; $t1Serial.value = ''; $t1Serial.disabled = true;
+        $t1OldSerial.value = ''; $t1OldSerial.disabled = true;
+        $t1NewSerial.value = ''; $t1NewSerial.disabled = true;
+        $t1CartonInfo.classList.remove('show'); el('t1', 'ColorResult') && el('t1', 'ColorResult').classList.remove('show');
+        $t1SnGrid.innerHTML = ''; $t1CountPill.textContent = '0 / 0'; $t1CountPill.classList.remove('done');
+        $t1RetryBox.classList.remove('show'); $t1BtnContinue.style.display = 'none';
+        resetSteps(['1','2','3','4']); t1SetIdle(); t1Busy = false;
+        $t1Carton.disabled = false; $t1Carton.focus();
+    }
+    function t1NextSerial() {
+        $t1Serial.value = ''; resetSteps(['2','3']); $t1RetryBox.classList.remove('show');
+        t1SetIdle(); t1Busy = false; $t1Serial.disabled = false; $t1Serial.focus();
+    }
+    function t1AfterSerialDone() {
+        if (t1Processed.size === t1Carton.serials.length) setTimeout(t1FullReset, 2800);
+        else setTimeout(t1NextSerial, 2200);
+    }
+
+    $t1Carton.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter') return; e.preventDefault();
+        const carton = $t1Carton.value.trim(); if (!carton || t1Busy) return;
+        t1Busy = true; $t1Carton.disabled = true; resetSteps(['1','2','3']); t1SetIdle();
+        try {
+            const data = await apiGet(`/api/sakura/unpackcheck/carton?cartonNumber=${encodeURIComponent(carton)}`);
+            setStepState('1', 'done'); t1Carton = data; t1Processed = new Set(); t1Printed = new Set();
+            $t1CartonInfoWo.textContent = fmt('unpackCheck.woPrefix', 'WO: {wo}', { wo: data.workOrder });
+            setColorBadge(data.color); t1UpdateProgress(); t1RenderGrid();
+            $t1CartonInfo.classList.add('show'); t1Busy = false;
+            if (t1Mode === 'replace') { $t1OldSerial.disabled = false; $t1OldSerial.focus(); }
+            else { $t1Serial.disabled = false; $t1Serial.focus(); }
+        } catch (e2) { setStepState('1', 'fail'); t1ShowResult(false, apiErrorMessage(e2, e2.message)); setTimeout(t1FullReset, 2800); }
+    });
+
+    async function t1HandleSerialScan() {
+        if (t1Busy || !t1Carton) return;
+        const serial = $t1Serial.value.trim(); if (!serial) return;
+        if (t1Printed.has(serial.toUpperCase())) {
+            $t1Serial.value = ''; t1Busy = true; $t1Serial.disabled = true;
+            t1PendingSerial = serial; t1PendingZpl = null; t1RetryKind = 'duplicate';
+            t1SetRetryLabel('duplicate');
+            t1ShowPrompt(fmt('unpackCheck.alreadyPrintedConfirm', "'{serial}' was already printed. Reprint it?", { serial }));
+            $t1RetryBox.classList.add('show'); return;
+        }
+        t1Busy = true; $t1Serial.disabled = true; resetSteps(['2','3']); t1SetIdle();
+        try {
+            const verify = await apiPost('/api/sakura/unpackcheck/verify', { tab: 'Reprint', cartonNumber: t1Carton.cartonNumber, serialNumber: serial });
+            if (!verify.matched) {
+                setStepState('2', 'fail');
+                t1ShowResult(false, fmt('unpackCheck.serialNotInCarton', "Serial '{serial}' does not belong to Carton '{carton}'.", { serial, carton: t1Carton.cartonNumber }));
+                setTimeout(t1NextSerial, 2400); return;
+            }
+            setStepState('2', 'done'); t1PendingSerial = serial; t1PendingZpl = null; await t1DoPrint();
+        } catch (e) { setStepState('2', 'fail'); t1ShowResult(false, apiErrorMessage(e, e.message)); setTimeout(t1NextSerial, 2400); }
+    }
+    $t1Serial.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); t1HandleSerialScan(); } });
+
+    $t1OldSerial.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter') return; e.preventDefault();
+        const oldSn = $t1OldSerial.value.trim(); if (!oldSn || !t1Carton || t1Busy) return;
+        t1Busy = true; $t1OldSerial.disabled = true; setStepState('2', 'pending'); t1SetIdle();
+        if (!t1Carton.serials.some(s => s.toUpperCase() === oldSn.toUpperCase())) {
+            setStepState('2', 'fail');
+            t1ShowResult(false, fmt('unpackCheck.oldSerialNotInCarton', "Old Serial '{serial}' does not belong to Carton '{carton}'.", { serial: oldSn, carton: t1Carton.cartonNumber }));
+            setTimeout(() => { $t1OldSerial.value = ''; $t1OldSerial.disabled = false; $t1OldSerial.focus(); resetSteps(['2']); t1SetIdle(); t1Busy = false; }, 2400); return;
+        }
+        t1PendingOldSerial = oldSn; setStepState('2', 'done'); t1Busy = false;
+        $t1NewSerial.disabled = false; $t1NewSerial.focus();
+    });
+
+    $t1NewSerial.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter') return; e.preventDefault();
+        const newSn = $t1NewSerial.value.trim(); if (!newSn || !t1Carton || t1Busy) return;
+        t1Busy = true; $t1NewSerial.disabled = true; setStepState('3', 'pending');
+        try {
+            const data = await apiPost('/api/sakura/unpackcheck/replace', { cartonNumber: t1Carton.cartonNumber, oldSerialNumber: t1PendingOldSerial, newSerialNumber: newSn });
+            t1PendingNewSerial = newSn;
+            t1Carton.serials = t1Carton.serials.map(s => s.toUpperCase() === t1PendingOldSerial.toUpperCase() ? newSn : s);
+            t1RenderGrid(); setStepState('3', 'done'); await t1DoReplacePrint(data.zpl);
+        } catch (err) {
+            setStepState('3', 'fail'); t1ShowResult(false, apiErrorMessage(err, err.message));
+            setTimeout(() => { $t1NewSerial.value = ''; $t1NewSerial.disabled = false; $t1NewSerial.focus(); resetSteps(['3']); t1SetIdle(); t1Busy = false; }, 2400);
+        }
+    });
+
+    async function t1DoReplacePrint(zpl) {
+        if (!bridgeOnline || !isPrinterConfigured()) {
+            setStepState('4', 'fail');
+            t1ShowResult(false, t('unpackCheck.printerNotReady', 'Printer is not ready — check Print Configuration.'));
+            t1ReplacedCarton = t1Carton.cartonNumber; $t1BtnContinue.style.display = ''; t1Busy = false; return;
+        }
+        try {
+            const copies = parseInt(el('t1', 'Copies').value) || 1;
+            await sendToBridge(zpl, copies); setStepState('4', 'done');
+            t1ShowResult(true, fmt('unpackCheck.replacedMsg', "Replaced '{oldSerial}' → '{newSerial}'.", { oldSerial: t1PendingOldSerial, newSerial: t1PendingNewSerial }));
+        } catch (err) { setStepState('4', 'fail'); t1ShowResult(false, fmt('unpackCheck.printFailed', 'Print failed: {msg}', { msg: err.message })); }
+        t1ReplacedCarton = t1Carton.cartonNumber; $t1BtnContinue.style.display = ''; t1Busy = false;
+    }
+
+    // Navigate to Step 3 with carton pre-filled
+    $t1BtnContinue.addEventListener('click', () => {
+        const carton = t1ReplacedCarton;
+        window.location.href = BASE + '/sakura/unpackcheck/step3?carton=' + encodeURIComponent(carton);
+    });
+
+    async function t1DoPrint() {
+        if (!bridgeOnline || !isPrinterConfigured()) {
+            setStepState('3', 'fail'); t1RetryKind = 'print'; t1SetRetryLabel('print');
+            t1ShowResult(false, t('unpackCheck.printerNotReady', 'Printer is not ready — check Print Configuration (printer/USB not selected, or Local Bridge offline).'));
+            $t1RetryBox.classList.add('show'); t1Busy = false; return;
+        }
+        try {
+            if (!t1PendingZpl) {
+                const data = await apiPost('/api/sakura/unpackcheck/reprint', { cartonNumber: t1Carton.cartonNumber, serialNumber: t1PendingSerial });
+                t1PendingZpl = data.zpl;
+            }
+            const copies = parseInt(el('t1', 'Copies').value) || 1;
+            await sendToBridge(t1PendingZpl, copies);
+            await apiPost('/api/sakura/unpackcheck/log-print', { tab: 'Reprint', cartonNumber: t1Carton.cartonNumber, serialNumber: t1PendingSerial, printResult: 'PASS' });
+            setStepState('3', 'done');
+            t1ShowResult(true, fmt('unpackCheck.reprintedMsg', "Reprinted Giftbox SN label for '{serial}'.", { serial: t1PendingSerial }));
+            t1Processed.add(t1PendingSerial.toUpperCase()); t1Printed.add(t1PendingSerial.toUpperCase());
+            t1UpdateProgress(); t1RenderGrid(); t1Busy = false; t1AfterSerialDone();
+        } catch (e) {
+            setStepState('3', 'fail'); t1RetryKind = 'print'; t1SetRetryLabel('print');
+            t1ShowResult(false, fmt('unpackCheck.printFailed', 'Print failed: {msg}', { msg: apiErrorMessage(e, e.message) }));
+            $t1RetryBox.classList.add('show'); t1Busy = false;
+        }
+    }
+    $t1BtnTryAgain.addEventListener('click', async () => { $t1RetryBox.classList.remove('show'); t1Busy = true; await t1DoPrint(); });
+    $t1BtnSkip.addEventListener('click', async () => {
+        if (t1RetryKind === 'print') {
+            try { await apiPost('/api/sakura/unpackcheck/log-print', { tab: 'Reprint', cartonNumber: t1Carton.cartonNumber, serialNumber: t1PendingSerial, printResult: 'SKIPPED' }); } catch { /* ignore */ }
+        }
+        $t1RetryBox.classList.remove('show'); t1Processed.add(t1PendingSerial.toUpperCase());
+        t1UpdateProgress(); t1RenderGrid(); t1Busy = false; t1AfterSerialDone();
+    });
+
+    document.addEventListener('sakura:lang-changed', () => {
+        if (t1Mode === 'replace') {
+            if ($t1Step2Label) $t1Step2Label.textContent = t('unpackCheck.step2OldSerialLabel', 'Scan Old Serial Number');
+            if ($t1Step3Label) $t1Step3Label.textContent = t('unpackCheck.step3NewSerialLabel', 'Scan New Serial Number');
+        }
+        if (t1Carton) {
+            $t1CartonInfoWo.textContent = fmt('unpackCheck.woPrefix', 'WO: {wo}', { wo: t1Carton.workOrder });
+            setColorBadge(t1Carton.color); t1UpdateProgress();
+        }
+    });
+
+    // ── Init ──
+    el('t1', 'PrinterConfigBody').style.display = 'none';
+    loadPrinterConfig();
+    $t1Carton.focus();
+})();
+</script>
+}

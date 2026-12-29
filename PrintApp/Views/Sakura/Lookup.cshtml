@@ -1,0 +1,450 @@
+@{
+    ViewData["Title"] = "Universal Lookup — Sakura";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow:wght@600;700;800&display=swap');
+
+    :root {
+        --red:        #C8102E;
+        --red-dark:   #9B0B22;
+        --red-mid:    #E63950;
+        --red-light:  #FFE5E9;
+        --red-xlight: #FFF5F6;
+        --white:      #FFFFFF;
+        --gray-50:    #F9FAFB;
+        --gray-100:   #F3F4F6;
+        --gray-200:   #E5E7EB;
+        --gray-400:   #9CA3AF;
+        --gray-500:   #6B7280;
+        --gray-600:   #4B5563;
+        --gray-700:   #374151;
+        --gray-900:   #111827;
+        --success:    #059669;
+        --danger:     #DC2626;
+        --shadow-sm:  0 1px 3px rgba(200,16,46,0.08);
+        --shadow-md:  0 4px 20px rgba(200,16,46,0.12);
+        --shadow-lg:  0 8px 40px rgba(200,16,46,0.18);
+        --font-body:  'Inter', sans-serif;
+        --font-head:  'Barlow', sans-serif;
+    }
+
+    body {
+        background: var(--gray-50) !important;
+        background-image:
+            radial-gradient(ellipse at 10% 30%, rgba(200,16,46,0.05) 0%, transparent 55%),
+            radial-gradient(ellipse at 90% 70%, rgba(230,57,80,0.04) 0%, transparent 50%) !important;
+        color: var(--gray-900) !important;
+        font-family: var(--font-body) !important;
+    }
+    body::before { content: none !important; }
+
+    .lk-page { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .lk-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+    .lk-header h1 { font-family: var(--font-head); font-size: 40px; font-weight: 800; letter-spacing: -0.5px; color: var(--red-dark); line-height: 1.1; }
+
+    .lk-back {
+        position: fixed; left: 22px; bottom: 18px; z-index: 100;
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12px; font-weight: 600; color: var(--gray-600); text-decoration: none;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 20px;
+        padding: 8px 16px; box-shadow: var(--shadow-sm);
+    }
+    .lk-back:hover { color: var(--red-dark); border-color: var(--red-light); }
+
+    .lk-scanbox {
+        background: var(--white); border: 1px solid rgba(200,16,46,0.07); border-radius: 16px;
+        padding: 24px 26px; margin-bottom: 20px; box-shadow: var(--shadow-md);
+        display: flex; gap: 12px; align-items: center;
+    }
+    .lk-scanbox input {
+        flex: 1; font-family: var(--font-body); font-size: 1.3rem; font-weight: 600;
+        padding: 16px 18px; border: 2px solid var(--gray-200); border-radius: 12px;
+        letter-spacing: 0.5px; color: var(--gray-900);
+    }
+    .lk-scanbox input:focus { outline: none; border-color: var(--red-mid); box-shadow: 0 0 0 3px rgba(230,57,80,0.12); }
+    .lk-scanbox button {
+        font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; padding: 16px 24px;
+        border: none; border-radius: 12px; background: var(--red); color: var(--white); cursor: pointer;
+    }
+    .lk-scanbox button:hover { background: var(--red-dark); }
+    .lk-scanbox button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .lk-status { font-size: 0.85rem; margin-bottom: 16px; min-height: 20px; }
+    .lk-status.error { color: var(--danger); font-weight: 600; }
+    .lk-status.loading { color: var(--gray-500); }
+
+    .lk-result-header {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    }
+    .lk-type-badge {
+        background: var(--red-xlight); color: var(--red-dark); border: 1px solid var(--red-light);
+        font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+        padding: 6px 14px; border-radius: 20px;
+    }
+    .lk-scanned-code { font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; color: var(--gray-900); }
+
+    .lk-section {
+        background: var(--white); border: 1px solid rgba(200,16,46,0.07); border-radius: 16px;
+        padding: 22px 24px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .lk-section-title {
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+        color: var(--gray-700); margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .lk-section-title::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+
+    /* ── Tabs (Details / Production Journey / các bảng khác...) — thay cho collapsible section cũ,
+         bấm tab nào hiện đúng nội dung tab đó, khỏi phải cuộn qua hết mọi khối để tìm. Pill-style
+         + gradient active state + đếm số dòng ngay trên tab, panel fade-in nhẹ khi chuyển. ──────── */
+    .lk-tabs {
+        display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+        margin: -22px -24px 20px; padding: 16px 24px;
+        background: linear-gradient(180deg, var(--red-xlight) 0%, var(--white) 100%);
+        border-bottom: 1px solid rgba(200,16,46,0.09);
+        border-radius: 16px 16px 0 0;
+    }
+    .lk-tab-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-family: var(--font-body); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.3px;
+        text-transform: uppercase; color: var(--gray-600); white-space: nowrap;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 999px; cursor: pointer;
+        padding: 9px 16px; box-shadow: 0 1px 2px rgba(17,24,39,0.04);
+        transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease,
+                    box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .lk-tab-btn:hover { color: var(--red-dark); border-color: var(--red-light); background: var(--red-xlight); transform: translateY(-1px); }
+    .lk-tab-btn:active { transform: translateY(0); }
+    .lk-tab-btn.active {
+        color: var(--white); border-color: transparent;
+        background: linear-gradient(135deg, var(--red-mid) 0%, var(--red) 55%, var(--red-dark) 100%);
+        box-shadow: 0 6px 16px rgba(200,16,46,0.32);
+    }
+    .lk-tab-count {
+        font-size: 0.66rem; font-weight: 800; color: var(--gray-500);
+        background: var(--gray-100); border-radius: 999px; padding: 1px 7px; line-height: 1.5;
+        transition: color 0.18s ease, background 0.18s ease;
+    }
+    .lk-tab-btn.active .lk-tab-count { color: var(--white); background: rgba(255,255,255,0.22); }
+
+    .lk-tab-panel { display: none; max-height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .lk-tab-panel.active { display: block; animation: lkTabIn 0.22s ease; }
+    @@keyframes lkTabIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .lk-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 20px; }
+    .lk-field-label { font-size: 0.7rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+    .lk-field-value { font-size: 0.95rem; font-weight: 600; color: var(--gray-900); word-break: break-word; }
+    .lk-field-value.empty { color: var(--gray-400); font-weight: 400; }
+
+    .lk-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.lk-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.lk-table th {
+        text-align: left; padding: 8px 12px; background: var(--gray-50); color: var(--gray-600);
+        font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px;
+        border-bottom: 2px solid var(--gray-200); white-space: nowrap; position: sticky; top: 0;
+    }
+    table.lk-table td { padding: 8px 12px; border-bottom: 1px solid var(--gray-100); white-space: nowrap; }
+    table.lk-table tr:hover td { background: var(--gray-50); }
+    .lk-empty-rows { color: var(--gray-400); font-size: 0.85rem; padding: 8px 0; }
+
+    /* ── Mobile / PDA (máy quét cầm tay, màn hình hẹp) ─────────────────────── */
+    @@media (max-width: 640px) {
+        .lk-page { max-width: 100%; }
+        .lk-header h1 { font-size: 22px; }
+
+        .lk-scanbox { flex-direction: column; align-items: stretch; padding: 16px 14px; gap: 10px; border-radius: 12px; }
+        .lk-scanbox input { font-size: 1.1rem; padding: 14px 14px; width: 100%; box-sizing: border-box; }
+        .lk-scanbox button { width: 100%; padding: 14px; font-size: 1rem; }
+
+        .lk-section { padding: 16px 14px; border-radius: 12px; }
+        .lk-tabs { margin: -16px -14px 16px; padding: 12px 14px; gap: 6px; border-radius: 12px 12px 0 0; }
+        .lk-tab-btn { padding: 7px 12px; font-size: 0.68rem; gap: 5px; }
+        .lk-tab-count { font-size: 0.62rem; padding: 1px 6px; }
+        .lk-tab-panel { max-height: 320px; }
+        .lk-fields { grid-template-columns: 1fr; gap: 12px; }
+        .lk-field-label { font-size: 0.65rem; }
+        .lk-field-value { font-size: 0.9rem; }
+
+        .lk-result-header { flex-wrap: wrap; gap: 8px; }
+        .lk-scanned-code { font-size: 1.05rem; word-break: break-all; }
+
+        table.lk-table { font-size: 0.78rem; }
+        table.lk-table th, table.lk-table td { padding: 7px 10px; }
+    }
+
+    @@media (max-width: 380px) {
+        .lk-scanbox input { font-size: 1rem; }
+    }
+
+    /* ── Language switcher — fixed top-right, shared across all Sakura pages ── */
+    .sk-lang-switch {
+        position: fixed; top: 18px; right: 22px; z-index: 100; display: flex; gap: 8px;
+        background: var(--white); border: 1px solid var(--gray-200); border-radius: 20px; padding: 5px 6px; box-shadow: var(--shadow-sm);
+    }
+    .sk-lang-flag {
+        width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 1.5px solid transparent;
+        padding: 0; cursor: pointer; background: none; display: flex; align-items: center; justify-content: center;
+        opacity: 0.5; transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .sk-lang-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sk-lang-flag:hover { opacity: 0.85; transform: translateY(-1px); }
+    .sk-lang-flag.active { opacity: 1; border-color: var(--red); box-shadow: 0 0 0 2px rgba(200,16,46,0.12); }
+    @@media (max-width: 560px) {
+        .sk-lang-switch { top: 12px; right: 12px; padding: 4px 5px; gap: 6px; }
+        .sk-lang-flag { width: 22px; height: 22px; }
+    }
+</style>
+
+@await Html.PartialAsync("_LangSwitcher")
+
+<a class="lk-back" href="@Url.Content("~/sakura")" data-i18n="lookup.backHome">&larr; Sakura Home</a>
+
+<div class="lk-page">
+    <div class="lk-header">
+        <div>
+            <h1 data-i18n="lookup.title">Lookup Information</h1>
+        </div>
+    </div>
+
+    <div class="lk-scanbox">
+        <input type="text" id="lkInput" data-i18n-placeholder="lookup.scanPlaceholder" placeholder="Scan or type any code, then press Enter…" autofocus autocomplete="off" />
+        <button id="lkBtn" type="button" data-i18n="lookup.searchBtn">Lookup</button>
+    </div>
+
+    <div id="lkStatus" class="lk-status"></div>
+
+    <div id="lkResult"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/i18next@23.10.1/i18next.min.js"></script>
+<script src="~/js/sakura-i18n.js" asp-append-version="true"></script>
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+    const $input = document.getElementById('lkInput');
+    const $btn = document.getElementById('lkBtn');
+    const $status = document.getElementById('lkStatus');
+    const $result = document.getElementById('lkResult');
+
+    function t(key, fallback) {
+        return window.SakuraI18n ? window.SakuraI18n.t(key) : fallback;
+    }
+
+    function esc(s) {
+        if (s === null || s === undefined || s === '') return '';
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ── Dịch nhãn/tiêu đề cột/tiêu đề khối trong KẾT QUẢ tra cứu (dữ liệu server trả về là tiếng
+    // Anh cố định, xem SakuraLookupHandlers.cs) — bảng từ điển riêng cho trang này (không đưa vào
+    // sakura-i18n.js chung vì chỉ dùng ở đây). Giá trị Ô DỮ LIỆU (VD "Yes"/"No", ngày giờ, mã số)
+    // KHÔNG dịch — chỉ dịch nhãn/tiêu đề để không đụng vào dữ liệu thật.
+    const LOOKUP_DICT = {
+        'Pallet': '托盘', 'PO Number': 'PO 编号', 'Work Order': '工单', 'Warehouse Transfer': '仓库调拨',
+        'Lot Number': '批次号', 'Carton': '纸箱', 'Serial': '序列号', 'Inbound': '入库', 'Outbound': '出库',
+        'Outbound Status': '出库状态', 'Outbound Code': '出库单号', 'Outbound Date': '出库时间', 'Outbound By': '出库人',
+        'Inbound Code': '入库单号', 'Inbound Date': '入库时间', 'Inbound By': '入库人',
+        'Product Code': '产品代码', 'Total Quantity': '总数量',
+        'Created At': '创建时间', 'Created By': '创建人', 'Scanned At': '扫描时间', 'Scanned By': '扫描人',
+        'Shipped At': '出库时间', 'Shipped By': '出库人', 'In Stock Count': '在库数量', 'Quantity': '数量',
+        'Pallet Number': '托盘标签号', 'Box Count (active)': '箱数（有效）', 'Unit Count (active)': '件数（有效）',
+        'Inbound Reference': '入库参考号', 'Warehouse Reference': '仓库参考号', 'Delivery Address': '交货地址',
+        'Pallet Reprinted?': '托盘补打？', 'Last Pallet Reprint At': '最近托盘补打时间', 'Pallet Count': '托盘数量',
+        'Carton Count (active)': '纸箱数（有效）', 'Work Order(s)': '工单', 'Product Code (Viidoo)': '产品代码（Viidoo）',
+        'Product Color (Viidoo)': '产品颜色（Viidoo）', 'EAN (Viidoo)': 'EAN（Viidoo）', 'WO Quantity (Viidoo)': '工单数量（Viidoo）',
+        'Reprinted per customer check': '客户拆箱检查补打？',
+        'Printed Quantity': '已打印数量', 'Remaining Quantity': '剩余数量', 'Picking Name': '调拨单号',
+        'Contact': '联系方', 'Move Line Count': '调拨行数', 'Total Qty': '总数量', 'Picking(s)': '调拨单',
+        'Contact(s)': '联系方', 'Carton Number': '纸箱编号', 'Color': '颜色', 'Condition': '成色',
+        'Serial Count': '序列号数量', 'Scan Date': '扫描日期', 'Deleted?': '已删除？', 'Reprinted?': '补打？',
+        'Rework Work Order': '返工工单', 'Repack Count': '重新装箱次数', 'Last Repacked At': '最近重新装箱时间',
+        'Serial Number': '序列号', 'Model / Variant': '型号 / 款式', 'Production Line': '生产线',
+        'Production Date': '生产日期', 'Printed At': '打印时间', 'Printed By': '打印人', 'Status': '状态',
+        'EAN': 'EAN', 'Carton Work Order': '纸箱工单', 'Pallet ID': '托盘 ID', 'Carton Deleted?': '纸箱已删除？',
+        'Station': '工站', 'Activity': '作业内容', 'Pass': '合格', 'Fail': '不合格', 'Pending': '待处理', 'Box Count': '箱数',
+        'Unit Count': '件数', 'Last Scan': '最近扫描', 'Product': '产品', 'Qty': '数量', 'From': '来源库位',
+        'To': '目标库位', 'Rework WO': '返工工单', 'Rework Type': '返工类型', 'Unpacked At': '拆箱时间',
+        'Reworked At': '返工时间', 'Repacked At': '重新装箱时间', 'Time': '时间', 'Detail': '详情',
+        'Station Pass / Fail Summary': '各工站合格/不合格汇总', 'Unpack / Rework history': '拆箱 / 返工履历'
+    };
+    // Tiêu đề section có kèm số đếm dạng "<tên> (N)" hoặc "<tên> (N events)" — dịch phần tên, giữ
+    // nguyên số, xem trLabel/trTitle bên dưới.
+    const LOOKUP_TITLE_BASES = {
+        'Cartons in this pallet': '该托盘内的纸箱', 'Pallets under this PO': '该 PO 下的托盘',
+        'All cartons under this PO': '该 PO 下的所有纸箱', 'Pallets under this Work Order': '该工单下的托盘',
+        'Move Lines': '调拨明细', 'Serials in this carton': '该纸箱内的序列号', 'Production Journey': '生产履历',
+        'Pallets in this Inbound': '该入库单下的托盘', 'Pallets in this Outbound': '该出库单下的托盘',
+        'Cartons across these pallets': '这些托盘下的纸箱'
+    };
+    // Vài giá trị dữ liệu dạng "câu thông báo" (không phải số/ngày/mã thật) cũng nên dịch — KHÔNG mở
+    // rộng dict này cho dữ liệu thật (Yes/No, ngày giờ, mã số...), chỉ vài placeholder cố định này.
+    const LOOKUP_VALUE_DICT = {
+        'N/A — not packed into a carton yet': 'N/A — 尚未装箱',
+        '(no Pallet assigned)': '（未分配托盘）',
+        'N/A — not assigned to a pallet yet': 'N/A — 尚未分配托盘',
+        'Not shipped yet': '尚未出库'
+    };
+
+    function curLang() {
+        const saved = localStorage.getItem('sakura_lang');
+        return (saved === 'en' || saved === 'zh') ? saved : 'en';
+    }
+    function trLabel(en) {
+        if (!en || curLang() !== 'zh') return en;
+        return LOOKUP_DICT[en] || en;
+    }
+    function trValue(en) {
+        if (!en || curLang() !== 'zh') return en;
+        return LOOKUP_VALUE_DICT[en] || en;
+    }
+    function trTitle(en) {
+        if (!en || curLang() !== 'zh') return en;
+        const m = en.match(/^(.*?)\s*\((\d+)(\s+events)?\)$/);
+        if (m && LOOKUP_TITLE_BASES[m[1]]) {
+            return `${LOOKUP_TITLE_BASES[m[1]]}（${m[2]}${m[3] ? ' 项' : ''}）`;
+        }
+        return LOOKUP_DICT[en] || en;
+    }
+
+    let lastData = null; // giữ lại kết quả gần nhất để render lại khi đổi ngôn ngữ (xem sakura:lang-changed).
+
+    function fieldsPanelHtml(fields) {
+        const items = (fields || []).map(f => {
+            const empty = f.value === null || f.value === undefined || f.value === '';
+            return `<div>
+                <div class="lk-field-label">${esc(trLabel(f.label))}</div>
+                <div class="lk-field-value ${empty ? 'empty' : ''}">${empty ? '—' : esc(trValue(f.value))}</div>
+            </div>`;
+        }).join('');
+        return `<div class="lk-fields">${items}</div>`;
+    }
+
+    function sectionPanelHtml(section) {
+        const cols = section.columns || [];
+        const rows = section.rows || [];
+        if (rows.length === 0) {
+            return `<div class="lk-empty-rows">${t('lookup.noData', 'No data.')}</div>`;
+        }
+        const thead = cols.map(c => `<th>${esc(trLabel(c))}</th>`).join('');
+        const tbody = rows.map(r => `<tr>${r.map(v => `<td>${esc(trValue(v)) || '—'}</td>`).join('')}</tr>`).join('');
+        return `<div class="lk-table-wrap">
+            <table class="lk-table">
+                <thead><tr>${thead}</tr></thead>
+                <tbody>${tbody}</tbody>
+            </table>
+        </div>`;
+    }
+
+    // Tách "(N)"/"(N events)"/"（N 项）" ở cuối tiêu đề section thành 1 badge số riêng trên tab,
+    // gọn hơn là nhét cả cụm vào label — chấp nhận cả ngoặc thường và ngoặc full-width (bản dịch zh).
+    function tabLabelHtml(label) {
+        const m = String(label).match(/^(.*?)\s*[\(（](\d+)[^\d\)）]*[\)）]\s*$/);
+        if (!m) return `<span>${esc(label)}</span>`;
+        return `<span>${esc(m[1])}</span><span class="lk-tab-count">${esc(m[2])}</span>`;
+    }
+
+    // ── Details (Fields) + mọi Section (Production Journey, Cartons in this pallet, Move Lines...)
+    // được gộp thành các TAB trong 1 khối duy nhất — bấm tab nào hiện đúng nội dung tab đó, thay vì
+    // xếp chồng từng khối collapsible phải cuộn qua hết mới thấy hết dữ liệu.
+    // "Production Journey" (lookup Serial Number) là thứ người vận hành muốn thấy NGAY -> lên tab
+    // đầu tiên (active mặc định) nếu có; ngược lại tab đầu tiên là Details.
+    function renderResult(data) {
+        let html = `<div class="lk-result-header">
+            <span class="lk-type-badge">${esc(trLabel(data.typeLabel))}</span>
+            <span class="lk-scanned-code">${esc(data.scannedCode)}</span>
+        </div>`;
+
+        const sections = data.sections || [];
+        const journeySection = sections.find(s => (s.title || '').startsWith('Production Journey'));
+        const otherSections = sections.filter(s => s !== journeySection);
+
+        const tabs = [];
+        if (journeySection) tabs.push({ label: trTitle(journeySection.title), body: sectionPanelHtml(journeySection) });
+        tabs.push({ label: t('lookup.detailsTitle', 'Details'), body: fieldsPanelHtml(data.fields) });
+        otherSections.forEach(s => tabs.push({ label: trTitle(s.title), body: sectionPanelHtml(s) }));
+
+        const tabButtons = tabs.map((tb, i) =>
+            `<button type="button" class="lk-tab-btn${i === 0 ? ' active' : ''}" data-tab-target="tab-${i}">${tabLabelHtml(tb.label)}</button>`
+        ).join('');
+        const tabPanels = tabs.map((tb, i) =>
+            `<div class="lk-tab-panel${i === 0 ? ' active' : ''}" data-tab-panel="tab-${i}">${tb.body}</div>`
+        ).join('');
+
+        html += `<div class="lk-section">
+            <div class="lk-tabs">${tabButtons}</div>
+            ${tabPanels}
+        </div>`;
+        $result.innerHTML = html;
+    }
+
+    // Bấm 1 tab -> active đúng nút đó + hiện đúng panel đó (event delegation, vì toàn bộ kết quả
+    // được render lại mỗi lần tra cứu).
+    $result.addEventListener('click', (e) => {
+        const btn = e.target.closest('.lk-tab-btn');
+        if (!btn) return;
+        const wrap = btn.closest('.lk-section');
+        wrap.querySelectorAll('.lk-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        wrap.querySelectorAll('.lk-tab-panel').forEach(p => {
+            p.classList.toggle('active', p.dataset.tabPanel === btn.dataset.tabTarget);
+        });
+    });
+
+    // Đổi ngôn ngữ (bấm cờ EN/ZH) -> sakura-i18n.js phát event này để trang tự render lại phần
+    // JS-built (nhãn/tiêu đề trong kết quả tra cứu) — data-i18n tĩnh đã tự đổi rồi, không cần làm gì thêm.
+    document.addEventListener('sakura:lang-changed', () => {
+        if (lastData) renderResult(lastData);
+    });
+
+    async function doLookup() {
+        const code = $input.value.trim();
+        if (!code) return;
+
+        $btn.disabled = true;
+        $status.className = 'lk-status loading';
+        $status.textContent = t('lookup.searching', 'Searching…');
+        $result.innerHTML = '';
+        lastData = null;
+
+        try {
+            const res = await fetch(`${BASE}/api/sakura/lookup/resolve?code=${encodeURIComponent(code)}`);
+            const json = await res.json();
+
+            if (!json.ok) {
+                $status.className = 'lk-status error';
+                $status.textContent = json.error || t('lookup.failed', 'Lookup failed.');
+                return;
+            }
+
+            if (!json.found) {
+                $status.className = 'lk-status error';
+                $status.textContent = t('lookup.noDataFound', 'No data found for "{code}".').replace('{code}', code);
+                return;
+            }
+
+            $status.className = 'lk-status';
+            $status.textContent = '';
+            lastData = json.data;
+            renderResult(json.data);
+        } catch (err) {
+            $status.className = 'lk-status error';
+            $status.textContent = t('lookup.networkError', 'Network/server error — ') + err.message;
+        } finally {
+            $btn.disabled = false;
+            // Chỉ xoá ô nhập sau khi tra cứu xong, không tự focus lại vào ô.
+            $input.value = '';
+        }
+    }
+
+    $btn.addEventListener('click', doLookup);
+    $input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            doLookup();
+        }
+    });
+})();
+</script>

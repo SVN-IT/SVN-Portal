@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "PrintApp": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:64805;http://localhost:64806"
+    }
+  }
+}

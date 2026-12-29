@@ -1,0 +1,266 @@
+@{
+    ViewData["Title"] = "QR SN Counter Seed — Admin";
+    var variants = ViewBag.Variants as IReadOnlyList<(string Variant, string Color)> ?? new List<(string, string)>();
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow:wght@600;700;800&display=swap');
+    :root {
+        --red: #C8102E; --red-dark: #9B0B22; --red-mid: #E63950;
+        --red-light: #FFE5E9; --red-xlight: #FFF5F6;
+        --white: #FFFFFF; --gray-50: #F9FAFB; --gray-100: #F3F4F6;
+        --gray-200: #E5E7EB; --gray-400: #9CA3AF; --gray-500: #6B7280;
+        --gray-600: #4B5563; --gray-700: #374151; --gray-900: #111827;
+        --success: #059669; --danger: #DC2626;
+        --shadow-sm: 0 1px 3px rgba(200,16,46,0.08);
+        --shadow-md: 0 4px 20px rgba(200,16,46,0.12);
+        --font-body: 'Inter', sans-serif; --font-head: 'Barlow', sans-serif;
+    }
+    body { background: var(--gray-50) !important; font-family: var(--font-body) !important; color: var(--gray-900) !important; }
+    body::before { content: none !important; }
+
+    .page { max-width: 680px; margin: 40px auto; padding: 0 16px; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--red-dark); margin: 0 0 4px; }
+    .page-header p  { font-size: 13.5px; color: var(--gray-500); margin: 0; }
+
+    .card { background: var(--white); border: 1px solid rgba(200,16,46,0.07); border-radius: 18px; padding: 26px; box-shadow: var(--shadow-md); margin-bottom: 20px; }
+    .card-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--gray-900); margin-bottom: 18px; }
+
+    .t-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .t-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @@media (max-width: 560px) { .t-grid-3, .t-grid-2 { grid-template-columns: 1fr; } }
+
+    .t-field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-500); margin-bottom: 6px; }
+    .t-field input, .t-field select {
+        width: 100%; background: var(--white); border: 1.5px solid var(--gray-200);
+        border-radius: 10px; min-height: 46px; padding: 10px 14px;
+        font-family: var(--font-body); font-weight: 600; font-size: 15px; color: var(--gray-900);
+        outline: none; box-sizing: border-box; transition: border-color 0.2s;
+    }
+    .t-field input:focus, .t-field select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,16,46,0.1); }
+    .t-field select { appearance: none; cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 14px center; padding-right: 34px;
+    }
+
+    .info-box { background: var(--gray-50); border: 1.5px solid var(--gray-200); border-radius: 12px; padding: 14px 18px; display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 18px; }
+    .info-item .lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 4px; }
+    .info-item .val { font-family: var(--font-head); font-size: 17px; font-weight: 800; color: var(--gray-900); font-family: 'Courier New', monospace; }
+    .info-item .val.loading { color: var(--gray-400); font-size: 14px; }
+
+    .warn-box { background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 12px; padding: 12px 16px; font-size: 13px; color: #92400E; font-weight: 600; margin-bottom: 18px; display: none; }
+    .warn-box.show { display: block; }
+
+    .t-btn { font-family: var(--font-body); font-size: 14px; font-weight: 700; border: none; cursor: pointer; min-height: 48px; padding: 12px 24px; border-radius: 12px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+    .t-btn-primary { background: linear-gradient(135deg, var(--red-dark), var(--red-mid)); color: var(--white); box-shadow: 0 4px 14px rgba(200,16,46,0.3); width: 100%; justify-content: center; }
+    .t-btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .t-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .result-box { border-radius: 12px; padding: 14px 18px; font-size: 14px; font-weight: 600; display: none; margin-top: 14px; align-items: flex-start; gap: 10px; }
+    .result-box.show { display: flex; }
+    .result-box.ok  { background: #ECFDF5; border-left: 4px solid var(--success); color: #065F46; }
+    .result-box.err { background: var(--red-xlight); border-left: 4px solid var(--danger); color: #7F1D1D; }
+
+    .back-link { font-size: 12px; color: var(--gray-500); text-decoration: none; border-bottom: 1px solid var(--gray-200); }
+    .back-link:hover { color: var(--red); border-color: var(--red); }
+
+    .hint { font-size: 12px; color: var(--gray-500); margin-top: 6px; }
+</style>
+
+<div class="page">
+    <div class="page-header">
+        <h1>QR SN Counter Seed</h1>
+        <p>Đặt lại điểm bắt đầu của bộ đếm serial — dùng khi hệ thống cũ đã in trước, cần hệ thống mới tiếp nối đúng số.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title">1. Chọn tổ hợp cần đặt</div>
+        <div class="t-grid-3" style="margin-bottom:16px">
+            <div class="t-field">
+                <label>Ngày sản xuất</label>
+                <input type="date" id="inpDate" />
+            </div>
+            <div class="t-field">
+                <label>Màu / Variant</label>
+                <select id="inpVariant">
+                    @foreach (var v in variants)
+                    {
+                        <option value="@v.Variant">@v.Color (@v.Variant)</option>
+                    }
+                </select>
+            </div>
+            <div class="t-field">
+                <label>Line</label>
+                <select id="inpLine">
+                    <option value="0">0 — Golden line</option>
+                    <option value="1">1 — Golden line</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card-title" style="margin-bottom:10px">2. Counter hiện tại</div>
+        <div class="info-box" id="infoBox">
+            <div class="info-item">
+                <div class="lbl">RunningNumberInt hiện tại</div>
+                <div class="val loading" id="infoCurrentInt">—</div>
+            </div>
+            <div class="info-item">
+                <div class="lbl">Base34 (3 ký tự)</div>
+                <div class="val loading" id="infoCurrentStr">—</div>
+            </div>
+            <div class="info-item">
+                <div class="lbl">Serial kế tiếp sẽ là</div>
+                <div class="val loading" id="infoNextSerial">—</div>
+            </div>
+        </div>
+
+        <div class="card-title" style="margin-bottom:10px">3. Đặt giá trị mới</div>
+        <div class="warn-box" id="warnBox">
+            ⚠ Giá trị nhập vào là serial <strong>cuối cùng đã in</strong> (hệ thống cũ). Serial kế tiếp sẽ là <strong id="warnNext">—</strong>.
+        </div>
+        <div class="t-grid-2" style="margin-bottom:16px">
+            <div class="t-field">
+                <label>RunningNumberInt cần set</label>
+                <input type="number" id="inpRunning" min="0" max="39303" placeholder="VD: 150" />
+                <div class="hint">Serial cuối cùng hệ thống cũ đã in (kế tiếp = giá trị này + 1)</div>
+            </div>
+            <div class="t-field">
+                <label>Preview serial seed</label>
+                <input type="text" id="inpPreview" readonly placeholder="—" style="background:var(--gray-50);color:var(--gray-600)" />
+            </div>
+        </div>
+
+        <button type="button" class="t-btn t-btn-primary" id="btnSet" disabled>✓ Xác nhận đặt counter</button>
+        <div class="result-box" id="resultBox"></div>
+    </div>
+
+    <a href="@Url.Content("~/admin/users")" class="back-link">← Quay lại Admin</a>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    const BASE = '@Url.Content("~")'.replace(/\/$/, '');
+
+    const $date    = document.getElementById('inpDate');
+    const $variant = document.getElementById('inpVariant');
+    const $line    = document.getElementById('inpLine');
+    const $running = document.getElementById('inpRunning');
+    const $preview = document.getElementById('inpPreview');
+    const $btn     = document.getElementById('btnSet');
+    const $result  = document.getElementById('resultBox');
+    const $warn    = document.getElementById('warnBox');
+    const $warnNext= document.getElementById('warnNext');
+
+    // Set default date = today
+    $date.value = new Date().toISOString().split('T')[0];
+
+    let _debounce = null;
+    function scheduleLoad() {
+        clearTimeout(_debounce);
+        _debounce = setTimeout(loadCurrent, 350);
+    }
+
+    async function loadCurrent() {
+        const date = $date.value, variant = $variant.value, line = $line.value;
+        if (!date || !variant) return;
+        setInfo('loading');
+        try {
+            const r = await fetch(`${BASE}/api/admin/qrsn/counter?date=${encodeURIComponent(date)}&variant=${encodeURIComponent(variant)}&line=${encodeURIComponent(line)}`);
+            const body = await r.json().catch(() => null);
+            if (body && body.ok) {
+                document.getElementById('infoCurrentInt').textContent = body.data.currentInt >= 0 ? body.data.currentInt : '— (chưa có)';
+                document.getElementById('infoCurrentStr').textContent = body.data.currentStr;
+                document.getElementById('infoNextSerial').textContent = body.data.nextSerial;
+                document.getElementById('infoCurrentInt').classList.remove('loading');
+                document.getElementById('infoCurrentStr').classList.remove('loading');
+                document.getElementById('infoNextSerial').classList.remove('loading');
+            } else {
+                setInfo('err');
+            }
+        } catch { setInfo('err'); }
+    }
+
+    function setInfo(state) {
+        ['infoCurrentInt','infoCurrentStr','infoNextSerial'].forEach(id => {
+            const el = document.getElementById(id);
+            el.textContent = state === 'loading' ? '…' : '—';
+            el.classList.toggle('loading', state !== 'ok');
+        });
+    }
+
+    // Base34 encode (mirror của C# để preview)
+    const B34 = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    function b34Encode(n) {
+        if (n === 0) return '0';
+        let s = '';
+        while (n > 0) { s = B34[n % 34] + s; n = Math.floor(n / 34); }
+        return s;
+    }
+
+    function updatePreview() {
+        const val = parseInt($running.value);
+        if (isNaN(val) || val < 0 || val > 39303) {
+            $preview.value = '—';
+            $btn.disabled = true;
+            $warn.classList.remove('show');
+            return;
+        }
+        const date = $date.value, variant = $variant.value, line = $line.value;
+        if (!date || !variant) return;
+        const d = new Date(date);
+        const yearChar = String.fromCharCode('0'.charCodeAt(0) + (d.getFullYear() % 10));
+        const day = String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, '0');
+        const running = b34Encode(val).padStart(3, '0');
+        const serial = `RM15A${variant}${yearChar}${day}${line}${running}`;
+        $preview.value = serial;
+        // preview serial kế tiếp
+        const nextRunning = b34Encode(val + 1).padStart(3, '0');
+        const nextSerial = `RM15A${variant}${yearChar}${day}${line}${nextRunning}`;
+        $warnNext.textContent = nextSerial;
+        $warn.classList.add('show');
+        $btn.disabled = false;
+    }
+
+    $date.addEventListener('change', () => { scheduleLoad(); updatePreview(); });
+    $variant.addEventListener('change', () => { scheduleLoad(); updatePreview(); });
+    $line.addEventListener('change', () => { scheduleLoad(); updatePreview(); });
+    $running.addEventListener('input', updatePreview);
+
+    $btn.addEventListener('click', async () => {
+        const val = parseInt($running.value);
+        if (isNaN(val)) return;
+        $btn.disabled = true;
+        $result.className = 'result-box';
+        $result.textContent = '';
+        try {
+            const r = await fetch(`${BASE}/api/admin/qrsn/counter`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: $date.value, variant: $variant.value, line: $line.value, runningNumberInt: val })
+            });
+            const body = await r.json().catch(() => null);
+            if (r.ok && body && body.ok) {
+                $result.className = 'result-box show ok';
+                $result.textContent = `✓ Đã set counter. Seed serial: ${body.data.serial} (${body.data.runningStr}). Serial kế tiếp sẽ là số ${body.data.runningNumberInt + 1}.`;
+                $running.value = '';
+                $preview.value = '—';
+                $warn.classList.remove('show');
+                await loadCurrent();
+            } else {
+                $result.className = 'result-box show err';
+                $result.textContent = '✕ ' + ((body && body.error) || 'Lỗi không xác định.');
+                $btn.disabled = false;
+            }
+        } catch (err) {
+            $result.className = 'result-box show err';
+            $result.textContent = '✕ ' + (err.message || 'Lỗi kết nối.');
+            $btn.disabled = false;
+        }
+    });
+
+    loadCurrent();
+})();
+</script>
+}
