@@ -122,5 +122,15 @@
   "Print": "打印",
   "Column visibility": "列显示",
   "Previous": "上一页",
-  "Next": "下一页"
+  "Next": "下一页",
+  "Quick Controls": "快捷控制",
+  "Carousel": "轮播控制",
+  "drawer_prev_day": "前一天",
+  "drawer_next_day": "后一天",
+  "Filters": "筛选条件",
+  "Company": "厂区",
+  "Page Size": "每页数量",
+  "Language": "语言",
+  "Fullscreen": "全屏显示",
+  "no_plan_message": "该工序暂无生产计划，请联系 PMC。"
 }

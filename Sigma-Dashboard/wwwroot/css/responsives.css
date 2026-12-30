@@ -360,12 +360,65 @@ a {
     }
 
     body.always-show-search .navbar-search-block input[type="date"].form-control-navbar {
-        width: 185px !important;
-        min-width: 185px !important;
+        width: 145px !important;
+        min-width: 145px !important;
         flex: 0 0 auto !important;
         text-align: center;
-        padding-left: 8px !important;
-        padding-right: 8px !important;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+
+    #btnPrevDate,
+    #btnNextDate {
+        height: calc(1.8125rem + 2px) !important;
+        padding: 0 9px !important;
+        background-color: #f8f9fa !important;
+        border: 1px solid #ced4da !important;
+        color: #495057 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 0.78rem !important;
+        transition: all 0.15s ease-in-out;
+        flex: 0 0 auto !important;
+    }
+
+    #btnPrevDate {
+        margin-left: 6px !important;
+        border-top-left-radius: 4px !important;
+        border-bottom-left-radius: 4px !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+    }
+
+    #btnNextDate {
+        margin-right: 6px !important;
+        border-top-right-radius: 4px !important;
+        border-bottom-right-radius: 4px !important;
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+    }
+
+    #btnPrevDate:hover,
+    #btnNextDate:hover {
+        background-color: #e2e6ea !important;
+        color: #007bff !important;
+    }
+
+    body.dark-mode #btnPrevDate,
+    body.dark-mode #btnNextDate {
+        background-color: #3f474e !important;
+        border-color: #6c757d !important;
+        color: #e9ecef !important;
+    }
+
+    body.dark-mode #btnPrevDate:hover,
+    body.dark-mode #btnNextDate:hover {
+        background-color: #4b545c !important;
+        color: #66b2ff !important;
     }
 
     body.always-show-search .navbar-search-block .input-group-append .btn-navbar {
@@ -380,6 +433,309 @@ a {
 
     body.always-show-search #btnCloseSearchBar {
         display: none !important;
+    }
+}
+
+/* =========================================================
+   Right Quick-Control Drawer (TV 43 / 65 / 75 inch friendly)
+   ========================================================= */
+.tv-drawer-toggle {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1050;
+    width: 28px;
+    height: 54px;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    background: #343a40;
+    color: #fff;
+    font-size: 0.9rem;
+    box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.22);
+    opacity: 0.15;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease, background-color 0.2s ease, width 0.2s ease;
+}
+
+.tv-drawer-toggle:hover {
+    opacity: 1;
+    background: #dc3545;
+    width: 34px;
+}
+
+.tv-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1055;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.tv-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.tv-quick-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 310px;
+    max-width: 90vw;
+    background: #ffffff;
+    color: #212529;
+    z-index: 1060;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.tv-quick-drawer.open {
+    transform: translateX(0);
+}
+
+.tv-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #343a40;
+    border-bottom: 3px solid #dc3545;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.tv-drawer-close {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.tv-drawer-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.tv-drawer-section {
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.tv-drawer-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin-bottom: 8px;
+}
+
+.tv-sublabel {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 3px;
+    display: block;
+}
+
+.tv-input {
+    height: 40px;
+    font-size: 0.98rem;
+}
+
+.tv-btn {
+    height: 40px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.tv-btn-apply {
+    height: 44px;
+    font-size: 1rem;
+    font-weight: 700;
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+.tv-btn-apply:hover {
+    background-color: #c82333 !important;
+    border-color: #bd2130 !important;
+}
+
+.tv-quick-drawer .btn-outline-primary {
+    color: #343a40;
+    border-color: #343a40;
+}
+.tv-quick-drawer .btn-outline-primary:hover {
+    background-color: #343a40;
+    color: #fff;
+}
+.tv-quick-drawer .drawer-lang-btn.active,
+.tv-quick-drawer .drawer-lang-btn.btn-info {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: #fff !important;
+}
+.tv-quick-drawer .btn-outline-info {
+    color: #343a40;
+    border-color: #adb5bd;
+}
+.tv-quick-drawer .btn-outline-info:hover {
+    background-color: #e9ecef;
+    color: #dc3545;
+}
+
+body.dark-mode .tv-quick-drawer {
+    background: #2f353a;
+    color: #f8f9fa;
+}
+
+body.dark-mode .tv-drawer-section {
+    border-bottom-color: #495057;
+}
+
+body.dark-mode .tv-drawer-label,
+body.dark-mode .tv-sublabel {
+    color: #ced4da;
+}
+
+body.dark-mode .tv-input {
+    background-color: #3f474e;
+    border-color: #6c757d;
+    color: #fff;
+}
+
+/* Scale up controls on large / zoomed-out TVs (75% - 67% zoom or 2K+) */
+@media (min-width: 2200px) {
+    .tv-drawer-toggle {
+        width: 40px;
+        height: 80px;
+        font-size: 1.35rem;
+    }
+    .tv-drawer-toggle:hover {
+        width: 48px;
+    }
+    .tv-quick-drawer {
+        width: 460px;
+    }
+    .tv-drawer-header {
+        font-size: 1.55rem;
+        padding: 22px 24px;
+    }
+    .tv-drawer-label,
+    .tv-sublabel {
+        font-size: 1.2rem;
+    }
+    .tv-input,
+    .tv-btn {
+        height: 60px;
+        font-size: 1.4rem;
+    }
+    .tv-btn-apply {
+        height: 68px;
+        font-size: 1.5rem;
+    }
+}
+
+/* ~50% zoom or 4K TV (3840px viewport) */
+@media (min-width: 3000px) {
+    .tv-drawer-toggle {
+        width: 56px;
+        height: 110px;
+        font-size: 1.9rem;
+    }
+    .tv-drawer-toggle:hover {
+        width: 66px;
+    }
+    .tv-quick-drawer {
+        width: 640px;
+    }
+    .tv-drawer-header {
+        font-size: 2.1rem;
+        padding: 28px 32px;
+    }
+    .tv-drawer-close {
+        font-size: 3rem;
+    }
+    .tv-drawer-body {
+        padding: 24px 30px;
+    }
+    .tv-drawer-section {
+        padding-bottom: 24px;
+        margin-bottom: 24px;
+    }
+    .tv-drawer-label,
+    .tv-sublabel {
+        font-size: 1.65rem;
+        margin-bottom: 10px;
+    }
+    .tv-input,
+    .tv-btn {
+        height: 82px;
+        font-size: 1.9rem;
+    }
+    .tv-btn-apply {
+        height: 92px;
+        font-size: 2.1rem;
+    }
+}
+
+/* ~33% - 25% zoom */
+@media (min-width: 4500px) {
+    .tv-drawer-toggle {
+        width: 76px;
+        height: 146px;
+        font-size: 2.6rem;
+    }
+    .tv-drawer-toggle:hover {
+        width: 90px;
+    }
+    .tv-quick-drawer {
+        width: 880px;
+    }
+    .tv-drawer-header {
+        font-size: 2.8rem;
+        padding: 38px 42px;
+    }
+    .tv-drawer-close {
+        font-size: 4rem;
+    }
+    .tv-drawer-body {
+        padding: 32px 40px;
+    }
+    .tv-drawer-section {
+        padding-bottom: 32px;
+        margin-bottom: 32px;
+    }
+    .tv-drawer-label,
+    .tv-sublabel {
+        font-size: 2.2rem;
+        margin-bottom: 14px;
+    }
+    .tv-input,
+    .tv-btn {
+        height: 112px;
+        font-size: 2.5rem;
+    }
+    .tv-btn-apply {
+        height: 124px;
+        font-size: 2.8rem;
     }
 }
 

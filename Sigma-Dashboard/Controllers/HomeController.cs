@@ -22,7 +22,7 @@ public class HomeController : Controller
         this.appSettingServices = appSettingServices;
     }
 
-    public async Task<IActionResult> Index(DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false, int pageSize = 9)
+    public async Task<IActionResult> Index(DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false, int pageSize = 6)
     {
         PageDashboardViewModel pageDashboardViewModel = new PageDashboardViewModel();
         DashboardViewModel dashboardData = new DashboardViewModel();
@@ -96,7 +96,7 @@ public class HomeController : Controller
         return View(pageDashboardViewModel);
     }
 
-    public async Task<IActionResult> ChartPageByOperation(string masterOperation, DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false, int pageSize = 9)
+    public async Task<IActionResult> ChartPageByOperation(string masterOperation, DateTime date, string shift = "Day", string companyCode = "SVN", bool isManualLoad = false, int pageSize = 6)
     {
         PageDashboardViewModel pageDashboardViewModel = new PageDashboardViewModel();
         DashboardViewModel dashboardData = new DashboardViewModel();

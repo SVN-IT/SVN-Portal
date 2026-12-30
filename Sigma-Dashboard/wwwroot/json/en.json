@@ -122,5 +122,15 @@
   "Print": "Print",
   "Column visibility": "Column visibility",
   "Previous": "Previous",
-  "Next": "Next"
+  "Next": "Next",
+  "Quick Controls": "Quick Controls",
+  "Carousel": "Carousel",
+  "drawer_prev_day": "Prev Day",
+  "drawer_next_day": "Next Day",
+  "Filters": "Filters",
+  "Company": "Company",
+  "Page Size": "Page Size",
+  "Language": "Language",
+  "Fullscreen": "Fullscreen",
+  "no_plan_message": "No plan available for this operation. Please contact PMC."
 }

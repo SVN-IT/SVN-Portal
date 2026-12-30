@@ -122,5 +122,15 @@
   "Print": "In",
   "Column visibility": "Hiện/Ẩn cột",
   "Previous": "Trước",
-  "Next": "Sau"
+  "Next": "Sau",
+  "Quick Controls": "Điều khiển nhanh",
+  "Carousel": "Chuyển trang",
+  "drawer_prev_day": "Hôm trước",
+  "drawer_next_day": "Hôm sau",
+  "Filters": "Bộ lọc",
+  "Company": "Công ty",
+  "Page Size": "Số thẻ / trang",
+  "Language": "Ngôn ngữ",
+  "Fullscreen": "Toàn màn hình",
+  "no_plan_message": "Chưa có kế hoạch cho công đoạn này. Hãy liên hệ với PMC"
 }

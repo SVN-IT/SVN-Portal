@@ -160,7 +160,16 @@
                                         <option value="Day" selected="@(shift == "Day")">Day</option>
                                         <option value="Night" selected="@(shift == "Night")">Night</option>
                                     </select>
+                                    <button class="btn btn-navbar" type="button" id="btnPrevDate" onclick="changeDashboardDate(-1)" title="Hôm trước / Previous Day">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </button>
                                     <input id="inputDate" class="form-control form-control-navbar" type="date" name="date" value="@date.ToString("yyyy-MM-dd")">
+                                    @if (date.Date < DateTime.Today)
+                                    {
+                                        <button class="btn btn-navbar" type="button" id="btnNextDate" onclick="changeDashboardDate(1)" title="Hôm sau / Next Day">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </button>
+                                    }
                                 }
                                 @if (indexPage == "DailyProductionResultReport" && controllerName == "Report")
                                 {
@@ -451,6 +460,98 @@
             </div>
         }
 
+        @if ((indexPage == "Index" || indexPage == "ChartPageByOperation") && controllerName == "Home")
+        {
+            int drawerPageSize = ViewBag.PageSize ?? 9;
+            <!-- Right Quick-Control Floating Tab & Drawer (TV-friendly) -->
+            <button type="button" id="tvDrawerToggle" class="tv-drawer-toggle" title="Quick Controls">
+                <i id="tvDrawerToggleIcon" class="fas fa-chevron-left"></i>
+            </button>
+            <div id="tvDrawerBackdrop" class="tv-drawer-backdrop"></div>
+            <aside id="tvQuickDrawer" class="tv-quick-drawer" aria-label="Quick Controls">
+                <div class="tv-drawer-header">
+                    <span><i class="fas fa-sliders-h mr-2"></i><span data-i18n="Quick Controls">Quick Controls</span></span>
+                    <button type="button" id="tvDrawerClose" class="tv-drawer-close" aria-label="Close">&times;</button>
+                </div>
+                <div class="tv-drawer-body">
+                    <!-- 1. Carousel Controls -->
+                    <div class="tv-drawer-section">
+                        <div class="tv-drawer-label"><i class="fas fa-play-circle mr-1"></i> <span data-i18n="Carousel">Carousel</span></div>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-outline-primary tv-btn" onclick="$('#btnPrevCarousel').click()" title="Prev Page">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button type="button" id="drawerBtnToggleCarousel" class="btn btn-outline-primary tv-btn" onclick="$('#btnToggleCarousel').click(); setTimeout(syncDrawerCarouselIcon, 50);" title="Play / Pause">
+                                <i id="drawerIconToggleCarousel" class="fas fa-pause"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary tv-btn" onclick="$('#btnNextCarousel').click()" title="Next Page">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Date Navigation -->
+                    <div class="tv-drawer-section">
+                        <div class="tv-drawer-label"><i class="far fa-calendar-alt mr-1"></i> <span data-i18n="Date">Date</span></div>
+                        <input id="drawerDate" type="date" class="form-control tv-input mb-2" value="@date.ToString("yyyy-MM-dd")">
+                        <div class="d-flex" style="gap: 8px;">
+                            <button type="button" class="btn btn-outline-secondary tv-btn flex-fill" onclick="drawerChangeDate(-1)">
+                                <i class="fas fa-angle-double-left mr-1"></i> <span data-i18n="drawer_prev_day">Prev</span>
+                            </button>
+                            @if (date.Date < DateTime.Today)
+                            {
+                                <button type="button" class="btn btn-outline-secondary tv-btn flex-fill" onclick="drawerChangeDate(1)">
+                                    <span data-i18n="drawer_next_day">Next</span> <i class="fas fa-angle-double-right ml-1"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- 3. Filters -->
+                    <div class="tv-drawer-section">
+                        <div class="tv-drawer-label"><i class="fas fa-filter mr-1"></i> <span data-i18n="Filters">Filters</span></div>
+                        <label class="tv-sublabel" data-i18n="Company">Company</label>
+                        <select id="drawerCompany" class="form-control tv-input mb-2">
+                            <option value="SVN" selected="@(companyCode == "SVN")">SVN</option>
+                            <option value="SM" selected="@(companyCode == "SM")">SM</option>
+                            <option value="ITA" selected="@(companyCode == "ITA")">ITA</option>
+                            <option value="BT" selected="@(companyCode == "BT")">BT</option>
+                        </select>
+                        <label class="tv-sublabel" data-i18n="Shift">Shift</label>
+                        <select id="drawerShift" class="form-control tv-input mb-2">
+                            <option value="Day" selected="@(shift == "Day")">Day</option>
+                            <option value="Night" selected="@(shift == "Night")">Night</option>
+                        </select>
+                        <label class="tv-sublabel" data-i18n="Page Size">Page Size</label>
+                        <select id="drawerPageSize" class="form-control tv-input mb-3">
+                            <option value="3" selected="@(drawerPageSize == 3)">3</option>
+                            <option value="6" selected="@(drawerPageSize == 6)">6</option>
+                            <option value="9" selected="@(drawerPageSize == 9)">9</option>
+                            <option value="12" selected="@(drawerPageSize == 12)">12</option>
+                            <option value="15" selected="@(drawerPageSize == 15)">15</option>
+                            <option value="0" selected="@(drawerPageSize == 0)">All</option>
+                        </select>
+                        <button type="button" class="btn btn-primary w-100 tv-btn-apply" onclick="applyDrawerFilters()">
+                            <i class="fas fa-search mr-1"></i> <span data-i18n="Search">Search</span>
+                        </button>
+                    </div>
+
+                    <!-- 4. Quick Actions -->
+                    <div class="tv-drawer-section border-0 pb-0">
+                        <div class="tv-drawer-label"><i class="fas fa-globe mr-1"></i> <span data-i18n="Language">Language</span></div>
+                        <div class="btn-group w-100 mb-2" role="group">
+                            <button type="button" class="btn btn-outline-info tv-btn drawer-lang-btn" data-lang="vi" onclick="setAppLanguage('vi')">VI</button>
+                            <button type="button" class="btn btn-outline-info tv-btn drawer-lang-btn" data-lang="en" onclick="setAppLanguage('en')">EN</button>
+                            <button type="button" class="btn btn-outline-info tv-btn drawer-lang-btn" data-lang="zh" onclick="setAppLanguage('zh')">ZH</button>
+                        </div>
+                        <button type="button" class="btn btn-outline-dark w-100 tv-btn" onclick="$('[data-widget=fullscreen]').first().click()">
+                            <i class="fas fa-expand-arrows-alt mr-1"></i> <span data-i18n="Fullscreen">Fullscreen</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        }
+
         <!-- /.content-wrapper -->
         <footer class="main-footer">
             <strong>Copyright &copy; 2026 <a href="https://sigmaworldwide.com/">Sigmaworldwide</a>.</strong>
@@ -576,7 +677,113 @@
     <script src="~/dist/js/pages/dashboard.js"></script>
     <script src="~/js/i18n.js"></script>
     <script>
+        function changeDashboardDate(offsetDays) {
+            var input = document.getElementById('inputDate');
+            if (!input || !input.value) return;
+
+            var d = new Date(input.value + 'T00:00:00');
+            d.setDate(d.getDate() + offsetDays);
+
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (d > today) return;
+
+            var yyyy = d.getFullYear();
+            var mm = String(d.getMonth() + 1).padStart(2, '0');
+            var dd = String(d.getDate()).padStart(2, '0');
+            input.value = yyyy + '-' + mm + '-' + dd;
+
+            var form = input.closest('form');
+            if (form) {
+                var submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.click();
+                } else {
+                    form.submit();
+                }
+            }
+        }
+
+        function applyDrawerFilters() {
+            var $navForm = $('.navbar-search-block form').first();
+            if ($navForm.length === 0) return;
+
+            var c = $('#drawerCompany').val();
+            var s = $('#drawerShift').val();
+            var p = $('#drawerPageSize').val();
+            var d = $('#drawerDate').val();
+
+            if (c) $navForm.find('select[name="companyCode"]').val(c);
+            if (s) $navForm.find('select[name="shift"]').val(s);
+            if (p !== undefined && p !== null) $navForm.find('select[name="pageSize"]').val(p);
+            if (d) $navForm.find('input[name="date"]').val(d);
+
+            var submitBtn = $navForm.find('button[type="submit"]')[0];
+            if (submitBtn) submitBtn.click();
+            else $navForm[0].submit();
+        }
+
+        function drawerChangeDate(offsetDays) {
+            var input = document.getElementById('drawerDate');
+            if (!input || !input.value) return;
+
+            var d = new Date(input.value + 'T00:00:00');
+            d.setDate(d.getDate() + offsetDays);
+
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (d > today) return;
+
+            var yyyy = d.getFullYear();
+            var mm = String(d.getMonth() + 1).padStart(2, '0');
+            var dd = String(d.getDate()).padStart(2, '0');
+            input.value = yyyy + '-' + mm + '-' + dd;
+            applyDrawerFilters();
+        }
+
+        function syncDrawerCarouselIcon() {
+            var $navIcon = $('#iconToggleCarousel');
+            var $drawerIcon = $('#drawerIconToggleCarousel');
+            var $drawerBtn = $('#drawerBtnToggleCarousel');
+            if ($navIcon.length === 0 || $drawerIcon.length === 0) return;
+
+            var isPaused = $navIcon.hasClass('fa-play');
+            $drawerIcon.toggleClass('fa-play', isPaused).toggleClass('fa-pause', !isPaused);
+            $drawerBtn.toggleClass('btn-warning', isPaused).toggleClass('btn-outline-primary', !isPaused);
+        }
+
+        function syncDrawerLanguageHighlight() {
+            var lang = (window.i18n && window.i18n.getLanguage) ? window.i18n.getLanguage() : (localStorage.getItem('app_lang') || 'vi');
+            $('.drawer-lang-btn').each(function () {
+                var isActive = $(this).data('lang') === lang;
+                $(this).toggleClass('btn-info text-white active', isActive)
+                       .toggleClass('btn-outline-info', !isActive);
+            });
+        }
+
         $(function () {
+            syncDrawerCarouselIcon();
+            syncDrawerLanguageHighlight();
+
+            // Tự động đồng bộ nút Pause/Play trong drawer khi bấm phím P hoặc nút trên Navbar
+            var navIconEl = document.getElementById('iconToggleCarousel');
+            if (navIconEl && typeof MutationObserver !== 'undefined') {
+                new MutationObserver(syncDrawerCarouselIcon).observe(navIconEl, { attributes: true, attributeFilter: ['class'] });
+            }
+            $('#tvDrawerToggle').on('click', function () {
+                var isOpen = $('#tvQuickDrawer').toggleClass('open').hasClass('open');
+                $('#tvDrawerBackdrop').toggleClass('open', isOpen);
+                $('#tvDrawerToggleIcon').toggleClass('fa-chevron-right', isOpen).toggleClass('fa-chevron-left', !isOpen);
+                if (isOpen) {
+                    syncDrawerCarouselIcon();
+                    syncDrawerLanguageHighlight();
+                }
+            });
+            $('#tvDrawerClose, #tvDrawerBackdrop').on('click', function () {
+                $('#tvQuickDrawer').removeClass('open');
+                $('#tvDrawerBackdrop').removeClass('open');
+                $('#tvDrawerToggleIcon').removeClass('fa-chevron-right').addClass('fa-chevron-left');
+            });
             if (window.i18n) {
                 i18n.init('@Url.Content("~/json/")');
             }

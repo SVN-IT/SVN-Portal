@@ -141,6 +141,11 @@ namespace Sigma_Dashboard.Services.Helpers
                         .OrderBy(x => targetOrderMap[x.Operation.Trim()])
                         .ToList();
                 }
+                else
+                {
+                    // Nếu ca/ngày này không có kế hoạch (target) thì không hiển thị danh sách mặc định toàn bộ opers
+                    opers = new List<OperInfo>();
+                }
 
                 if (dataUI != null && dataUI.Count > 0)
                 {
